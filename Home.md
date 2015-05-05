@@ -1,0 +1,2 @@
+# Overview #
+phpFramewerk adalah framework open source yang diarahkan untuk pengembangan aplikasi yang menggunakan Web Service berbasis REST. Pertama kali dikembangkan oleh Wibisono Sastrodiwiryo pada 10 Apr 2001 dengan nama [phpMember](http://www.cybergl.co.id/dev.php?product=phpMember) sebagai framework untuk pengembangan aplikasi CMS dalam PHP. Rilis untuk publik dengan lisensi GPL hingga versi 0.1.0 di [Freshmeat](http://freecode.com/projects/phpmember) karena penggunaannya lebih banyak untuk proyek internal.
