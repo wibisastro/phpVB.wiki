@@ -1,2 +1,324 @@
 # Overview #
 phpFramewerk adalah framework open source yang diarahkan untuk pengembangan aplikasi yang menggunakan Web Service berbasis REST. Pertama kali dikembangkan oleh Wibisono Sastrodiwiryo pada 10 Apr 2001 dengan nama [phpMember](http://www.cybergl.co.id/dev.php?product=phpMember) sebagai framework untuk pengembangan aplikasi CMS dalam PHP. Rilis untuk publik dengan lisensi GPL hingga versi 0.1.0 di [Freshmeat](http://freecode.com/projects/phpmember) karena penggunaannya lebih banyak untuk proyek internal.
+
+## Naming Convention
+
+### Global Variables and Functions
+
+* diawali dengan underscore dan diikuti dengan nama variabel huruf besar semua
+* jika lebih dari satu kata maka pisahkan dengan underscore  
+
+### Classes
+
+* diawali dengan huruf besar 
+* jika lebih dari satu kata maka pisahkan dengan underscore 
+
+### Class Variables and Methods
+
+* untuk variabel public diawali dengan nama dengan huruf kecil 
+* untuk variabel lokal (private) diawali dengan underscore  
+* nama method/function diawali dengan nama huruf kecil untuk kata pertama
+* jika nama lebih dari satu kata maka kata selanjutnya disambung tapi huruf pertamanya huruf besar
+* nama method/function diberi spasi, kemudian untuk memanggilnya tanpa spasi
+
+### Constants
+
+* selalu huruf besar semua
+* jika lebih dari satu kata maka dipisah dengan underscore
+
+> Referensi: [http://pear.php.net/manual/en/standards.naming.php](http://pear.php.net/manual/en/standards.naming.php)
+
+## Directory Structure
+
+`- project`
+  `- app`
+    `- app1`
+      `- model`
+      `- view`
+    `- app2`
+      `- model`
+      `- view`
+  `- config`
+  `- lib`
+    `- api`
+    `- env`
+    `- helper`
+  `- public (web root htdocs)`
+    `- img`
+    `- js`
+    `- css`
+  `- template`
+    `- base`
+    `- cache`
+    `- template_app1`
+    `- template_app2`
+  `- vendor`
+    `- composer`
+    `- nikic`
+    `- twig`
+
+## Manifest
+
+Framework ini berisi 6 subfolder, salah satu subfoldernya diset sebagai rootweb. Untuk meningkatkan keamanan jangan tempatkan semua subfolder pada rootweb, hanya subfolder ./public/ yang menjadi rootweb. Folder-folder tersebut adalah:
+
+`./app/ berisi file-file data dalam format xml`
+`./config/ berisi file-file konfigurasi`
+`./public/ berisi file-file yang dapat diakses dari browser (rootweb) `
+`./lib/ berisi file library`
+`./template/ berisi file-file template`
+`./vendor/ berisi modul-modul luar yang menjadi dependency`
+`./composer.json`
+
+h3. Folder ./app/
+
+Semua aplikasi nanti akan ditempatkan di bawah folder app ini. Satu subfolder satu aplikasi. Contohnya satu aplikasi yang diberi nama Home, maka foldernya adalah /home sbb:
+
+<pre>
+./app/home/model/
+./app/home/view/
+./app/home/index.php
+</pre>
+
+Pada subfolder model diletakkan semua script model, terdapat satu script yang wajib ada yaitu:
+
+<pre>
+./app/home/model/index.php
+</pre>
+
+yang isinya sbb:
+
+<pre>
+<?php namespace Home\model;
+
+class index {
+	function __construct () {
+		$this->templateDir=__DIR__."/../view";
+		$this->controller=__DIR__."/../index.php";
+		$this->baseName="home";
+	}
+	
+}
+?>
+</pre>
+
+Kemudian file:
+
+<pre>
+./app/home/index.php
+</pre>
+
+Isinya adalah script controller untuk aplikasi tersebut:
+
+<pre>
+
+<?php
+$doc->content("index.html");
+
+$doc->body("contents",$doc->content);
+$doc->body("pageTitle",'Government 2.0 StarterKit');
+$doc->body("title",'Bappenas');
+
+echo $template->render($doc->body);
+</pre>
+
+Pada baris pertama diisi dengan file 
+
+h3. Folder ./config/
+
+Terdapat satu file penting
+
+<pre>
+./config/init.php file untuk inisialisasi framework.
+</pre>
+
+h3. Folder ./public/
+
+Jadikan folder ini sebagai rootweb dan buat sebuah file .htaccess sbb:
+
+<pre>
+
+RewriteEngine on
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)$ index.php/$1 [NC,L]
+</pre>
+
+Selain itu tempatkan semua sub-folder yang akan diakses melalui browser seperti /images /css /js dst...
+
+Satu-satunya file index.php yang ditempatkan di folder ini adalah script yang berfungsi sebagai router:
+
+<pre>
+<?php
+require_once __DIR__."/../config/init.php";
+
+try {
+	if (file_exists($found->controller)) {
+		include ($found->controller);
+	} else {throw new Exception("No Controller Found");}
+} catch (Exception $e) {
+	echo $e->getMessage();
+}
+</pre>
+
+h3. Folder ./template/base/ (template utama)
+
+<pre>
+./template/base/baseLayout.php
+./template/base/baseBody.php
+./template/base/baseHeader.php
+./template/base/baseFooter.php
+./template/base/baseSideNav.php
+</pre>
+
+h3. Folder ./template/cache/
+
+Untuk kepentingan menignkatkan performance, tidak ada yang harus dikerjakan di sini
+
+h2. Basic Concept
+
+h3. ./public/index.php
+
+File index menerima request kemudian me-require script init untuk membaca daftar route. 
+
+<pre>
+<?php
+require_once __DIR__."/../config/init.php";
+
+try {
+	if (file_exists($found->controller)) {
+		include ($found->controller);
+	} else {throw new Exception("No Controller Found");}
+} catch (Exception $e) {
+	echo $e->getMessage();
+}
+</pre>
+
+
+h3. ./lib/init.php
+
+Pada script init terdapat daftar router web sehingga framework tau kemana mesti mengarahkan sebuah request. Misalnya jika yang dipanggil adalah www.domain.go.id/admin maka router web akan mengarahkan ke controller di folder /app/admin/index.php
+
+Jika yang dipanggil adalah www.domain.go.id/user maka router web akan mengarahkan ke controller di folder /app/user/index.php
+
+Jika yang dipanggil adalah root web www.domain.go.id/ maka akan diarahkan ke controller di folder /app/home/index.php
+
+h3. ./app/[routed-controller]/index.php
+
+[routed-controller] adalah nama aplikasi MVC ditempatkan. Misalnya untuk default ada folder /app/home. Isinya adalah untuk mempersiapkan content yang akan dimuat, contoh sbb:
+
+<pre>
+
+<?php
+$doc->content("index.html");
+
+$doc->body("contents",$doc->content);
+$doc->body("pageTitle",'Government 2.0 StarterKit');
+$doc->body("title",'Bappenas');
+
+echo $template->render($doc->body);
+</pre> 
+
+Fungsi render di atas akan memanggil template baseLayout.html untuk layout tampilan.
+
+h3. ./template/base/baseLayout.html
+
+Ubahlah file html di bawah ini untuk mengubah layout tampilan web
+
+<pre>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	{% block head %} {% endblock %}
+</head>
+<body class="theme-turquoise fixed-footer fixed-header">
+	<div id="theme-wrapper">
+		<header class="navbar" id="header-navbar">
+			<div class="container">
+				{% block header %} {% endblock %}
+			</div>
+		</header>
+		
+		<div id="page-wrapper" class="container">
+			<div class="row">
+				
+				<div id="nav-col">
+				  <section id="col-left" class="col-left-nano">
+				    <div id="col-left-inner" class="col-left-nano-content">
+						<div class="collapse navbar-collapse navbar-ex1-collapse" id="sidebar-nav">
+							{% block sideNav %} {% endblock %}
+						</div>
+				    </div>
+				  </section>
+				  <div id="nav-col-submenu"></div>
+				</div>
+				
+				<div id="content-wrapper">
+            		<div class="row">
+						<div class="col-lg-12">
+							{% block titleBar %} {% endblock %}	
+							{% block content %} {% endblock %}
+						</div>
+	            	</div>
+				</div>
+				
+	  		</div>
+		</div>
+	</div>
+	
+	<footer id="footer-bar" class="row">
+	    <div id="footer-copyright" class="col-xs-12">
+		{% block footer %} {% endblock %}
+		</div>
+	</footer>
+	
+	{% block js %} {% endblock %}
+</body>
+</html>
+
+</pre>
+
+h3. ./app/home/view/homeBody.html
+
+Kemudian mengisi block-block yang sudah ditempatkan di posisi masing-masing di atas digunakan template [router-controller]Body.html
+
+Dalam contoh ini adalah aplikasi Home.
+
+<pre>
+
+{% extends "baseLayout.html" %}
+
+{% block head %}
+	{{ parent() }}
+	{% include('baseHead.html') %}
+{% endblock %}
+
+{% block header %}
+	{% include('baseHeader.html') %}
+{% endblock %}
+
+{% block sideNav %}
+	{% include('baseSideNav.html') %}
+{% endblock %}
+
+{% block titleBar %}
+	{% include('baseTitleBar.html') %}
+{% endblock %}
+	
+{% block content %}
+    {% for item in contents %}
+       {% include(item) %}
+	{% endfor %}
+{% endblock %}
+	
+{% block footer %}
+	{% include('baseFooter.html') %}
+{% endblock %}
+
+{% block js %}
+	{{ parent() }}
+	{% include('baseJS.html') %}
+{% endblock %}
+</pre>
+
+File ini yang digunakan oleh masing-masing aplikasi untuk memilih tampilan apa saja yang ditrampilkan secara spesifik sesuai aplikasi mereka. Disediakan template base untuk setaip block yang dapat diganti sesuai dengan keperluan masing-masing app.
