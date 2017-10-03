@@ -188,21 +188,19 @@ Jika yang dipanggil adalah root web www.domain.go.id/ maka akan diarahkan ke con
 
 [routed-controller] adalah nama aplikasi MVC ditempatkan. Misalnya untuk default ada folder /app/home. Isinya adalah untuk mempersiapkan content yang akan dimuat, contoh sbb:
 
-> $doc->content("index.html");
-
+> `$doc->content("index.html");`
 > $doc->body("contents",$doc->content);
 > $doc->body("pageTitle",'Government 2.0 StarterKit');
 > $doc->body("title",'Bappenas');
-
 > echo $template->render($doc->body);
 
 Fungsi render di atas akan memanggil template baseLayout.html untuk layout tampilan.
 
-h3. ./template/base/baseLayout.html
+## ./template/base/baseLayout.html
 
 Ubahlah file html di bawah ini untuk mengubah layout tampilan web
 
-> <!DOCTYPE html>
+> `<!DOCTYPE html>`
 > <html lang="en">
 > <head>
 > 	{% block head %} {% endblock %}
@@ -252,10 +250,9 @@ Ubahlah file html di bawah ini untuk mengubah layout tampilan web
 > </body>
 > </html>
 
+## ./app/home/view/homeBody.html
 
-h3. ./app/home/view/homeBody.html
-
-Kemudian mengisi block-block yang sudah ditempatkan di posisi masing-masing di atas digunakan template [router-controller]Body.html
+Kemudian mengisi block-block yang sudah ditempatkan di posisi masing-masing di atas digunakan template `[router-controller]Body.html`
 
 Dalam contoh ini adalah aplikasi Home.
 
