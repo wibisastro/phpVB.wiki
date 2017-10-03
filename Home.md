@@ -61,163 +61,143 @@ phpFramewerk adalah framework open source yang diarahkan untuk pengembangan apli
 
 Framework ini berisi 6 subfolder, salah satu subfoldernya diset sebagai rootweb. Untuk meningkatkan keamanan jangan tempatkan semua subfolder pada rootweb, hanya subfolder ./public/ yang menjadi rootweb. Folder-folder tersebut adalah:
 
-`./app/ berisi file-file data dalam format xml
-./config/ berisi file-file konfigurasi
-./public/ berisi file-file yang dapat diakses dari browser (rootweb) 
-./lib/ berisi file library
-./template/ berisi file-file template
-./vendor/ berisi modul-modul luar yang menjadi dependency
-./composer.json`
+> ./app/ berisi file-file data dalam format xml
+> ./config/ berisi file-file konfigurasi
+> ./public/ berisi file-file yang dapat diakses dari browser (rootweb) 
+> ./lib/ berisi file library
+> ./template/ berisi file-file template
+> ./vendor/ berisi modul-modul luar yang menjadi dependency
+> ./composer.json
 
 h3. Folder ./app/
 
 Semua aplikasi nanti akan ditempatkan di bawah folder app ini. Satu subfolder satu aplikasi. Contohnya satu aplikasi yang diberi nama Home, maka foldernya adalah /home sbb:
 
-<pre>
-./app/home/model/
-./app/home/view/
-./app/home/index.php
-</pre>
+
+> ./app/home/model/
+> ./app/home/view/
+> ./app/home/index.php
+
 
 Pada subfolder model diletakkan semua script model, terdapat satu script yang wajib ada yaitu:
 
-<pre>
-./app/home/model/index.php
-</pre>
+> ./app/home/model/index.php
 
 yang isinya sbb:
 
-<pre>
-<?php namespace Home\model;
 
-class index {
-	function __construct () {
-		$this->templateDir=__DIR__."/../view";
-		$this->controller=__DIR__."/../index.php";
-		$this->baseName="home";
-	}
-	
-}
-?>
-</pre>
+> namespace Home\model;
+
+> class index {
+> 	function __construct () {
+> 		$this->templateDir=__DIR__."/../view";
+> 		$this->controller=__DIR__."/../index.php";
+> 		$this->baseName="home";
+> 	}
+> 	
+> }
 
 Kemudian file:
 
-<pre>
-./app/home/index.php
-</pre>
+> ./app/home/index.php
 
 Isinya adalah script controller untuk aplikasi tersebut:
 
-<pre>
+> $doc->content("index.html");
 
-<?php
-$doc->content("index.html");
+> $doc->body("contents",$doc->content);
+> $doc->body("pageTitle",'Government 2.0 StarterKit');
+> $doc->body("title",'Bappenas');
 
-$doc->body("contents",$doc->content);
-$doc->body("pageTitle",'Government 2.0 StarterKit');
-$doc->body("title",'Bappenas');
+> echo $template->render($doc->body);
 
-echo $template->render($doc->body);
-</pre>
 
 Pada baris pertama diisi dengan file 
 
-h3. Folder ./config/
+## Folder ./config/
 
 Terdapat satu file penting
 
-<pre>
-./config/init.php file untuk inisialisasi framework.
-</pre>
 
-h3. Folder ./public/
+> ./config/init.php file untuk inisialisasi framework.
+
+
+## Folder ./public/
 
 Jadikan folder ini sebagai rootweb dan buat sebuah file .htaccess sbb:
 
-<pre>
 
-RewriteEngine on
+> RewriteEngine on
+>
+> RewriteCond %{REQUEST_FILENAME} !-f
+> RewriteCond %{REQUEST_FILENAME} !-d
+> RewriteRule ^(.+)$ index.php/ [NC,L]
 
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.+)$ index.php/$1 [NC,L]
-</pre>
 
 Selain itu tempatkan semua sub-folder yang akan diakses melalui browser seperti /images /css /js dst...
 
 Satu-satunya file index.php yang ditempatkan di folder ini adalah script yang berfungsi sebagai router:
 
-<pre>
-<?php
-require_once __DIR__."/../config/init.php";
 
-try {
-	if (file_exists($found->controller)) {
-		include ($found->controller);
-	} else {throw new Exception("No Controller Found");}
-} catch (Exception $e) {
-	echo $e->getMessage();
-}
-</pre>
+> require_once __DIR__."/../config/init.php";
 
-h3. Folder ./template/base/ (template utama)
+> try {
+> 	if (file_exists($found->controller)) {
+> 		include ($found->controller);
+> 	} else {throw new Exception("No Controller Found");}
+> } catch (Exception $e) {
+> 	echo $e->getMessage();
+> }
 
-<pre>
-./template/base/baseLayout.php
-./template/base/baseBody.php
-./template/base/baseHeader.php
-./template/base/baseFooter.php
-./template/base/baseSideNav.php
-</pre>
 
-h3. Folder ./template/cache/
+## Folder ./template/base/ (template utama)
+
+
+> ./template/base/baseLayout.php
+> ./template/base/baseBody.php
+> ./template/base/baseHeader.php
+> ./template/base/baseFooter.php
+> ./template/base/baseSideNav.php
+
+## Folder ./template/cache/
 
 Untuk kepentingan menignkatkan performance, tidak ada yang harus dikerjakan di sini
 
-h2. Basic Concept
+# Basic Concept
 
-h3. ./public/index.php
+## ./public/index.php
 
 File index menerima request kemudian me-require script init untuk membaca daftar route. 
 
-<pre>
-<?php
-require_once __DIR__."/../config/init.php";
+> require_once __DIR__."/../config/init.php";
 
-try {
-	if (file_exists($found->controller)) {
-		include ($found->controller);
-	} else {throw new Exception("No Controller Found");}
-} catch (Exception $e) {
-	echo $e->getMessage();
-}
-</pre>
+> try {
+> 	if (file_exists($found->controller)) {
+> 		include ($found->controller);
+> 	} else {throw new Exception("No Controller Found");}
+> } catch (Exception $e) {
+> 	echo $e->getMessage();
+> }
 
-
-h3. ./lib/init.php
+## ./lib/init.php
 
 Pada script init terdapat daftar router web sehingga framework tau kemana mesti mengarahkan sebuah request. Misalnya jika yang dipanggil adalah www.domain.go.id/admin maka router web akan mengarahkan ke controller di folder /app/admin/index.php
 
-Jika yang dipanggil adalah www.domain.go.id/user maka router web akan mengarahkan ke controller di folder /app/user/index.php
+Jika yang dipanggil adalah www.domain.go.id/user maka router web akan mengarahkan ke controller di folder `/app/user/index.php`
 
 Jika yang dipanggil adalah root web www.domain.go.id/ maka akan diarahkan ke controller di folder /app/home/index.php
 
-h3. ./app/[routed-controller]/index.php
+## ./app/[routed-controller]/index.php
 
 [routed-controller] adalah nama aplikasi MVC ditempatkan. Misalnya untuk default ada folder /app/home. Isinya adalah untuk mempersiapkan content yang akan dimuat, contoh sbb:
 
-<pre>
+> $doc->content("index.html");
 
-<?php
-$doc->content("index.html");
+> $doc->body("contents",$doc->content);
+> $doc->body("pageTitle",'Government 2.0 StarterKit');
+> $doc->body("title",'Bappenas');
 
-$doc->body("contents",$doc->content);
-$doc->body("pageTitle",'Government 2.0 StarterKit');
-$doc->body("title",'Bappenas');
-
-echo $template->render($doc->body);
-</pre> 
+> echo $template->render($doc->body);
 
 Fungsi render di atas akan memanggil template baseLayout.html untuk layout tampilan.
 
