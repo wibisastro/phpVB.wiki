@@ -60,15 +60,15 @@ phpFramewerk adalah framework open source yang diarahkan untuk pengembangan apli
 ## Manifest
 
 Framework ini berisi 6 subfolder, salah satu subfoldernya diset sebagai rootweb. Untuk meningkatkan keamanan jangan tempatkan semua subfolder pada rootweb, hanya subfolder ./public/ yang menjadi rootweb. Folder-folder tersebut adalah:
-
-`> ./app/ berisi file-file data dalam format xml`
-`> ./config/ berisi file-file konfigurasi`
-`> ./public/ berisi file-file yang dapat diakses dari browser (rootweb) `
-`> ./lib/ berisi file library`
-`> ./template/ berisi file-file template`
-`> ./vendor/ berisi modul-modul luar yang menjadi dependency`
-`> ./composer.json`
-
+<pre>
+> ./app/ berisi file-file data dalam format xml
+> ./config/ berisi file-file konfigurasi
+> ./public/ berisi file-file yang dapat diakses dari browser (rootweb) 
+> ./lib/ berisi file library
+> ./template/ berisi file-file template
+> ./vendor/ berisi modul-modul luar yang menjadi dependency
+> ./composer.json
+</pre>
 h3. Folder ./app/
 
 Semua aplikasi nanti akan ditempatkan di bawah folder app ini. Satu subfolder satu aplikasi. Contohnya satu aplikasi yang diberi nama Home, maka foldernya adalah /home sbb:
