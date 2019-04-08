@@ -201,7 +201,7 @@ Fungsi render di atas akan memanggil template baseLayout.html untuk layout tampi
 ## ./template/base/baseLayout.html
 
 Ubahlah file html di bawah ini untuk mengubah layout tampilan web
-<pre>
+
 `  <!DOCTYPE html>`
   `<html lang="en">`
   `<head>`
@@ -214,10 +214,8 @@ Ubahlah file html di bawah ini untuk mengubah layout tampilan web
   				`{% block header %} {% endblock %}`
   			`</div>`
   		`</header>`
-  		
   		`<div id="page-wrapper" class="container">`
   			`<div class="row">`
-  				
   				`<div id="nav-col">`
   				  `<section id="col-left" class="col-left-nano">`
   				    `<div id="col-left-inner" class="col-left-nano-content">`
@@ -241,17 +239,15 @@ Ubahlah file html di bawah ini untuk mengubah layout tampilan web
   	  		`</div>`
   		`</div>`
   	`</div>`
-  	
   	`<footer id="footer-bar" class="row">`
   	    `<div id="footer-copyright" class="col-xs-12">`
   		`{% block footer %} {% endblock %}`
   		`</div>`
   	`</footer>`
-  	
   	`{% block js %} {% endblock %}`
   `</body>`
   `</html>`
-</pre>
+
 ## ./app/home/view/homeBody.html
 
 Kemudian mengisi block-block yang sudah ditempatkan di posisi masing-masing di atas digunakan template `[router-controller]Body.html`
