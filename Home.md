@@ -223,9 +223,9 @@ Ubahlah file html di bawah ini untuk mengubah layout tampilan web
   				&lt;div id="nav-col"&gt;
   				  &lt;section id="col-left" class="col-left-nano"&gt;
   				    &lt;div id="col-left-inner" class="col-left-nano-content"&gt;
-  						&lt;div class="collapse navbar-collapse navbar-ex1-collapse" id="sidebar-nav"&gt;
-  							{% block sideNav %} {% endblock %}
-  						&lt;/div&gt;
+  					&lt;div class="collapse navbar-collapse navbar-ex1-collapse" id="sidebar-nav"&gt;
+  						{% block sideNav %} {% endblock %}
+  					&lt;/div&gt;
   				    &lt;/div&gt;
   				  &lt;/section&gt;
   				  &lt;div id="nav-col-submenu"&gt;&lt;/div&gt;
@@ -233,10 +233,10 @@ Ubahlah file html di bawah ini untuk mengubah layout tampilan web
   				
   				&lt;div id="content-wrapper"&gt;
               		&lt;div class="row"&gt;
-  						&lt;div class="col-lg-12"&gt;
-  							{% block titleBar %} {% endblock %}	
-  							{% block content %} {% endblock %}
-  						&lt;/div&gt;
+  				&lt;div class="col-lg-12"&gt;
+  					{% block titleBar %} {% endblock %}	
+  					{% block content %} {% endblock %}
+  				&lt;/div&gt;
   	            	&lt;/div&gt;
   				&lt;/div&gt;
   				
