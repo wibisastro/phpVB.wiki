@@ -61,23 +61,23 @@ phpFramewerk adalah framework open source yang diarahkan untuk pengembangan apli
 
 Framework ini berisi 6 subfolder, salah satu subfoldernya diset sebagai rootweb. Untuk meningkatkan keamanan jangan tempatkan semua subfolder pada rootweb, hanya subfolder ./public/ yang menjadi rootweb. Folder-folder tersebut adalah:
 <pre>
-> ./app/ berisi file-file data dalam format xml
-> ./config/ berisi file-file konfigurasi
-> ./public/ berisi file-file yang dapat diakses dari browser (rootweb) 
-> ./lib/ berisi file library
-> ./template/ berisi file-file template
-> ./vendor/ berisi modul-modul luar yang menjadi dependency
-> ./composer.json
+ ./app/ berisi file-file data dalam format xml
+ ./config/ berisi file-file konfigurasi
+ ./public/ berisi file-file yang dapat diakses dari browser (rootweb) 
+ ./lib/ berisi file library
+ ./template/ berisi file-file template
+ ./vendor/ berisi modul-modul luar yang menjadi dependency
+ ./composer.json
 </pre>
 h3. Folder ./app/
 
 Semua aplikasi nanti akan ditempatkan di bawah folder app ini. Satu subfolder satu aplikasi. Contohnya satu aplikasi yang diberi nama Home, maka foldernya adalah /home sbb:
 
-
-`./app/home/model/
+<pre>
+./app/home/model/
 ./app/home/view/
-./app/home/index.php`
-
+./app/home/index.php
+</pre>
 
 Pada subfolder model diletakkan semua script model, terdapat satu script yang wajib ada yaitu:
 
@@ -97,18 +97,18 @@ namespace Home\model;
 </pre>
 Kemudian file:
 
-> ./app/home/index.php
+`./app/home/index.php`
 
 Isinya adalah script controller untuk aplikasi tersebut:
+<pre>
+ $doc->content("index.html");
 
-> $doc->content("index.html");
+ $doc->body("contents",$doc->content);
+ $doc->body("pageTitle",'Government 2.0 StarterKit');
+ $doc->body("title",'Bappenas');
 
-> $doc->body("contents",$doc->content);
-> $doc->body("pageTitle",'Government 2.0 StarterKit');
-> $doc->body("title",'Bappenas');
-
-> echo $template->render($doc->body);
-
+ echo $template->render($doc->body);
+</pre>
 
 Pada baris pertama diisi dengan file 
 
@@ -117,7 +117,7 @@ Pada baris pertama diisi dengan file
 Terdapat satu file penting
 
 
-> ./config/init.php file untuk inisialisasi framework.
+` ./config/init.php file untuk inisialisasi framework.`
 
 
 ## Folder ./public/
@@ -125,37 +125,38 @@ Terdapat satu file penting
 Jadikan folder ini sebagai rootweb dan buat sebuah file .htaccess sbb:
 
 <pre>
-> RewriteEngine on
->
-> RewriteCond %{REQUEST_FILENAME} !-f
-> RewriteCond %{REQUEST_FILENAME} !-d
-> RewriteRule ^(.+)$ index.php/ [NC,L]
+ RewriteEngine on
+
+ RewriteCond %{REQUEST_FILENAME} !-f
+ RewriteCond %{REQUEST_FILENAME} !-d
+ RewriteRule ^(.+)$ index.php/ [NC,L]
 </pre>
 
 Selain itu tempatkan semua sub-folder yang akan diakses melalui browser seperti /images /css /js dst...
 
 Satu-satunya file index.php yang ditempatkan di folder ini adalah script yang berfungsi sebagai router:
 
+<pre>
+ require_once __DIR__."/../config/init.php";
 
-> require_once __DIR__."/../config/init.php";
-
-> try {
-> 	if (file_exists($found->controller)) {
-> 		include ($found->controller);
-> 	} else {throw new Exception("No Controller Found");}
-> } catch (Exception $e) {
-> 	echo $e->getMessage();
-> }
-
+ try {
+ 	if (file_exists($found->controller)) {
+ 		include ($found->controller);
+ 	} else {throw new Exception("No Controller Found");}
+ } catch (Exception $e) {
+ 	echo $e->getMessage();
+ }
+</pre>
 
 ## Folder ./template/base/ (template utama)
 
-
-> ./template/base/baseLayout.php
-> ./template/base/baseBody.php
-> ./template/base/baseHeader.php
-> ./template/base/baseFooter.php
-> ./template/base/baseSideNav.php
+<pre>
+ ./template/base/baseLayout.php
+ ./template/base/baseBody.php
+ ./template/base/baseHeader.php
+ ./template/base/baseFooter.php
+ ./template/base/baseSideNav.php
+</pre>
 
 ## Folder ./template/cache/
 
@@ -166,17 +167,17 @@ Untuk kepentingan menignkatkan performance, tidak ada yang harus dikerjakan di s
 ## ./public/index.php
 
 File index menerima request kemudian me-require script init untuk membaca daftar route. 
+<pre>
+ require_once __DIR__."/../config/init.php";
 
-> require_once __DIR__."/../config/init.php";
-
-> try {
-> 	if (file_exists($found->controller)) {
-> 		include ($found->controller);
-> 	} else {throw new Exception("No Controller Found");}
-> } catch (Exception $e) {
-> 	echo $e->getMessage();
-> }
-
+ try {
+ 	if (file_exists($found->controller)) {
+ 		include ($found->controller);
+ 	} else {throw new Exception("No Controller Found");}
+ } catch (Exception $e) {
+ 	echo $e->getMessage();
+ }
+</pre>
 ## ./lib/init.php
 
 Pada script init terdapat daftar router web sehingga framework tau kemana mesti mengarahkan sebuah request. Misalnya jika yang dipanggil adalah www.domain.go.id/admin maka router web akan mengarahkan ke controller di folder /app/admin/index.php
@@ -188,69 +189,69 @@ Jika yang dipanggil adalah root web www.domain.go.id/ maka akan diarahkan ke con
 ## ./app/[routed-controller]/index.php
 
 [routed-controller] adalah nama aplikasi MVC ditempatkan. Misalnya untuk default ada folder /app/home. Isinya adalah untuk mempersiapkan content yang akan dimuat, contoh sbb:
-
-> `$doc->content("index.html");`
-> $doc->body("contents",$doc->content);
-> $doc->body("pageTitle",'Government 2.0 StarterKit');
-> $doc->body("title",'Bappenas');
-> echo $template->render($doc->body);
-
+<pre>
+ $doc->content("index.html");
+ $doc->body("contents",$doc->content);
+ $doc->body("pageTitle",'Government 2.0 StarterKit');
+ $doc->body("title",'Bappenas');
+ echo $template->render($doc->body);
+</pre>
 Fungsi render di atas akan memanggil template baseLayout.html untuk layout tampilan.
 
 ## ./template/base/baseLayout.html
 
 Ubahlah file html di bawah ini untuk mengubah layout tampilan web
-
-> `<!DOCTYPE html>`
-> <html lang="en">
-> <head>
-> 	{% block head %} {% endblock %}
-> </head>
-> <body class="theme-turquoise fixed-footer fixed-header">
-> 	<div id="theme-wrapper">
-> 		<header class="navbar" id="header-navbar">
-> 			<div class="container">
-> 				{% block header %} {% endblock %}
-> 			</div>
-> 		</header>
-> 		
-> 		<div id="page-wrapper" class="container">
-> 			<div class="row">
-> 				
-> 				<div id="nav-col">
-> 				  <section id="col-left" class="col-left-nano">
-> 				    <div id="col-left-inner" class="col-left-nano-content">
-> 						<div class="collapse navbar-collapse navbar-ex1-collapse" id="sidebar-nav">
-> 							{% block sideNav %} {% endblock %}
-> 						</div>
-> 				    </div>
-> 				  </section>
-> 				  <div id="nav-col-submenu"></div>
-> 				</div>
-> 				
-> 				<div id="content-wrapper">
->             		<div class="row">
-> 						<div class="col-lg-12">
-> 							{% block titleBar %} {% endblock %}	
-> 							{% block content %} {% endblock %}
-> 						</div>
-> 	            	</div>
-> 				</div>
-> 				
-> 	  		</div>
-> 		</div>
-> 	</div>
-> 	
-> 	<footer id="footer-bar" class="row">
-> 	    <div id="footer-copyright" class="col-xs-12">
-> 		{% block footer %} {% endblock %}
-> 		</div>
-> 	</footer>
-> 	
-> 	{% block js %} {% endblock %}
-> </body>
-> </html>
-
+<pre>
+ <!DOCTYPE html>
+ <html lang="en">
+ <head>
+ 	{% block head %} {% endblock %}
+ </head>
+ <body class="theme-turquoise fixed-footer fixed-header">
+ 	<div id="theme-wrapper">
+ 		<header class="navbar" id="header-navbar">
+ 			<div class="container">
+ 				{% block header %} {% endblock %}
+ 			</div>
+ 		</header>
+ 		
+ 		<div id="page-wrapper" class="container">
+ 			<div class="row">
+ 				
+ 				<div id="nav-col">
+ 				  <section id="col-left" class="col-left-nano">
+ 				    <div id="col-left-inner" class="col-left-nano-content">
+ 						<div class="collapse navbar-collapse navbar-ex1-collapse" id="sidebar-nav">
+ 							{% block sideNav %} {% endblock %}
+ 						</div>
+ 				    </div>
+ 				  </section>
+ 				  <div id="nav-col-submenu"></div>
+ 				</div>
+ 				
+ 				<div id="content-wrapper">
+             		<div class="row">
+ 						<div class="col-lg-12">
+ 							{% block titleBar %} {% endblock %}	
+ 							{% block content %} {% endblock %}
+ 						</div>
+ 	            	</div>
+ 				</div>
+ 				
+ 	  		</div>
+ 		</div>
+ 	</div>
+ 	
+ 	<footer id="footer-bar" class="row">
+ 	    <div id="footer-copyright" class="col-xs-12">
+ 		{% block footer %} {% endblock %}
+ 		</div>
+ 	</footer>
+ 	
+ 	{% block js %} {% endblock %}
+ </body>
+ </html>
+</pre>
 ## ./app/home/view/homeBody.html
 
 Kemudian mengisi block-block yang sudah ditempatkan di posisi masing-masing di atas digunakan template `[router-controller]Body.html`
