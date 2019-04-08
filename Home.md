@@ -205,11 +205,9 @@ Ubahlah file html di bawah ini untuk mengubah layout tampilan web
 `  <!DOCTYPE html>`
 
   `<html lang="en">`
-
   `<head>`
   	`{% block head %} {% endblock %}`
   `</head>`
-
   `<body class="theme-turquoise fixed-footer fixed-header">`
   	`<div id="theme-wrapper">`
 
