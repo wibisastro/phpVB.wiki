@@ -202,7 +202,15 @@ Fungsi render di atas akan memanggil template baseLayout.html untuk layout tampi
 
 Ubahlah file html di bawah ini untuk mengubah layout tampilan web
 <pre>
-&lt;!DOCTYPE html&gt; &lt;html lang=&quot;en&quot;&gt; &lt;head&gt; {% block head %} {% endblock %} &lt;/head&gt; &lt;body class=&quot;theme-turquoise fixed-footer fixed-header&quot;&gt; &lt;div id=&quot;theme-wrapper&quot;&gt; &lt;header class=&quot;navbar&quot; id=&quot;header-navbar&quot;&gt; &lt;div class=&quot;container&quot;&gt; {% block header %} {% endblock %} &lt;/div&gt; &lt;/header&gt; &lt;div id=&quot;page-wrapper&quot; class=&quot;container&quot;&gt; &lt;div class=&quot;row&quot;&gt; &lt;div id=&quot;nav-col&quot;&gt; &lt;section id=&quot;col-left&quot; class=&quot;col-left-nano&quot;&gt; &lt;div id=&quot;col-left-inner&quot; class=&quot;col-left-nano-content&quot;&gt; &lt;div class=&quot;collapse navbar-collapse navbar-ex1-collapse&quot; id=&quot;sidebar-nav&quot;&gt; {% block sideNav %} {% endblock %} &lt;/div&gt; &lt;/div&gt; &lt;/section&gt; &lt;div id=&quot;nav-col-submenu&quot;&gt;&lt;/div&gt; &lt;/div&gt; &lt;div id=&quot;content-wrapper&quot;&gt; &lt;div class=&quot;row&quot;&gt; &lt;div class=&quot;col-lg-12&quot;&gt; {% block titleBar %} {% endblock %}	{% block content %} {% endblock %} &lt;/div&gt; &lt;/div&gt; &lt;/div&gt; &lt;/div&gt; &lt;/div&gt; &lt;/div&gt; &lt;footer id=&quot;footer-bar&quot; class=&quot;row&quot;&gt; &lt;div id=&quot;footer-copyright&quot; class=&quot;col-xs-12&quot;&gt; {% block footer %} {% endblock %} &lt;/div&gt; &lt;/footer&gt; {% block js %} {% endblock %} &lt;/body&gt; &lt;/html&gt;
+&lt;!DOCTYPE html&gt; 
+    &lt;html lang=&quot;en&quot;&gt; 
+    
+    &lt;head&gt; 
+    
+    {% block head %} 
+    {% endblock %} 
+    
+    &lt;/head&gt; &lt;body class=&quot;theme-turquoise fixed-footer fixed-header&quot;&gt; &lt;div id=&quot;theme-wrapper&quot;&gt; &lt;header class=&quot;navbar&quot; id=&quot;header-navbar&quot;&gt; &lt;div class=&quot;container&quot;&gt; {% block header %} {% endblock %} &lt;/div&gt; &lt;/header&gt; &lt;div id=&quot;page-wrapper&quot; class=&quot;container&quot;&gt; &lt;div class=&quot;row&quot;&gt; &lt;div id=&quot;nav-col&quot;&gt; &lt;section id=&quot;col-left&quot; class=&quot;col-left-nano&quot;&gt; &lt;div id=&quot;col-left-inner&quot; class=&quot;col-left-nano-content&quot;&gt; &lt;div class=&quot;collapse navbar-collapse navbar-ex1-collapse&quot; id=&quot;sidebar-nav&quot;&gt; {% block sideNav %} {% endblock %} &lt;/div&gt; &lt;/div&gt; &lt;/section&gt; &lt;div id=&quot;nav-col-submenu&quot;&gt;&lt;/div&gt; &lt;/div&gt; &lt;div id=&quot;content-wrapper&quot;&gt; &lt;div class=&quot;row&quot;&gt; &lt;div class=&quot;col-lg-12&quot;&gt; {% block titleBar %} {% endblock %}	{% block content %} {% endblock %} &lt;/div&gt; &lt;/div&gt; &lt;/div&gt; &lt;/div&gt; &lt;/div&gt; &lt;/div&gt; &lt;footer id=&quot;footer-bar&quot; class=&quot;row&quot;&gt; &lt;div id=&quot;footer-copyright&quot; class=&quot;col-xs-12&quot;&gt; {% block footer %} {% endblock %} &lt;/div&gt; &lt;/footer&gt; {% block js %} {% endblock %} &lt;/body&gt; &lt;/html&gt;
 </pre>
 ## ./app/home/view/homeBody.html
 
