@@ -123,13 +123,13 @@ Terdapat satu file penting
 
 Jadikan folder ini sebagai rootweb dan buat sebuah file .htaccess sbb:
 
-
+<pre>
 > RewriteEngine on
 >
 > RewriteCond %{REQUEST_FILENAME} !-f
 > RewriteCond %{REQUEST_FILENAME} !-d
 > RewriteRule ^(.+)$ index.php/ [NC,L]
-
+</pre>
 
 Selain itu tempatkan semua sub-folder yang akan diakses melalui browser seperti /images /css /js dst...
 
