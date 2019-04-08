@@ -203,17 +203,20 @@ Fungsi render di atas akan memanggil template baseLayout.html untuk layout tampi
 Ubahlah file html di bawah ini untuk mengubah layout tampilan web
 
 `  <!DOCTYPE html>`
+
   `<html lang="en">`
   `<head>`
   	`{% block head %} {% endblock %}`
   `</head>`
   `<body class="theme-turquoise fixed-footer fixed-header">`
   	`<div id="theme-wrapper">`
+
   		`<header class="navbar" id="header-navbar">`
   			`<div class="container">`
   				`{% block header %} {% endblock %}`
   			`</div>`
   		`</header>`
+
   		`<div id="page-wrapper" class="container">`
   			`<div class="row">`
   				`<div id="nav-col">`
@@ -239,12 +242,15 @@ Ubahlah file html di bawah ini untuk mengubah layout tampilan web
   	  		`</div>`
   		`</div>`
   	`</div>`
+
   	`<footer id="footer-bar" class="row">`
   	    `<div id="footer-copyright" class="col-xs-12">`
   		`{% block footer %} {% endblock %}`
   		`</div>`
   	`</footer>`
+
   	`{% block js %} {% endblock %}`
+
   `</body>`
   `</html>`
 
