@@ -201,7 +201,7 @@ Fungsi render di atas akan memanggil template baseLayout.html untuk layout tampi
 ## ./template/base/baseLayout.html
 
 Ubahlah file html di bawah ini untuk mengubah layout tampilan web
-<pre>
+
 >  <!DOCTYPE html>
 >  <html lang="en">
 >  <head>
@@ -251,7 +251,7 @@ Ubahlah file html di bawah ini untuk mengubah layout tampilan web
 >  	{% block js %} {% endblock %}
 >  </body>
 >  </html>
-</pre>
+
 ## ./app/home/view/homeBody.html
 
 Kemudian mengisi block-block yang sudah ditempatkan di posisi masing-masing di atas digunakan template `[router-controller]Body.html`
