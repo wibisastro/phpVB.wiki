@@ -61,13 +61,13 @@ phpFramewerk adalah framework open source yang diarahkan untuk pengembangan apli
 
 Framework ini berisi 6 subfolder, salah satu subfoldernya diset sebagai rootweb. Untuk meningkatkan keamanan jangan tempatkan semua subfolder pada rootweb, hanya subfolder ./public/ yang menjadi rootweb. Folder-folder tersebut adalah:
 
-> ./app/ berisi file-file data dalam format xml
-> ./config/ berisi file-file konfigurasi
-> ./public/ berisi file-file yang dapat diakses dari browser (rootweb) 
-> ./lib/ berisi file library
-> ./template/ berisi file-file template
-> ./vendor/ berisi modul-modul luar yang menjadi dependency
-> ./composer.json
+> -./app/ berisi file-file data dalam format xml
+> -./config/ berisi file-file konfigurasi
+> -./public/ berisi file-file yang dapat diakses dari browser (rootweb) 
+> -./lib/ berisi file library
+> -./template/ berisi file-file template
+> -./vendor/ berisi modul-modul luar yang menjadi dependency
+> -./composer.json
 
 h3. Folder ./app/
 
