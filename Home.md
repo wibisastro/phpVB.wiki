@@ -74,26 +74,27 @@ h3. Folder ./app/
 Semua aplikasi nanti akan ditempatkan di bawah folder app ini. Satu subfolder satu aplikasi. Contohnya satu aplikasi yang diberi nama Home, maka foldernya adalah /home sbb:
 
 
-> - ./app/home/model/
-> - ./app/home/view/
-> - ./app/home/index.php
+`./app/home/model/
+./app/home/view/
+./app/home/index.php`
 
 
 Pada subfolder model diletakkan semua script model, terdapat satu script yang wajib ada yaitu:
 
-> - ./app/home/model/index.php
+`./app/home/model/index.php`
 
 yang isinya sbb:
 
-> namespace Home\model;
-> class index {
->  function __construct () {
->   $this->templateDir=__DIR__."/../view";
->   $this->controller=__DIR__."/../index.php";
->   $this->baseName="home";
->  }	
-> }
-
+<pre>
+namespace Home\model;
+ class index {
+  function __construct () {
+   $this->templateDir=__DIR__."/../view";
+   $this->controller=__DIR__."/../index.php";
+   $this->baseName="home";
+  }	
+ }
+</pre>
 Kemudian file:
 
 > ./app/home/index.php
