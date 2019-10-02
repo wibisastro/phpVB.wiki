@@ -160,7 +160,7 @@ Satu-satunya file index.php yang ditempatkan di folder ini adalah script yang be
 
 ## Folder ./template/cache/
 
-Untuk kepentingan menignkatkan performance, tidak ada yang harus dikerjakan di sini
+Untuk kepentingan meningkatkan performance, tidak ada yang harus dikerjakan di sini
 
 # Basic Concept
 
@@ -298,4 +298,4 @@ Dalam contoh ini adalah aplikasi Home.
 {% endblock %}
 </pre>
 
-File ini yang digunakan oleh masing-masing aplikasi untuk memilih tampilan apa saja yang ditrampilkan secara spesifik sesuai aplikasi mereka. Disediakan template base untuk setaip block yang dapat diganti sesuai dengan keperluan masing-masing app.
+File ini yang digunakan oleh masing-masing aplikasi untuk memilih tampilan apa saja yang ditampilkan secara spesifik sesuai aplikasi mereka. Disediakan template base untuk setiap block yang dapat diganti sesuai dengan keperluan masing-masing app.
