@@ -62,15 +62,12 @@ phpFramewerk adalah framework open source yang diarahkan untuk pengembangan apli
 
 ## Manifest
 
-Framework ini berisi 6 subfolder, salah satu subfoldernya diset sebagai rootweb. Untuk meningkatkan keamanan jangan tempatkan semua subfolder pada rootweb, hanya subfolder ./public/ yang menjadi rootweb. Folder-folder tersebut adalah:
+Framework ini berisi 4 subfolder, salah satu subfoldernya diset sebagai rootweb. Untuk meningkatkan keamanan jangan tempatkan semua subfolder pada rootweb, hanya subfolder ./public/ yang menjadi rootweb. Folder-folder tersebut adalah:
 <pre>
  ./app/ berisi file-file data dalam format xml
- ./config/ berisi file-file konfigurasi
- ./public/ berisi file-file yang dapat diakses dari browser (rootweb) 
- ./lib/ berisi file library
- ./template/ berisi file-file template
- ./vendor/ berisi modul-modul luar yang menjadi dependency
- ./composer.json
+ ./core/ mesin utama (init, config, lib dan template) 
+ ./public/ berisi file-file yang dapat diakses dari browser (rootweb)
+ ./vendor/ berisi modul-modul luar yang menjadi dependency tapi ini dihasilkan saat menjalankan composer
 </pre>
 h3. Folder ./app/
 
