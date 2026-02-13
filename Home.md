@@ -1,301 +1,357 @@
-# Overview #
-phpFramewerk adalah framework open source yang diarahkan untuk pengembangan aplikasi yang menggunakan Web Service berbasis REST. Pertama kali dikembangkan oleh Wibisono Sastrodiwiryo pada 10 Apr 2001 dengan nama [phpMember](http://www.cybergl.co.id/dev.php?product=phpMember) sebagai framework untuk pengembangan aplikasi CMS dalam PHP. Rilis untuk publik dengan lisensi GPL hingga versi 0.1.0 di [Freshmeat](http://freecode.com/projects/phpmember) karena penggunaannya lebih banyak untuk proyek internal.
-
-## Naming Convention
-
-### Global Variables and Functions
-
-* diawali dengan underscore dan diikuti dengan nama variabel huruf besar semua
-* jika lebih dari satu kata maka pisahkan dengan underscore  
-
-### Classes
-
-* diawali dengan huruf besar 
-* jika lebih dari satu kata maka pisahkan dengan underscore 
-
-### Class Variables and Methods
-
-* untuk variabel public diawali dengan nama dengan huruf kecil 
-* untuk variabel lokal (private) diawali dengan underscore  
-* nama method/function diawali dengan nama huruf kecil untuk kata pertama
-* jika nama lebih dari satu kata maka kata selanjutnya disambung tapi huruf pertamanya huruf besar
-* nama method/function diberi spasi, kemudian untuk memanggilnya tanpa spasi
-
-### Constants
-
-* selalu huruf besar semua
-* jika lebih dari satu kata maka dipisah dengan underscore
-
-> Referensi: [http://pear.php.net/manual/en/standards.naming.php](http://pear.php.net/manual/en/standards.naming.php)
-
-## Directory Structure
-
-> - project
->   - apps
->     - app1
->       - model
->       - view
->       - xml
->       - json
->     - app2
->       - model
->       - view
->       - xml
->       - json
->   - core
->     - init
->     - config
->     - lib
->     - template
->       - general
->       - cache
->       - template_app1
->       - template_app2
->   - public (web root htdocs)
->     - img
->     - js
->     - css
->   - vendor
->     - composer
->     - nikic
->     - twig
-
-## Manifest
-
-Framework ini berisi 4 subfolder, salah satu subfoldernya diset sebagai rootweb. Untuk meningkatkan keamanan jangan tempatkan semua subfolder pada rootweb, hanya subfolder ./public/ yang menjadi rootweb. Folder-folder tersebut adalah:
-<pre>
- ./app/ berisi file-file data dalam format xml
- ./core/ mesin utama (init, config, lib dan template) 
- ./public/ berisi file-file yang dapat diakses dari browser (rootweb)
- ./vendor/ berisi modul-modul luar yang menjadi dependency tapi ini dihasilkan saat menjalankan composer
-</pre>
-h3. Folder ./app/
-
-Semua aplikasi nanti akan ditempatkan di bawah folder app ini. Satu subfolder satu aplikasi. Contohnya satu aplikasi yang diberi nama Home, maka foldernya adalah /home sbb:
-
-<pre>
-./app/home/model/
-./app/home/view/
-./app/home/index.php
-</pre>
-
-Pada subfolder model diletakkan semua script model, terdapat satu script yang wajib ada yaitu:
-
-`./app/home/model/index.php`
-
-yang isinya sbb:
-
-<pre>
-namespace Home\model;
- class index {
-  function __construct () {
-   $this->templateDir=__DIR__."/../view";
-   $this->controller=__DIR__."/../index.php";
-   $this->baseName="home";
-  }	
- }
-</pre>
-Kemudian file:
-
-`./app/home/index.php`
-
-Isinya adalah script controller untuk aplikasi tersebut:
-<pre>
- $doc->content("index.html");
-
- $doc->body("contents",$doc->content);
- $doc->body("pageTitle",'Government 2.0 StarterKit');
- $doc->body("title",'Bappenas');
-
- echo $template->render($doc->body);
-</pre>
-
-Pada baris pertama diisi dengan file 
-
-## Folder ./config/
-
-Terdapat satu file penting
-
-
-` ./config/init.php file untuk inisialisasi framework.`
-
-
-## Folder ./public/
-
-Jadikan folder ini sebagai rootweb dan buat sebuah file .htaccess sbb:
-
-<pre>
- RewriteEngine on
-
- RewriteCond %{REQUEST_FILENAME} !-f
- RewriteCond %{REQUEST_FILENAME} !-d
- RewriteRule ^(.+)$ index.php/ [NC,L]
-</pre>
-
-Selain itu tempatkan semua sub-folder yang akan diakses melalui browser seperti /images /css /js dst...
-
-Satu-satunya file index.php yang ditempatkan di folder ini adalah script yang berfungsi sebagai router:
-
-<pre>
- require_once __DIR__."/../config/init.php";
-
- try {
- 	if (file_exists($found->controller)) {
- 		include ($found->controller);
- 	} else {throw new Exception("No Controller Found");}
- } catch (Exception $e) {
- 	echo $e->getMessage();
- }
-</pre>
-
-## Folder ./template/base/ (template utama)
-
-<pre>
- ./template/base/baseLayout.php
- ./template/base/baseBody.php
- ./template/base/baseHeader.php
- ./template/base/baseFooter.php
- ./template/base/baseSideNav.php
-</pre>
-
-## Folder ./template/cache/
-
-Untuk kepentingan meningkatkan performance, tidak ada yang harus dikerjakan di sini
-
-# Basic Concept
-
-## ./public/index.php
-
-File index menerima request kemudian me-require script init untuk membaca daftar route. 
-<pre>
- require_once __DIR__."/../config/init.php";
-
- try {
- 	if (file_exists($found->controller)) {
- 		include ($found->controller);
- 	} else {throw new Exception("No Controller Found");}
- } catch (Exception $e) {
- 	echo $e->getMessage();
- }
-</pre>
-## ./lib/init.php
-
-Pada script init terdapat daftar router web sehingga framework tau kemana mesti mengarahkan sebuah request. Misalnya jika yang dipanggil adalah www.domain.go.id/admin maka router web akan mengarahkan ke controller di folder /app/admin/index.php
-
-Jika yang dipanggil adalah www.domain.go.id/user maka router web akan mengarahkan ke controller di folder `/app/user/index.php`
-
-Jika yang dipanggil adalah root web www.domain.go.id/ maka akan diarahkan ke controller di folder /app/home/index.php
-
-## ./app/[routed-controller]/index.php
-
-[routed-controller] adalah nama aplikasi MVC ditempatkan. Misalnya untuk default ada folder /app/home. Isinya adalah untuk mempersiapkan content yang akan dimuat, contoh sbb:
-<pre>
- $doc->content("index.html");
- $doc->body("contents",$doc->content);
- $doc->body("pageTitle",'Government 2.0 StarterKit');
- $doc->body("title",'Bappenas');
- echo $template->render($doc->body);
-</pre>
-Fungsi render di atas akan memanggil template baseLayout.html untuk layout tampilan.
-
-## ./template/base/baseLayout.html
-
-Ubahlah file html di bawah ini untuk mengubah layout tampilan web
-<pre>
-
-  &lt;!DOCTYPE html&gt;
-
-  &lt;html lang="en"&gt;
-  &lt;head&gt;
-  	{% block head %} {% endblock %}
-  &lt;/head&gt;
-  &lt;body class="theme-turquoise fixed-footer fixed-header"&gt;
-  	&lt;div id="theme-wrapper"&gt;
-
-  		&lt;header class="navbar" id="header-navbar"&gt;
-  			&lt;div class="container"&gt;
-  				{% block header %} {% endblock %}
-  			&lt;/div&gt;
-  		&lt;/header&gt;
-
-  		&lt;div id="page-wrapper" class="container"&gt;
-  			&lt;div class="row"&gt;
-  				&lt;div id="nav-col"&gt;
-  				  &lt;section id="col-left" class="col-left-nano"&gt;
-  				    &lt;div id="col-left-inner" class="col-left-nano-content"&gt;
-  					&lt;div class="collapse navbar-collapse navbar-ex1-collapse" id="sidebar-nav"&gt;
-  						{% block sideNav %} {% endblock %}
-  					&lt;/div&gt;
-  				    &lt;/div&gt;
-  				  &lt;/section&gt;
-  				  &lt;div id="nav-col-submenu"&gt;&lt;/div&gt;
-  				&lt;/div&gt;
-  				
-  				&lt;div id="content-wrapper"&gt;
-              		&lt;div class="row"&gt;
-  				&lt;div class="col-lg-12"&gt;
-  					{% block titleBar %} {% endblock %}	
-  					{% block content %} {% endblock %}
-  				&lt;/div&gt;
-  	            	&lt;/div&gt;
-  				&lt;/div&gt;
-  				
-  	  		&lt;/div&gt;
-  		&lt;/div&gt;
-  	&lt;/div&gt;
-
-  	&lt;footer id="footer-bar" class="row"&gt;
-  	    &lt;div id="footer-copyright" class="col-xs-12"&gt;
-  		{% block footer %} {% endblock %}
-  		&lt;/div&gt;
-  	&lt;/footer&gt;
-
-  	{% block js %} {% endblock %}
-  &lt;/body&gt;
-  &lt;/html&gt;
-
-</pre>
-## ./app/home/view/homeBody.html
-
-Kemudian mengisi block-block yang sudah ditempatkan di posisi masing-masing di atas digunakan template `[router-controller]Body.html`
-
-Dalam contoh ini adalah aplikasi Home.
-
-<pre>
-
-{% extends "baseLayout.html" %}
-
-{% block head %}
-	{{ parent() }}
-	{% include('baseHead.html') %}
-{% endblock %}
-
-{% block header %}
-	{% include('baseHeader.html') %}
-{% endblock %}
-
-{% block sideNav %}
-	{% include('baseSideNav.html') %}
-{% endblock %}
-
-{% block titleBar %}
-	{% include('baseTitleBar.html') %}
-{% endblock %}
-	
-{% block content %}
-    {% for item in contents %}
-       {% include(item) %}
-	{% endfor %}
-{% endblock %}
-	
-{% block footer %}
-	{% include('baseFooter.html') %}
-{% endblock %}
-
-{% block js %}
-	{{ parent() }}
-	{% include('baseJS.html') %}
-{% endblock %}
-</pre>
-
-File ini yang digunakan oleh masing-masing aplikasi untuk memilih tampilan apa saja yang ditampilkan secara spesifik sesuai aplikasi mereka. Disediakan template base untuk setiap block yang dapat diganti sesuai dengan keperluan masing-masing app.
+# Welcome to phpVB Framework Wiki
+
+**phpVB** (PHP Vue Bulma) adalah framework web modern untuk pengembangan aplikasi pemerintahan Indonesia.
+
+## What is phpVB?
+
+phpVB adalah framework MVC (Model-View-Controller) yang dibangun dengan:
+- **PHP 8.1+** - Backend logic & database
+- **Vue.js** - Reactive frontend
+- **Bulma CSS** - Modern UI framework
+- **Twig** - Template engine
+- **MeekroDB** - Database abstraction
+- **FastRoute** - URL routing
+
+## History
+
+| Year | Version | Name | Milestone |
+|------|---------|------|-----------|
+| 2001 | 0.1.0 | phpMember | Public release (GPL license) |
+| 2007-2011 | 2.x | phpFramewerk | Major improvements |
+| 2014 | 3.0 | phpFramewerk | KPU publication version |
+| 2017 | 4.0 | gov2framework | PSR-4, FastRoute, Twig |
+| 2021 | 4.1-4.2 | phpVB | Keycloak, components |
+
+**Original Author:** Wibisono Sastrodiwiryo (wibi@alumni.ui.ac.id)  
+**Organization:** eGov Lab UI / Cyber Gov Labs  
+**License:** Copyleft (eGov Lab UI)
+
+## Key Features
+
+### 🎯 Government-Ready
+- Built-in authentication & authorization
+- SSO (Single Sign-On) integration
+- OAuth2/Keycloak support
+- RBAC (Role-Based Access Control)
+- Hierarchical data support (Provinsi → Kota → Kecamatan)
+- Multi-tenant via domain configuration
+
+### 🚀 Rapid Development
+- MVC architecture
+- CRUD generators
+- Reusable UI components (7 built-in)
+- Template inheritance (Twig)
+- Vue.js integration
+- Pagination & search components
+
+### 🔒 Security
+- JWT session management
+- SQL injection protection (prepared statements)
+- XSS protection (auto-escaping)
+- CSRF protection
+- Role-based access control
+- Superuser system
+
+### 📊 Database
+- MeekroDB abstraction layer
+- XML-based configuration
+- Support for hierarchical data
+- Transaction support
+- Query builder
+
+### 🎨 Modern UI
+- Bulma CSS framework (default)
+- Bootstrap 4 support
+- Responsive design
+- Vue.js reactive components
+- Icon support (Font Awesome)
+
+## Architecture
+
+```
+┌─────────────────────────────────────────┐
+│          HTTP Request                   │
+└───────────────┬─────────────────────────┘
+                │
+┌───────────────▼─────────────────────────┐
+│     public/index.php (Entry Point)      │
+└───────────────┬─────────────────────────┘
+                │
+┌───────────────▼─────────────────────────┐
+│        Bootstrap & Configuration        │
+│  • Load config (environment detection)  │
+│  • Composer autoload (PSR-4)            │
+│  • Initialize routing (FastRoute)       │
+│  • Initialize templates (Twig)          │
+└───────────────┬─────────────────────────┘
+                │
+┌───────────────▼─────────────────────────┐
+│         Route Dispatch                  │
+│  • Match route                          │
+│  • Instantiate Model                    │
+│  • Instantiate Controller               │
+│  • Create Session/Options/Survey        │
+└───────────────┬─────────────────────────┘
+                │
+┌───────────────▼─────────────────────────┐
+│    Controller Execution                 │
+│  • Authenticate user                    │
+│  • Execute business logic               │
+│  • Prepare data                         │
+└───────────────┬─────────────────────────┘
+                │
+┌───────────────▼─────────────────────────┐
+│         Response                        │
+│  • Page: Twig render()                  │
+│  • AJAX: JSON response                  │
+└─────────────────────────────────────────┘
+```
+
+## Quick Example
+
+### 1. Create Simple Page
+
+**Model** (`apps/hello/model/index.php`):
+```php
+<?php namespace App\hello\model;
+
+class index extends \Gov2lib\document {
+    function __construct () {
+        $this->templateDir = __DIR__."/../view";
+        $path = explode("\\", __CLASS__);
+        $this->className = $path[sizeof($path)-1];
+        $this->controller = __DIR__."/../".$this->className.".php";
+    }
+}
+```
+
+**Controller** (`apps/hello/index.php`):
+```php
+<?php namespace App\hello;
+
+class index {
+    function index () {
+        global $doc;
+        $doc->body("pageTitle", "Hello World");
+        $doc->body("message", "Welcome to phpVB!");
+    }
+}
+```
+
+**View** (`apps/hello/view/index.html`):
+```twig
+<div class="container">
+    <h1 class="title">{{ pageTitle }}</h1>
+    <p class="subtitle">{{ message }}</p>
+</div>
+```
+
+**Route** (`apps/hello/xml/route.xml`):
+```xml
+<route>
+    <method>GET</method>
+    <uri>/hello</uri>
+    <handler>hello\model\index</handler>
+</route>
+```
+
+Access: `http://localhost/hello`
+
+### 2. CRUD Example
+
+**Model** with database:
+```php
+class items extends \Gov2lib\crudModel {
+    function __construct () {
+        global $config;
+        // ... setup ...
+        parent::__construct(trim($config->domain->attr['dsn']));
+        $this->tbl->table = "items";
+    }
+}
+```
+
+**Controller** with CRUD:
+```php
+class items {
+    function browse($vars) {
+        global $self, $doc;
+        return $doc->responseGet($self->doBrowse($vars['scroll']));
+    }
+    
+    function add($data) {
+        global $self, $doc;
+        $id = $self->doAdd($data);
+        return $doc->response("is-success", "refreshTable", $id);
+    }
+}
+```
+
+## Built-in Applications
+
+| App | Purpose | Features |
+|-----|---------|----------|
+| **home** | Default dashboard | Landing page, API key display |
+| **gov2login** | Authentication | Login, user management, RBAC, privilege |
+| **gov2option** | Configuration | Options management, control panel |
+| **gov2survey** | Surveys | Questionnaire builder, response collection |
+| **components** | UI Components | 7 reusable components (nav, table, pagination, etc) |
+
+## Built-in Components
+
+1. **gov2nav** - Navigation menu & breadcrumb
+2. **gov2notification** - Alert/notification system
+3. **gov2search** - Search interface
+4. **gov2table** - Data table with AJAX
+5. **gov2pagination** - Pagination controls
+6. **gov2formfield** - Dynamic form fields
+7. **gov2button** - Standardized buttons
+
+## Technology Stack
+
+### Backend
+- **PHP** 8.1+ - Core language
+- **Composer** - Dependency management
+- **MeekroDB** 2.5.1 - Database ORM
+- **FastRoute** 1.2+ - URL routing
+- **Twig** 3.20+ - Template engine
+- **JWT** (firebase/php-jwt) - Session tokens
+- **Guzzle** - HTTP client
+- **OAuth2** (league/oauth2-client) - Authentication
+
+### Frontend
+- **Vue.js** 2.x - Reactive framework
+- **Axios** - HTTP requests
+- **Bulma** - CSS framework
+- **Font Awesome** - Icons
+
+### Database
+- **MySQL** 5.7+ / **MariaDB** 10.3+
+
+### Web Server
+- **Apache** 2.4+ with mod_rewrite
+
+## Use Cases
+
+phpVB Framework ideal untuk:
+
+✅ **Sistem Informasi Pemerintahan**
+- SIMPEG (Kepegawaian)
+- SIPD (Perencanaan & Penganggaran)
+- E-Office (Surat menyurat)
+- Asset Management
+
+✅ **Aplikasi Publik**
+- Layanan publik online
+- Portal informasi
+- Sistem pengaduan
+- Survey & kuesioner
+
+✅ **Internal Tools**
+- Dashboard monitoring
+- Reporting system
+- Data management
+- Workflow automation
+
+## Production Usage
+
+phpVB telah digunakan di berbagai instansi pemerintah:
+- KPU (Komisi Pemilihan Umum)
+- BKN (Badan Kepegawaian Negara)
+- BPPT (Badan Pengkajian dan Penerapan Teknologi)
+- Various Pemda (Local governments)
+
+## Getting Started
+
+### Prerequisites
+- PHP 8.1 or higher
+- MySQL/MariaDB 5.7+
+- Apache with mod_rewrite
+- Composer
+
+### Installation
+```bash
+# Clone repository
+git clone https://github.com/org/phpVB.git
+
+# Install dependencies
+composer install
+
+# Configure environment
+cp core/config/config.local.xml.example core/config/config.local.xml
+
+# Setup database
+mysql -u root -p < schema.sql
+
+# Configure Apache virtual host
+# Access: http://phpvb.local
+```
+
+See [Quick Start Guide](02-Quick-Start.md) for detailed instructions.
+
+## Documentation
+
+### Getting Started
+- **[Quick Start](02-Quick-Start.md)** - Installation & first app
+- **[Architecture](03-Architecture.md)** - Framework overview
+
+### Core Concepts
+- **[MVC Guide](04-MVC-Guide.md)** - Models, Views, Controllers
+- **[Templates](05-Templates.md)** - Working with Twig
+- **[Database](06-Database.md)** - MeekroDB operations
+
+### Features
+- **[Authentication](07-Authentication.md)** - Auth & RBAC
+- **[Components](08-Components.md)** - UI components
+- **[Troubleshooting](09-Troubleshooting.md)** - Common issues
+
+### Training
+- **[Training Slides](Training-Slide-Outline.md)** - 2-3 day training program
+
+## Support
+
+### Documentation
+- 📚 [Complete Documentation](00-Documentation-Index.md)
+- 💡 [Quick Start Guide](02-Quick-Start.md)
+- ❓ [Troubleshooting](09-Troubleshooting.md)
+
+### Community
+- 🐛 Report bugs on GitHub Issues
+- 💬 Ask questions in Discussions
+- 📖 Browse Wiki for examples
+
+### Contact
+- **Email:** wibi@alumni.ui.ac.id
+- **Organization:** eGov Lab UI
+
+## Contributing
+
+We welcome contributions!
+- Report bugs
+- Suggest features
+- Submit pull requests
+- Improve documentation
+- Share your projects
+
+## License
+
+phpVB Framework is licensed under **Copyleft (eGov Lab UI)**.
+
+---
+
+## Quick Links
+
+- [Installation Guide](02-Quick-Start.md#installation)
+- [Create First App](02-Quick-Start.md#creating-your-first-app)
+- [CRUD Tutorial](04-MVC-Guide.md#example-2-crud-with-database)
+- [Component Guide](08-Components.md)
+- [API Reference](00-Documentation-Index.md#framework-reference)
+- [Training Materials](Training-Slide-Outline.md)
+
+---
+
+**Welcome to phpVB!** 🚀
+
+Start building government applications with modern PHP framework.
+
+[Get Started →](02-Quick-Start.md)
