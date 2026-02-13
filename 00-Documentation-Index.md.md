@@ -1,0 +1,405 @@
+# phpVB Framework Documentation
+
+Complete documentation for phpVB (PHP Vue Bulma) Framework.
+
+## Getting Started
+
+### [01. Home](01-Home.md)
+Introduction to phpVB Framework, features, and overview.
+
+### [02. Quick Start](02-Quick-Start.md)
+Installation guide and creating your first application.
+- Installation & prerequisites
+- Database setup
+- Creating first app
+- Creating CRUD app
+- Common issues
+
+### [03. Architecture](03-Architecture.md)
+Framework architecture and core components.
+- Directory structure
+- Request lifecycle
+- Core components
+- Design patterns
+
+## Core Concepts
+
+### [04. MVC Guide](04-MVC-Guide.md)
+Model-View-Controller implementation.
+- Models (document, dsnSource, crudModel)
+- Controllers (page, AJAX, API)
+- Views (Twig templates)
+- Database operations
+- CRUD patterns
+
+### [05. Templates](05-Templates.md)
+Working with Twig templates.
+- Template structure
+- Template inheritance
+- Twig syntax
+- Vue.js integration
+- Template patterns
+
+### [06. Database](06-Database.md)
+Database operations with MeekroDB.
+- Configuration (DSN, tables)
+- MeekroDB usage
+- CRUD operations
+- Hierarchical data
+- Validation
+- Best practices
+
+### [07. Authentication](07-Authentication.md)
+Authentication and authorization system.
+- Session management (JWT)
+- Authentication levels
+- Authorization
+- Superuser system
+- SSO integration
+- OAuth2/Keycloak
+- Member management
+- API authentication
+
+### [08. Components](08-Components.md)
+Reusable UI components.
+- Built-in components (7 components)
+- Loading components
+- gov2nav (Navigation)
+- gov2notification (Alerts)
+- gov2search (Search)
+- gov2table (Data table)
+- gov2pagination (Pagination)
+- gov2formfield (Form fields)
+- gov2button (Buttons)
+- Creating custom components
+- Component communication
+
+## Troubleshooting
+
+### [09. Troubleshooting](09-Troubleshooting.md)
+Common issues and solutions.
+- Installation issues
+- Routing issues
+- Database issues
+- Authentication issues
+- Template issues
+- Vue.js issues
+- Performance issues
+- Error logging
+- Debug mode
+- Getting help
+
+## Framework Reference
+
+### Core Library Classes
+
+**Base Classes:**
+- `Gov2lib\customException` - Exception handling
+- `Gov2lib\document` - Page management
+- `Gov2lib\dsnSource` - Database connection
+- `Gov2lib\crudModel` - CRUD operations
+- `Gov2lib\checkExist` - File validation
+
+**Service Classes:**
+- `Gov2lib\gov2session` - Session & auth
+- `Gov2lib\gov2option` - Options API
+- `Gov2lib\gov2survey` - Survey API
+- `Gov2lib\api` - REST API client
+- `Gov2lib\DBConnector` - Temporary DB connection
+
+**Handler Classes:**
+- `Gov2lib\loginHandler` - Login routes
+- `Gov2lib\roleHandler` - Role management
+- `Gov2lib\privilegeHandler` - Privilege management
+- `Gov2lib\optionsHandler` - Options page
+- `Gov2lib\surveyHandler` - Survey page
+
+**Utility Classes:**
+- `Gov2lib\js` - JavaScript serving
+- `Gov2lib\css` - CSS serving
+- `Gov2lib\XLSXWriter` - Excel export
+- `Gov2lib\eSignClient` - E-signature
+
+### Built-in Applications
+
+**Core Apps:**
+- `home` - Default home/dashboard
+- `gov2login` - Authentication & user management
+- `gov2option` - Options/services management
+- `gov2survey` - Survey/questionnaire module
+- `gov2pipe` - Data pipeline
+- `components` - Reusable UI components (7)
+- `examples` - Example applications
+
+### Configuration Files
+
+**Core Config:**
+- `core/config/index.php` - Stage detection, error reporting
+- `core/config/config.*.xml` - Per-stage configuration
+- `core/config/route.xml` - Global routes
+- `core/config/menu.*.xml` - Navigation menus
+- `core/config/shift.xml` - Time-based access
+
+**App Config:**
+- `apps/{app}/xml/route.xml` - App routes
+- `apps/{app}/xml/dbTables.xml` - Table mappings
+- `apps/{app}/xml/dsnSource.*.xml` - Database credentials
+- `apps/{app}/xml/menu.xml` - App menu
+- `apps/{app}/xml/superuser.xml` - Superuser definitions
+- `apps/{app}/json/*.json` - Field schemas
+
+### Template Themes
+
+**Available Themes:**
+- `bulma/` - Bulma CSS theme (default)
+- `bootstrap/` - Bootstrap 4 theme
+- `krisna/` - Krisna theme
+- `cube/` - Cube theme
+- `general/` - Fallback templates
+
+### Dependencies
+
+**Runtime:**
+- nikic/fast-route ^1.2 - URL routing
+- twig/twig ^3.20 - Template engine
+- sergeytsalkov/meekrodb 2.5.1 - Database ORM
+- guzzlehttp/guzzle ~6.0 - HTTP client
+- firebase/php-jwt ^6.11 - JWT tokens
+- league/oauth2-client ^2.6 - OAuth2
+- mailgun/mailgun-php ~1.7.2 - Email
+- asimlqt/php-google-spreadsheet-client 3.0.* - Google Sheets
+
+**Development:**
+- squizlabs/php_codesniffer ^3.9 - Code quality
+- phpcompatibility/php-compatibility ^9.3 - Compatibility
+
+## Quick Reference
+
+### Common Patterns
+
+#### Creating New App
+```bash
+mkdir -p apps/myapp/{model,view,xml,json,vue}
+```
+
+#### Model Template
+```php
+<?php namespace App\myapp\model;
+
+class index extends \Gov2lib\crudModel {
+    function __construct () {
+        global $config;
+        $this->templateDir = __DIR__."/../view";
+        $path = explode("\\", __CLASS__);
+        $this->className = $path[sizeof($path)-1];
+        $this->controller = __DIR__."/../".$this->className.".php";
+        $this->tbl = new \stdClass();
+        parent::__construct(trim($config->domain->attr['dsn']));
+        $this->tbl->table = "table_name";
+    }
+}
+```
+
+#### Controller Template
+```php
+<?php namespace App\myapp;
+
+class index {
+    function __construct () {
+        global $self;
+        $self->takeAll("components");
+    }
+
+    function index () {
+        global $self, $doc;
+        $self->ses->authenticate('member');
+        $doc->body("pageTitle", 'Page Title');
+        $self->content();
+    }
+}
+```
+
+#### Route Template
+```xml
+<route>
+    <method>GET</method>
+    <uri>/myapp/{cmd}[/{id}]</uri>
+    <handler>myapp\model\index</handler>
+</route>
+```
+
+### Database Operations
+
+```php
+// Select
+$results = DB::query("SELECT * FROM %b WHERE status=%s", $table, 'active');
+
+// Insert
+DB::insert($table, ['nama' => 'Test', 'status' => 'active']);
+$id = DB::insertId();
+
+// Update
+DB::update($table, ['status' => 'inactive'], "id=%i", $id);
+
+// Delete
+DB::delete($table, "id=%i", $id);
+
+// CRUD methods
+$id = $self->doAdd($data);
+$record = $self->doRead($id);
+$self->doUpdate($data);
+$self->doDel($id);
+```
+
+### Authentication
+
+```php
+// Authenticate user
+$self->ses->authenticate('member');
+
+// Authorize resource access
+$self->ses->authorize($resource_id, 'table', 'role', $level);
+
+// Session data
+$account_id = $self->ses->val['account_id'];
+$role = $self->ses->val['userRole'];
+```
+
+### Template Variables
+
+```php
+// Set variables
+$doc->body("pageTitle", "My Page");
+$doc->vars(['var1' => 'val1', 'var2' => 'val2']);
+
+// Load components
+$self->takeAll("components");
+$self->take("components", "gov2nav", "setDefaultNav");
+```
+
+```twig
+{# Use variables #}
+{{ pageTitle }}
+{{ var1 }}
+
+{# Include components #}
+{% include('@components/gov2nav.html') %}
+{% include('@components/gov2table.html') %}
+```
+
+### Responses
+
+```php
+// Success response
+return $doc->response("is-success", "refreshTable", $id);
+
+// Error response
+return $doc->response("is-danger", "showError");
+
+// Data response
+return $doc->responseGet($data);
+
+// Auth error response
+return $doc->responseAuth(['error' => 'Unauthorized']);
+```
+
+## Command Reference
+
+### Installation
+```bash
+# Install dependencies
+composer install
+
+# Update dependencies
+composer update
+
+# Check dependencies
+composer show
+```
+
+### Database
+```bash
+# Connect to MySQL
+mysql -u user -p database
+
+# Import schema
+mysql -u user -p database < schema.sql
+
+# Export database
+mysqldump -u user -p database > backup.sql
+```
+
+### Apache
+```bash
+# Enable mod_rewrite
+sudo a2enmod rewrite
+
+# Restart Apache
+sudo systemctl restart apache2
+
+# Check configuration
+apache2ctl -t
+
+# View error log
+tail -f /var/log/apache2/error.log
+```
+
+### File Permissions
+```bash
+# Set permissions
+chmod -R 755 public/
+chmod -R 775 apps/
+
+# Set ownership
+chown -R www-data:www-data /path/to/phpVB
+```
+
+## Version Information
+
+- **Framework:** phpVB 4.2
+- **PHP Required:** 8.1+
+- **Database:** MySQL 5.7+ / MariaDB 10.3+
+- **Web Server:** Apache 2.4+ with mod_rewrite
+- **Author:** Wibisono Sastrodiwiryo
+- **Organization:** eGov Lab UI / Cyber Gov Labs
+- **License:** Copyleft (eGov Lab UI)
+
+## Additional Resources
+
+### External Documentation
+- [Twig Documentation](https://twig.symfony.com/doc/3.x/)
+- [MeekroDB Documentation](https://meekro.com/)
+- [FastRoute Documentation](https://github.com/nikic/FastRoute)
+- [Vue.js 2 Guide](https://v2.vuejs.org/v2/guide/)
+- [Bulma Documentation](https://bulma.io/documentation/)
+
+### Community
+- **GitHub Repository:** [phpVB on GitHub](#)
+- **Issues:** Report bugs and request features
+- **Discussions:** Ask questions and share ideas
+- **Wiki:** Community-contributed documentation
+
+### Support
+- **Documentation:** This wiki
+- **Example Apps:** `apps/examples/`
+- **Source Code:** Browse framework source for details
+- **Error Logs:** Check Apache and PHP error logs
+
+## Contributing
+
+We welcome contributions! Please:
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request
+5. Follow PSR-4 and framework conventions
+
+## License
+
+phpVB Framework is licensed under Copyleft (eGov Lab UI).
+
+---
+
+**Last Updated:** 2024
+**Framework Version:** 4.2
+**Documentation Version:** 1.0
