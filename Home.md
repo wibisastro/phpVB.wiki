@@ -7,7 +7,7 @@
 phpVB adalah framework MVC (Model-View-Controller) yang dibangun dengan:
 - **PHP 8.1+** - Backend logic & database
 - **Vue.js** - Reactive frontend
-- **Bulma CSS** - Modern UI framework
+- **Bulma/Bootstrap CSS** - Modern UI framework
 - **Twig** - Template engine
 - **MeekroDB** - Database abstraction
 - **FastRoute** - URL routing
@@ -235,12 +235,6 @@ class items {
 
 phpVB Framework ideal untuk:
 
-✅ **Sistem Informasi Pemerintahan**
-- SIMPEG (Kepegawaian)
-- SIPD (Perencanaan & Penganggaran)
-- E-Office (Surat menyurat)
-- Asset Management
-
 ✅ **Aplikasi Publik**
 - Layanan publik online
 - Portal informasi
@@ -256,9 +250,9 @@ phpVB Framework ideal untuk:
 ## Production Usage
 
 phpVB telah digunakan di berbagai instansi pemerintah:
-- KPU (Komisi Pemilihan Umum)
-- BKN (Badan Kepegawaian Negara)
-- BPPT (Badan Pengkajian dan Penerapan Teknologi)
+- KPU (Sidalih v3)
+- BAPPENAS (KRISNA v2)
+- KemenPAN-RB (SAKIP next gen)
 - Various Pemda (Local governments)
 
 ## Getting Started
