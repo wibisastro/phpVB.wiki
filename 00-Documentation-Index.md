@@ -4,10 +4,10 @@ Complete documentation for phpVB (PHP Vue Bulma/Bootstrap) Framework.
 
 ## Getting Started
 
-### [01. Home](Home.md)
+### [01. Home](Home)
 Introduction to phpVB Framework, features, and overview.
 
-### [02. Quick Start](02-Quick-Start.md)
+### [02. Quick Start](02-Quick-Start)
 Installation guide and creating your first application.
 - Installation & prerequisites
 - Database setup
@@ -15,7 +15,7 @@ Installation guide and creating your first application.
 - Creating CRUD app
 - Common issues
 
-### [03. Architecture](03-Architecture.md)
+### [03. Architecture](03-Architecture)
 Framework architecture and core components.
 - Directory structure
 - Request lifecycle
@@ -24,7 +24,7 @@ Framework architecture and core components.
 
 ## Core Concepts
 
-### [04. MVC Guide](04-MVC-Guide.md)
+### [04. MVC Guide](04-MVC-Guide)
 Model-View-Controller implementation.
 - Models (document, dsnSource, crudModel)
 - Controllers (page, AJAX, API)
@@ -32,7 +32,7 @@ Model-View-Controller implementation.
 - Database operations
 - CRUD patterns
 
-### [05. Templates](05-Templates.md)
+### [05. Templates](05-Templates)
 Working with Twig templates.
 - Template structure
 - Template inheritance
@@ -40,7 +40,7 @@ Working with Twig templates.
 - Vue.js integration
 - Template patterns
 
-### [06. Database](06-Database.md)
+### [06. Database](06-Database)
 Database operations with MeekroDB.
 - Configuration (DSN, tables)
 - MeekroDB usage
@@ -49,7 +49,7 @@ Database operations with MeekroDB.
 - Validation
 - Best practices
 
-### [07. Authentication](07-Authentication.md)
+### [07. Authentication](07-Authentication)
 Authentication and authorization system.
 - Session management (JWT)
 - Authentication levels
@@ -60,7 +60,7 @@ Authentication and authorization system.
 - Member management
 - API authentication
 
-### [08. Components](08-Components.md)
+### [08. Components](08-Components)
 Reusable UI components.
 - Built-in components (7 components)
 - Loading components
@@ -76,7 +76,7 @@ Reusable UI components.
 
 ## Troubleshooting
 
-### [09. Troubleshooting](09-Troubleshooting.md)
+### [09. Troubleshooting](09-Troubleshooting)
 Common issues and solutions.
 - Installation issues
 - Routing issues

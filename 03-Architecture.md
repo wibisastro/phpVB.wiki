@@ -562,8 +562,8 @@ XML configuration untuk:
 
 ## Next Steps
 
-- 📋 [MVC Guide](04-MVC-Guide.md) - Deep dive into MVC
-- 🎨 [Templates](05-Templates.md) - Working with Twig
-- 🗄️ [Database](06-Database.md) - Database operations
-- 🔐 [Authentication](07-Authentication.md) - Auth & RBAC
-- 🧩 [Components](08-Components.md) - Reusable components
+- 📋 [MVC Guide](04-MVC-Guide) - Deep dive into MVC
+- 🎨 [Templates](05-Templates) - Working with Twig
+- 🗄️ [Database](06-Database) - Database operations
+- 🔐 [Authentication](07-Authentication) - Auth & RBAC
+- 🧩 [Components](08-Components) - Reusable components

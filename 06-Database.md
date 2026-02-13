@@ -817,7 +817,7 @@ try {
 
 ## Next Steps
 
-- 🔐 [Authentication Guide](07-Authentication.md) - User auth & RBAC
-- 🧩 [Components](08-Components.md) - Reusable UI components
-- 📡 [API Development](09-API-Development.md) - Building APIs
-- 🎯 [Advanced Patterns](10-Advanced-Patterns.md) - Complex queries
+- 🔐 [Authentication Guide](07-Authentication) - User auth & RBAC
+- 🧩 [Components](08-Components) - Reusable UI components
+- 📡 [API Development](09-API-Development) - Building APIs
+- 🎯 [Advanced Patterns](10-Advanced-Patterns) - Complex queries

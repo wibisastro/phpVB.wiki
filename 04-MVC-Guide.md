@@ -815,7 +815,7 @@ class items {
 
 ## Next Steps
 
-- 🎨 [Templates Guide](05-Templates.md) - Deep dive into Twig
-- 🗄️ [Database Guide](06-Database.md) - Database operations
-- 🔐 [Authentication](07-Authentication.md) - Auth and RBAC
-- 🧩 [Components](08-Components.md) - Reusable components
+- 🎨 [Templates Guide](05-Templates) - Deep dive into Twig
+- 🗄️ [Database Guide](06-Database) - Database operations
+- 🔐 [Authentication](07-Authentication) - Auth and RBAC
+- 🧩 [Components](08-Components) - Reusable components

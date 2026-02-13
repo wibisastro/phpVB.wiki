@@ -363,11 +363,11 @@ Akses `http://localhost/myapp/crud`
 
 ## Next Steps
 
-- 📖 [Architecture Overview](03-Architecture.md) - Understand the framework structure
-- 🎨 [Working with Templates](04-Templates.md) - Customize views
-- 🔐 [Authentication Guide](05-Authentication.md) - Setup user login
-- 🗄️ [Database Guide](06-Database.md) - Work with databases
-- 🧩 [Components](07-Components.md) - Use reusable components
+- 📖 [Architecture Overview](03-Architecture) - Understand the framework structure
+- 🎨 [Working with Templates](05-Templates) - Customize views
+- 🔐 [Authentication Guide](07-Authentication) - Setup user login
+- 🗄️ [Database Guide](06-Database) - Work with databases
+- 🧩 [Components](08-Components) - Use reusable components
 
 ## Common Issues
 
@@ -408,6 +408,6 @@ Cek `public/.htaccess` ada dan Apache `AllowOverride All` enabled.
 ## Resources
 
 - [GitHub Repository](https://github.com/your-org/phpVB)
-- [Complete Documentation](00-Documentation-Index.md)
-- [API Reference](10-API-Reference.md)
-- [Troubleshooting](12-Troubleshooting.md)
+- [Complete Documentation](00-Documentation-Index)
+- [API Reference](10-API-Reference)
+- [Troubleshooting](12-Troubleshooting)

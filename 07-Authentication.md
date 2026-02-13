@@ -709,7 +709,7 @@ class api {
 
 ## Next Steps
 
-- 🧩 [Components](08-Components.md) - UI components
-- 📡 [API Development](09-API-Development.md) - Building APIs
-- 🎯 [Advanced Patterns](10-Advanced-Patterns.md) - Complex auth patterns
-- 🔧 [Troubleshooting](11-Troubleshooting.md) - Common issues
+- 🧩 [Components](08-Components) - UI components
+- 📡 [API Development](09-API-Development) - Building APIs
+- 🎯 [Advanced Patterns](10-Advanced-Patterns) - Complex auth patterns
+- 🔧 [Troubleshooting](11-Troubleshooting) - Common issues

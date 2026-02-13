@@ -812,7 +812,7 @@ $GLOBALS['vueData']['pageSize'] = 50;
 
 ## Next Steps
 
-- 📡 [API Development](09-API-Development.md) - Building APIs
-- 🎯 [Vue.js Integration](10-Vue-Integration.md) - Frontend framework
-- 🎨 [Advanced UI Patterns](11-Advanced-UI.md) - Complex interfaces
-- 🔧 [Troubleshooting](12-Troubleshooting.md) - Common issues
+- 📡 [API Development](09-API-Development) - Building APIs
+- 🎯 [Vue.js Integration](10-Vue-Integration) - Frontend framework
+- 🎨 [Advanced UI Patterns](11-Advanced-UI) - Complex interfaces
+- 🔧 [Troubleshooting](12-Troubleshooting) - Common issues

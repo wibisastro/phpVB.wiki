@@ -281,33 +281,30 @@ mysql -u root -p < schema.sql
 # Access: http://phpvb.local
 ```
 
-See [Quick Start Guide](02-Quick-Start.md) for detailed instructions.
+See [Quick Start Guide](02-Quick-Start) for detailed instructions.
 
 ## Documentation
 
 ### Getting Started
-- **[Quick Start](02-Quick-Start.md)** - Installation & first app
-- **[Architecture](03-Architecture.md)** - Framework overview
+- **[Quick Start](02-Quick-Start)** - Installation & first app
+- **[Architecture](03-Architecture)** - Framework overview
 
 ### Core Concepts
-- **[MVC Guide](04-MVC-Guide.md)** - Models, Views, Controllers
-- **[Templates](05-Templates.md)** - Working with Twig
-- **[Database](06-Database.md)** - MeekroDB operations
+- **[MVC Guide](04-MVC-Guide)** - Models, Views, Controllers
+- **[Templates](05-Templates)** - Working with Twig
+- **[Database](06-Database)** - MeekroDB operations
 
 ### Features
-- **[Authentication](07-Authentication.md)** - Auth & RBAC
-- **[Components](08-Components.md)** - UI components
-- **[Troubleshooting](09-Troubleshooting.md)** - Common issues
-
-### Training
-- **[Training Slides](Training-Slide-Outline.md)** - 2-3 day training program
+- **[Authentication](07-Authentication)** - Auth & RBAC
+- **[Components](08-Components)** - UI components
+- **[Troubleshooting](09-Troubleshooting)** - Common issues
 
 ## Support
 
 ### Documentation
-- 📚 [Complete Documentation](00-Documentation-Index.md)
-- 💡 [Quick Start Guide](02-Quick-Start.md)
-- ❓ [Troubleshooting](09-Troubleshooting.md)
+- 📚 [Complete Documentation](00-Documentation-Index)
+- 💡 [Quick Start Guide](02-Quick-Start)
+- ❓ [Troubleshooting](09-Troubleshooting)
 
 ### Community
 - 🐛 Report bugs on GitHub Issues
@@ -335,17 +332,15 @@ phpVB Framework is licensed under **Copyleft (eGov Lab UI)**.
 
 ## Quick Links
 
-- [Installation Guide](02-Quick-Start.md#installation)
-- [Create First App](02-Quick-Start.md#creating-your-first-app)
-- [CRUD Tutorial](04-MVC-Guide.md#example-2-crud-with-database)
-- [Component Guide](08-Components.md)
-- [API Reference](00-Documentation-Index.md#framework-reference)
-- [Training Materials](Training-Slide-Outline.md)
-
+- [Installation Guide](02-Quick-Start#installation)
+- [Create First App](02-Quick-Start#creating-your-first-app)
+- [CRUD Tutorial](04-MVC-Guide#example-2-crud-with-database)
+- [Component Guide](08-Components)
+- [API Reference](00-Documentation-Index#framework-reference)
 ---
 
 **Welcome to phpVB!** 🚀
 
 Start building government applications with modern PHP framework.
 
-[Get Started →](02-Quick-Start.md)
+[Get Started →](02-Quick-Start)
