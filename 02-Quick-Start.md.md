@@ -15,7 +15,7 @@ Panduan cepat untuk memulai development dengan phpVB Framework.
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/your-org/phpVB.git
+git clone https://github.com/wibisastro/phpVB.git
 cd phpVB
 ```
 
