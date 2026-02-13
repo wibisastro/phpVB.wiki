@@ -1,6 +1,6 @@
 # phpVB Framework Documentation
 
-Complete documentation for phpVB (PHP Vue Bulma) Framework.
+Complete documentation for phpVB (PHP Vue Bulma/Bootstrap) Framework.
 
 ## Getting Started
 
