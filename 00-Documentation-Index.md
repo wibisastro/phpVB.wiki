@@ -4,7 +4,7 @@ Complete documentation for phpVB (PHP Vue Bulma/Bootstrap) Framework.
 
 ## Getting Started
 
-### [01. Home](01-Home.md)
+### [01. Home](Home.md)
 Introduction to phpVB Framework, features, and overview.
 
 ### [02. Quick Start](02-Quick-Start.md)
