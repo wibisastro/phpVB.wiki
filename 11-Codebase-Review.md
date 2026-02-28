@@ -1,7 +1,7 @@
 # phpVB Codebase Review
 
 **Tanggal Review:** 28 Februari 2026
-**Versi PHP Saat Ini:** 8.3+ (target 8.4)
+**Versi PHP Saat Ini:** 8.4
 **Framework:** Custom MVC (Gov2lib) dengan DI Container & Interface Contracts (v5.0.2)
 **Frontend:** Vue 2.4.4 + Bootstrap 4 + httpVueLoader (belum dimigrasi)
 **Database:** MySQL/MariaDB via MeekroDB 2.5.1 + DatabaseInterface contract

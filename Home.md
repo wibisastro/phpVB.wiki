@@ -5,7 +5,7 @@
 ## What is phpVB?
 
 phpVB adalah framework MVC (Model-View-Controller) yang dibangun dengan:
-- **PHP 8.3+** - Backend logic & database
+- **PHP 8.4+** - Backend logic & database
 - **Vue.js** - Reactive frontend
 - **Bulma/Bootstrap CSS** - Modern UI framework
 - **Twig** - Template engine
@@ -23,7 +23,7 @@ phpVB adalah framework MVC (Model-View-Controller) yang dibangun dengan:
 | 2014 | 3.0 | phpFramewerk | KPU publication version |
 | 2017 | 4.0 | gov2framework | PSR-4, FastRoute, Twig |
 | 2021 | 4.1-4.2 | phpVB | Keycloak, components |
-| 2026 | 5.0.1 | phpVB | PHP 8.3, Enums, typed exceptions, testing |
+| 2026 | 5.0.1 | phpVB | PHP 8.4, Enums, typed exceptions, testing |
 | 2026 | 5.0.2 | phpVB | DI Container, Contracts, HTTP layer, Config system |
 
 **Original Author:** Wibisono Sastrodiwiryo (wibi@alumni.ui.ac.id)  
@@ -219,7 +219,7 @@ class items {
 ## Technology Stack
 
 ### Backend
-- **PHP** 8.3+ - Core language
+- **PHP** 8.4+ - Core language
 - **Composer** - Dependency management
 - **MeekroDB** 2.5.1 - Database ORM
 - **FastRoute** 1.3+ - URL routing
@@ -268,7 +268,7 @@ phpVB telah digunakan di berbagai instansi pemerintah:
 ## Getting Started
 
 ### Prerequisites
-- PHP 8.3 or higher
+- PHP 8.4 or higher
 - MySQL/MariaDB 5.7+
 - Apache with mod_rewrite
 - Composer

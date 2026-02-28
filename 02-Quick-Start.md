@@ -4,7 +4,7 @@ Panduan cepat untuk memulai development dengan phpVB Framework.
 
 ## Prerequisites
 
-- **PHP** 8.3 atau lebih tinggi
+- **PHP** 8.4 atau lebih tinggi
 - **MySQL/MariaDB** 5.7+
 - **Apache** dengan mod_rewrite
 - **Composer** untuk dependency management

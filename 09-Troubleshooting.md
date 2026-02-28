@@ -28,7 +28,7 @@ composer install --ignore-platform-reqs
 {
     "config": {
         "platform": {
-            "php": "8.3"
+            "php": "8.4"
         }
     }
 }

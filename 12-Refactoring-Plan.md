@@ -98,7 +98,7 @@ composer require --dev friendsofphp/php-cs-fixer ^3.0
   }
   ```
 
-**Deliverable Fase 1:** ✅ Codebase berjalan di PHP 8.3+ (target 8.4), dependency terupdate (Guzzle 7.8, FastRoute 1.3, phpdotenv 5.6), Enums ditambahkan (UserRole, UserStatus, HttpMethod, NotificationType), typed exceptions, helper functions, testing framework (PHPUnit 11, PHPStan 2, PHP-CS-Fixer 3) siap. **Dirilis sebagai v5.0.1.**
+**Deliverable Fase 1:** ✅ Codebase berjalan di PHP 8.4, dependency terupdate (Guzzle 7.8, FastRoute 1.3, phpdotenv 5.6), Enums ditambahkan (UserRole, UserStatus, HttpMethod, NotificationType), typed exceptions, helper functions, testing framework (PHPUnit 11, PHPStan 2, PHP-CS-Fixer 3) siap. **Dirilis sebagai v5.0.1.**
 
 ---
 
@@ -1058,7 +1058,7 @@ jobs:
 
 | Rilis | Versi | Fase | Minggu | Fokus | Effort |
 |-------|-------|------|--------|-------|--------|
-| **1 — Deploy Klasik** | v5.0.1 ✅ | 1 ✅ | 1-2 | PHP 8.3+, tooling, testing | Medium |
+| **1 — Deploy Klasik** | v5.0.1 ✅ | 1 ✅ | 1-2 | PHP 8.4, tooling, testing | Medium |
 | | v5.0.2 ✅ | 2 ✅ | 3-5 | Arsitektur (DI, interfaces, routing) | High |
 | **2 — Deploy Baru** | v5.1.1 | 3 | 6-9 | Vue 3 + Bootstrap 5 + Vite | High |
 | | v5.1.2 | 4 | 10-12 | Supabase API abstraction | High |
