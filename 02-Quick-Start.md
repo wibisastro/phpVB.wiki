@@ -4,7 +4,7 @@ Panduan cepat untuk memulai development dengan phpVB Framework.
 
 ## Prerequisites
 
-- **PHP** 8.1 atau lebih tinggi
+- **PHP** 8.3 atau lebih tinggi
 - **MySQL/MariaDB** 5.7+
 - **Apache** dengan mod_rewrite
 - **Composer** untuk dependency management
@@ -54,7 +54,30 @@ Edit `config.local.xml`:
 </config>
 ```
 
-### 4. Setup Database
+### 4. Setup Environment Variables (Opsional)
+
+Buat file `.env` di root project untuk konfigurasi modern (v5.0.2+):
+
+```bash
+cp .env.example .env
+```
+
+```env
+# Database (alternatif dari XML DSN)
+DB_HOST=localhost
+DB_USER=phpvb_user
+DB_PASSWORD=your_password
+DB_DATABASE=phpvb_db
+DB_PORT=3306
+
+# Opsional: Supabase, OpenAI, dll
+# SUPABASE_URL=https://xxx.supabase.co
+# SUPABASE_ANON_KEY=eyJ...
+```
+
+> **Catatan:** `.env` bersifat opsional. Konfigurasi XML DSN tetap didukung untuk backward compatibility.
+
+### 5. Setup Database
 
 Buat database dan user:
 

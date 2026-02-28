@@ -4,7 +4,7 @@ Panduan lengkap bekerja dengan database di phpVB Framework.
 
 ## Database Layer
 
-phpVB menggunakan **MeekroDB 2.5.1** sebagai database abstraction layer.
+phpVB menggunakan **MeekroDB 2.5.1** sebagai database abstraction layer utama. Sejak v5.0.2, tersedia **DatabaseInterface** contract yang memungkinkan penggantian implementasi database (MeekroDB, PDO, Supabase, dll).
 
 ### Why MeekroDB?
 
@@ -15,9 +15,73 @@ phpVB menggunakan **MeekroDB 2.5.1** sebagai database abstraction layer.
 - ✅ Transaction support
 - ✅ Error handling
 
+### DatabaseInterface (v5.0.2)
+
+Contract untuk abstraksi database, memungkinkan swapping backend:
+
+```php
+use Gov2lib\Contracts\DatabaseInterface;
+
+// Interface mendefinisikan semua operasi database:
+// query(), queryFirstRow(), queryFirstField(), queryFirstColumn()
+// insert(), update(), delete(), count()
+// startTransaction(), commit(), rollback()
+```
+
+### DatabaseConfig (v5.0.2)
+
+Value object immutable untuk konfigurasi database:
+
+```php
+use Gov2lib\Config\DatabaseConfig;
+
+// Dari .env
+$dbConfig = DatabaseConfig::fromEnv();
+
+// Dari XML DSN (backward compatible)
+$dbConfig = DatabaseConfig::fromXml($xmlFile, $dsnName);
+
+// Dari array
+$dbConfig = DatabaseConfig::fromArray([
+    'host' => 'localhost',
+    'user' => 'root',
+    'password' => '',
+    'database' => 'phpvb',
+    'port' => 3306,
+    'driver' => 'mysql',
+]);
+
+// Generate PDO DSN (mysql, pgsql, sqlite, sqlsrv)
+$dsn = $dbConfig->toDsn();
+
+// Apply ke MeekroDB (backward compat)
+$dbConfig->applyToMeekroDB();
+```
+
 ## Configuration
 
 ### DSN Configuration
+
+Database credentials bisa disimpan di `.env` (v5.0.2) atau XML (legacy):
+
+**Modern (.env) — v5.0.2:**
+
+```env
+DB_HOST=localhost
+DB_USER=db_user
+DB_PASSWORD=db_password
+DB_DATABASE=database_name
+DB_PORT=3306
+DB_DRIVER=mysql
+```
+
+```php
+// Load dari .env
+$dbConfig = \Gov2lib\Config\DatabaseConfig::fromEnv();
+$dbConfig->applyToMeekroDB();
+```
+
+**Legacy (XML) — tetap didukung:**
 
 Database credentials disimpan di `apps/{app}/xml/dsnSource.{stage}.xml`:
 

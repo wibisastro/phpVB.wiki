@@ -352,15 +352,17 @@ class crud {
     function add ($data) {
         global $self, $doc;
         
-        // Validate
+        // Validate (modern: throw ValidationException)
         $errors = $self->validateData($data);
         if (!empty($errors)) {
+            // v5.0.1+: throw new \Gov2lib\Exceptions\ValidationException($errors);
+            // Legacy:
             $doc->error = $errors;
             $response = $doc->response("is-danger", "showErrors");
             header("HTTP/1.1 422 Validation Failed");
             return $response;
         }
-        
+
         // Save
         $_id = $self->doAdd($data);
         return $doc->response("is-success", "refreshTable", $_id);
@@ -369,10 +371,12 @@ class crud {
     // Update (POST /myapp/crud with cmd=update)
     function update ($data) {
         global $self, $doc;
-        
-        // Validate
+
+        // Validate (modern: throw ValidationException)
         $errors = $self->validateData($data);
         if (!empty($errors)) {
+            // v5.0.1+: throw new \Gov2lib\Exceptions\ValidationException($errors);
+            // Legacy:
             $doc->error = $errors;
             $response = $doc->response("is-danger", "showErrors");
             header("HTTP/1.1 422 Validation Failed");
@@ -478,9 +482,10 @@ class api {
 
 ### Response Helpers
 
-#### Success Response
+#### Legacy Response (via $doc)
 
 ```php
+// Success
 $response = $doc->response("is-success", "refreshTable", $id);
 // {
 //   "class": "is-success",
@@ -488,28 +493,41 @@ $response = $doc->response("is-success", "refreshTable", $id);
 //   "callback": "refreshTable",
 //   "id": 123
 // }
-```
 
-#### Error Response
-
-```php
+// Error
 $response = $doc->response("is-danger", "showError");
 header("HTTP/1.1 422 Unprocessable Entity");
 return $response;
-```
 
-#### Data Response
-
-```php
-// Success
+// Data
 $response = $doc->responseGet($data);
 // Returns $data as-is
 
-// Error
-$doc->error = ['field' => 'error message'];
-$response = $doc->responseGet([]);
-// HTTP 422, returns error details
+// Auth error
+return $doc->responseAuth(['error' => 'Unauthorized']);
 ```
+
+#### Modern Response (v5.0.2+ Http\Response)
+
+Sejak v5.0.2, tersedia static helper class `Gov2lib\Http\Response`:
+
+```php
+use Gov2lib\Http\Response;
+
+// JSON response
+Response::json(['data' => $records]);
+
+// Success response
+Response::success('Data berhasil disimpan', $id);
+
+// Error response
+Response::error('Validasi gagal', 422, $errors);
+
+// Redirect
+Response::redirect('/dashboard');
+```
+
+Kedua pattern (legacy `$doc->response()` dan modern `Response::`) tetap didukung.
 
 ## Views
 
@@ -795,14 +813,14 @@ class items {
 2. **Business Logic**: Put business logic in models, not controllers
 3. **Validation**: Validate data in model methods
 4. **Reusability**: Create helper methods for common operations
-5. **Error Handling**: Use try-catch with `exceptionHandler()`
+5. **Error Handling**: Use typed exceptions (v5.0.1+) atau try-catch dengan `exceptionHandler()`
 
 ### Controllers
 
 1. **Thin Controllers**: Keep controllers thin, delegate to models
 2. **Authentication**: Always authenticate at start of method
-3. **Consistent Responses**: Use `$doc->response()` helpers
-4. **HTTP Status**: Set proper HTTP status codes for errors
+3. **Consistent Responses**: Use `$doc->response()` helpers atau `Response::` static methods (v5.0.2+)
+4. **HTTP Status**: Set proper HTTP status codes -- gunakan typed exceptions (v5.0.1+) yang otomatis set status code
 5. **No Business Logic**: Controllers coordinate, not implement
 
 ### Views

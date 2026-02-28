@@ -28,7 +28,7 @@ composer install --ignore-platform-reqs
 {
     "config": {
         "platform": {
-            "php": "8.1"
+            "php": "8.3"
         }
     }
 }
@@ -87,6 +87,8 @@ Check Apache AllowOverride:
 
 **Problem:**
 ```
+Gov2lib\Exceptions\NotFoundException: Route not found
+// atau (legacy):
 Exception: RouteNotFound
 ```
 
@@ -121,6 +123,8 @@ Check FastRoute syntax:
 
 **Problem:**
 ```
+Gov2lib\Exceptions\HttpException: Method not allowed (405)
+// atau (legacy):
 Exception: MethodNotAllowed
 ```
 
@@ -274,6 +278,8 @@ Check cookie domain:
 
 **Problem:**
 ```
+Gov2lib\Exceptions\AuthorizationException: Insufficient role
+// atau (legacy):
 Exception: Unauthorized:Insufficient role
 ```
 
@@ -587,21 +593,22 @@ tail -f /path/to/phpVB/logs/error.log
 #### Custom Error Logging
 
 ```php
-// In model
+// Modern (v5.0.2+): ExceptionHandler otomatis menangani semua exception
+// Terdaftar di Application::boot() via Gov2lib\Http\ExceptionHandler
+// - HttpException (dan turunannya) → JSON response dengan HTTP status code
+// - ValidationException → 422 dengan field errors
+// - Exception lainnya → 500 Internal Server Error (detail hanya di dev mode)
+
+// Manual error handling di model:
 try {
     $result = DB::query($query);
+} catch (\Gov2lib\Exceptions\DatabaseException $e) {
+    // Typed exception (v5.0.1+)
+    error_log("DB Error: " . $e->getMessage());
+    throw $e; // ExceptionHandler akan render response
 } catch (\Exception $e) {
-    // Log to file
+    // Legacy fallback
     error_log("Error in " . __METHOD__ . ": " . $e->getMessage());
-    
-    // Log to database
-    DB::insert('error_logs', [
-        'message' => $e->getMessage(),
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'created_at' => date('Y-m-d H:i:s')
-    ]);
-    
     throw $e;
 }
 ```

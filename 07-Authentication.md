@@ -4,7 +4,7 @@ Panduan lengkap sistem autentikasi dan otorisasi di phpVB Framework.
 
 ## Authentication System
 
-phpVB menggunakan JWT-based session dengan support untuk:
+phpVB menggunakan JWT-based session dengan `SessionInterface` contract (v5.0.2+) dan support untuk:
 - ✅ Local authentication
 - ✅ SSO (Single Sign-On)
 - ✅ OAuth2/Keycloak
@@ -88,9 +88,29 @@ public (0)
               └── member (3)
                     └── admin (4)
                           └── webmaster (5)
+                                └── owner (6)
 ```
 
-Defined as MySQL ENUM in member table:
+#### UserRole Enum (v5.0.1+)
+
+Sejak v5.0.1, role hierarchy didefinisikan sebagai PHP Enum:
+
+```php
+use Gov2lib\Enums\UserRole;
+
+$role = UserRole::MEMBER;
+$role->level();          // 3
+$role->hasPrivilege(UserRole::GUEST);  // true (member > guest)
+
+// Convert dari legacy string
+$role = UserRole::fromLegacy('admin');  // UserRole::ADMIN
+
+// Get semua roles sebagai array (untuk dropdown, dll)
+$roles = UserRole::toLegacyArray();
+// ['public' => 0, 'guest' => 1, 'pimpinan' => 2, ...]
+```
+
+Role juga masih didefinisikan sebagai MySQL ENUM di member table:
 ```sql
 role ENUM('guest', 'pimpinan', 'member', 'admin', 'webmaster')
 ```
@@ -116,6 +136,7 @@ function myController () {
 'member'    // Member role or higher
 'admin'     // Admin role or higher
 'webmaster' // Webmaster only
+'owner'     // Owner only (v5.0.1+)
 ```
 
 ### Authentication Flow
@@ -164,6 +185,27 @@ class myController {
 
 ### Error Handling
 
+#### Modern (v5.0.1+ Typed Exceptions)
+
+```php
+use Gov2lib\Exceptions\AuthenticationException;
+use Gov2lib\Exceptions\AuthorizationException;
+
+try {
+    $self->ses->authenticate('admin');
+} catch (AuthenticationException $e) {
+    // 401 - User not logged in
+    // Redirect to login
+    header("Location: /gov2login");
+    exit;
+} catch (AuthorizationException $e) {
+    // 403 - Insufficient role
+    return $doc->response("is-danger", "showError");
+}
+```
+
+#### Legacy (string-based)
+
 ```php
 try {
     $self->ses->authenticate('admin');
@@ -174,7 +216,7 @@ try {
     // - Pending: Account pending activation
     // - Suspended: Account suspended
     // - WrongTime: Outside shift hours
-    
+
     if (strpos($e->getMessage(), 'NotLogin') !== false) {
         // Redirect to login
         header("Location: /gov2login");

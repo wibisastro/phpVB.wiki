@@ -13,19 +13,27 @@ phpVB menggunakan pola MVC (Model-View-Controller) dengan beberapa enhancement u
                      │
 ┌────────────────────▼────────────────────────────────────┐
 │              public/index.php (Entry Point)             │
-│  • session_start()                                      │
-│  • CORS headers                                         │
+│  • session_start(), CORS headers                        │
 └────────────────────┬────────────────────────────────────┘
                      │
 ┌────────────────────▼────────────────────────────────────┐
-│           core/init/index.php (Bootstrap)               │
-│  • Load config (environment detection)                  │
-│  • Composer autoload (PSR-4)                            │
-│  • Initialize document object                           │
-│  • Parse routes (FastRoute)                             │
-│  • Initialize template (Twig)                           │
+│        Application::create() → boot() [v5.0.2]         │
+│  • DI Container: register all core services             │
+│  • AppConfig: load .env + XML config                    │
+│  • ExceptionHandler: register global handler            │
+│  • Populate legacy globals ($config, $publickey, STAGE) │
+│                                                         │
+│  (Legacy path: core/init/index.php still supported)     │
+└────────────────────┬────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────┐
+│          Application::run() [v5.0.2]                    │
+│  • Request::createFromGlobals()                         │
+│  • Router::loadRoutesFromXml()                          │
+│  • Router::dispatch() → RouteResult                     │
+│  • Resolve handler & controller                         │
+│  • Inject Session/Options/Survey                        │
 └─────────┬──────────────────────┬────────────────────────┘
-          │                      │
           │                      │
 ┌─────────▼──────────┐  ┌────────▼───────────┐
 │  Model Instance    │  │  Session/Options   │
@@ -41,11 +49,10 @@ phpVB menggunakan pola MVC (Model-View-Controller) dengan beberapa enhancement u
 │  • Prepare response data                                │
 └─────────┬───────────────────────────────────────────────┘
           │
-          │
 ┌─────────▼───────────────────────────────────────────────┐
 │                    Response                             │
 │  • Page: render() via Twig                              │
-│  • AJAX: json_encode()                                  │
+│  • AJAX: Response::json() / Response::success()         │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -76,10 +83,44 @@ phpVB/
 │   │   ├── route.php        # Route dispatcher
 │   │   └── template.php     # Twig setup
 │   ├── lib/                 # Core library (Gov2lib namespace)
-│   │   ├── document.php     # Page management
-│   │   ├── dsnSource.php    # Database connection
-│   │   ├── crudModel.php    # CRUD base class
-│   │   ├── gov2session.php  # Session & auth
+│   │   ├── Application.php  # Bootstrap class (v5.0.2)
+│   │   ├── helpers.php      # Global helper functions (v5.0.1)
+│   │   ├── Container/       # DI Container (v5.0.2)
+│   │   │   ├── Container.php
+│   │   │   └── ServiceProvider.php
+│   │   ├── Contracts/       # Interfaces (v5.0.2)
+│   │   │   ├── ConfigInterface.php
+│   │   │   ├── DatabaseInterface.php
+│   │   │   ├── SessionInterface.php
+│   │   │   ├── RouterInterface.php
+│   │   │   ├── RendererInterface.php
+│   │   │   ├── RouteResult.php
+│   │   │   └── RouteStatus.php
+│   │   ├── Http/            # HTTP layer (v5.0.2)
+│   │   │   ├── Request.php
+│   │   │   ├── Response.php
+│   │   │   ├── Router.php
+│   │   │   └── ExceptionHandler.php
+│   │   ├── Config/          # Config system (v5.0.2)
+│   │   │   ├── AppConfig.php
+│   │   │   └── DatabaseConfig.php
+│   │   ├── Enums/           # PHP 8.1 Enums (v5.0.1)
+│   │   │   ├── UserRole.php
+│   │   │   ├── UserStatus.php
+│   │   │   ├── HttpMethod.php
+│   │   │   └── NotificationType.php
+│   │   ├── Exceptions/      # Typed exceptions (v5.0.1)
+│   │   │   ├── HttpException.php
+│   │   │   ├── AuthenticationException.php
+│   │   │   ├── AuthorizationException.php
+│   │   │   ├── ValidationException.php
+│   │   │   ├── NotFoundException.php
+│   │   │   ├── ConfigException.php
+│   │   │   └── DatabaseException.php
+│   │   ├── document.php     # Page management (legacy)
+│   │   ├── dsnSource.php    # Database connection (legacy)
+│   │   ├── crudModel.php    # CRUD base class (legacy)
+│   │   ├── gov2session.php  # Session & auth (legacy)
 │   │   ├── gov2option.php   # Options API
 │   │   ├── gov2survey.php   # Survey API
 │   │   └── ...              # Other core classes
@@ -118,11 +159,22 @@ header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 require_once "../core/init/index.php";
 ```
 
-### 2. Configuration System (`core/config/`)
+### 2. Configuration System (`core/config/` + `core/lib/Config/`)
 
 #### Environment Detection
 
-Framework mendeteksi environment berdasarkan domain name:
+Framework mendeteksi environment berdasarkan domain name. Sejak v5.0.2, tersedia dua mekanisme:
+
+**Modern (v5.0.2) — AppConfig:**
+
+```php
+// Auto-detect stage dari domain mapping + .env support
+$config = new \Gov2lib\Config\AppConfig($configDir, $_SERVER['SERVER_NAME']);
+$stage = $config->getStage();       // 'local', 'dev', 'prod'
+$host = $config->get('database.host'); // dot-notation access
+```
+
+**Legacy — XML config:**
 
 ```php
 // core/config/index.php
@@ -510,10 +562,29 @@ var app = new Vue({
 
 Single entry point (`public/index.php`) menangani semua request.
 
-### 2. Dependency Injection
+### 2. Dependency Injection (v5.0.2)
+
+Framework menyediakan DI Container untuk mengelola service lifecycle:
 
 ```php
-// Session, Options, Survey injected into model
+// Modern: via DI Container
+$app = Application::create();
+$config = $app->make(ConfigInterface::class);
+$router = $app->make(RouterInterface::class);
+
+// Container supports auto-wiring
+$container->bind(MyService::class, fn($c) => new MyService(
+    $c->make(DatabaseInterface::class)
+));
+
+// Singleton services
+$container->singleton(ConfigInterface::class, fn() => new AppConfig($dir, $server));
+```
+
+Legacy injection masih didukung:
+
+```php
+// Legacy: manual injection ke model
 $self->ses = new Gov2lib\gov2session();
 $self->opt = new Gov2lib\gov2option();
 $self->sur = new Gov2lib\gov2survey();
@@ -559,6 +630,84 @@ XML configuration untuk:
 - Database credentials (`dsnSource.xml`)
 - Table mappings (`dbTables.xml`)
 - Menus (`menu.xml`)
+
+### 7. Application Bootstrap (v5.0.2)
+
+Central entry point yang mengelola seluruh lifecycle:
+
+```php
+// Modern bootstrap
+$app = \Gov2lib\Application::create();
+$app->boot();   // Register services, setup handlers, populate legacy globals
+$app->run();    // Full request cycle: route → dispatch → handler → response
+
+// Access container
+$config = $app->make(\Gov2lib\Contracts\ConfigInterface::class);
+$stage = $config->getStage(); // 'local', 'dev', 'prod'
+```
+
+### 8. HTTP Layer (v5.0.2)
+
+Clean HTTP abstraction:
+
+```php
+// Request wraps superglobals
+$request = \Gov2lib\Http\Request::createFromGlobals($webroot);
+$request->input('nama');        // GET atau POST
+$request->isAjax();            // true jika Accept: application/json
+$request->pageId;              // readonly: extracted dari URI
+
+// Response helpers
+\Gov2lib\Http\Response::json(['data' => $results]);
+\Gov2lib\Http\Response::success('is-success', 'refreshTable', $id);
+\Gov2lib\Http\Response::error('Validation failed', 422);
+\Gov2lib\Http\Response::redirect('/home');
+
+// Router wraps FastRoute
+$router = new \Gov2lib\Http\Router($webroot);
+$router->loadRoutesFromXml('apps/myapp/xml/route.xml');
+$result = $router->dispatch('GET', '/myapp/items');
+// $result->status === RouteStatus::FOUND
+// $result->handler, $result->controller, $result->vars
+```
+
+### 9. Interface Contracts (v5.0.2)
+
+Setiap layer inti memiliki interface contract, memungkinkan penggantian implementasi:
+
+```php
+// ConfigInterface — bisa XML, .env, atau custom
+$config->get('database.host');
+$config->getStage();
+
+// DatabaseInterface — bisa MeekroDB, PDO, atau Supabase
+$db->query("SELECT * FROM users WHERE id = ?", [$id]);
+$db->insert('users', ['nama' => 'John']);
+
+// SessionInterface — bisa JWT cookie atau Supabase Auth
+$session->isAuthenticated();
+$session->getUserRole(); // returns UserRole enum
+
+// RouterInterface — bisa FastRoute atau custom
+$router->dispatch($request);
+```
+
+### 10. Typed Exceptions (v5.0.1)
+
+Exception hierarchy yang terstruktur:
+
+```php
+// Semua extend HttpException
+throw new \Gov2lib\Exceptions\AuthenticationException('Login diperlukan');  // 401
+throw new \Gov2lib\Exceptions\AuthorizationException('Akses ditolak');     // 403
+throw new \Gov2lib\Exceptions\NotFoundException('Data tidak ditemukan');    // 404
+throw new \Gov2lib\Exceptions\ValidationException([                        // 422
+    'email' => 'Email tidak valid'
+]);
+
+// ExceptionHandler otomatis convert ke response yang tepat
+// AJAX → JSON error, Page → HTML error page
+```
 
 ## Next Steps
 

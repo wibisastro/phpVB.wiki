@@ -74,6 +74,15 @@ Reusable UI components.
 - Creating custom components
 - Component communication
 
+## Setup & Operations
+
+### [10. Setup Guide](10-Setup-Guide)
+Panduan instalasi dan konfigurasi environment.
+- Windows (Laragon/XAMPP/WAMP)
+- Linux Ubuntu (Apache)
+- Environment configuration
+- Troubleshooting setup
+
 ## Troubleshooting
 
 ### [09. Troubleshooting](09-Troubleshooting)
@@ -89,12 +98,68 @@ Common issues and solutions.
 - Debug mode
 - Getting help
 
+## Refactoring & Release
+
+### [11. Codebase Review](11-Codebase-Review)
+Review arsitektur dan analisis teknis codebase.
+
+### [12. Refactoring Plan](12-Refactoring-Plan)
+Rencana refactoring 7 fase menuju arsitektur modern.
+
+### [13. Release Notes](13-Release-Notes)
+Catatan perubahan per versi.
+
 ## Framework Reference
 
-### Core Library Classes
+### Core Library Classes (v5.0.2)
 
-**Base Classes:**
-- `Gov2lib\customException` - Exception handling
+**Architecture (baru di v5.0.2):**
+- `Gov2lib\Application` - Bootstrap class, DI setup, request cycle
+- `Gov2lib\Container\Container` - DI container (bind, singleton, auto-wiring)
+- `Gov2lib\Container\ServiceProvider` - Abstract two-phase service provider
+
+**Contracts / Interfaces (baru di v5.0.2):**
+- `Gov2lib\Contracts\ConfigInterface` - Configuration abstraction
+- `Gov2lib\Contracts\DatabaseInterface` - Database abstraction
+- `Gov2lib\Contracts\SessionInterface` - Session/auth abstraction
+- `Gov2lib\Contracts\RouterInterface` - Routing abstraction
+- `Gov2lib\Contracts\RendererInterface` - Template rendering abstraction
+- `Gov2lib\Contracts\RouteResult` - Immutable route dispatch result
+- `Gov2lib\Contracts\RouteStatus` - Enum: FOUND, NOT_FOUND, METHOD_NOT_ALLOWED
+
+**HTTP Layer (baru di v5.0.2):**
+- `Gov2lib\Http\Request` - HTTP request wrapper (input, query, post, headers)
+- `Gov2lib\Http\Response` - Static response helpers (json, success, error, redirect)
+- `Gov2lib\Http\Router` - FastRoute wrapper with XML loading & legacy support
+- `Gov2lib\Http\ExceptionHandler` - Global exception/error handler
+
+**Config System (baru di v5.0.2):**
+- `Gov2lib\Config\AppConfig` - Modern config (.env + XML, dot-notation)
+- `Gov2lib\Config\DatabaseConfig` - Immutable DB config value object
+
+**Enums (baru di v5.0.1):**
+- `Gov2lib\Enums\UserRole` - PUBLIC, GUEST, PIMPINAN, MEMBER, ADMIN, WEBMASTER, OWNER
+- `Gov2lib\Enums\UserStatus` - ACTIVE, PENDING, SUSPENDED, INACTIVE
+- `Gov2lib\Enums\HttpMethod` - GET, POST, PUT, PATCH, DELETE, OPTIONS
+- `Gov2lib\Enums\NotificationType` - PRIMARY, INFO, SUCCESS, WARNING, DANGER
+
+**Typed Exceptions (baru di v5.0.1):**
+- `Gov2lib\Exceptions\HttpException` - Base HTTP exception
+- `Gov2lib\Exceptions\AuthenticationException` - 401
+- `Gov2lib\Exceptions\AuthorizationException` - 403
+- `Gov2lib\Exceptions\NotFoundException` - 404
+- `Gov2lib\Exceptions\ValidationException` - 422 (with field errors)
+- `Gov2lib\Exceptions\ConfigException` - 500
+- `Gov2lib\Exceptions\DatabaseException` - 500
+
+**Helper Functions (baru di v5.0.1):**
+- `app()` - Get Application singleton
+- `env()` - Get environment variable with type casting
+- `cint()` - Safe integer conversion
+- `safe_string()` - Safe string conversion
+
+**Legacy Base Classes:**
+- `Gov2lib\customException` - Exception handling (legacy)
 - `Gov2lib\document` - Page management
 - `Gov2lib\dsnSource` - Database connection
 - `Gov2lib\crudModel` - CRUD operations
@@ -160,16 +225,20 @@ Common issues and solutions.
 ### Dependencies
 
 **Runtime:**
-- nikic/fast-route ^1.2 - URL routing
+- nikic/fast-route ^1.3 - URL routing
 - twig/twig ^3.20 - Template engine
 - sergeytsalkov/meekrodb 2.5.1 - Database ORM
-- guzzlehttp/guzzle ~6.0 - HTTP client
+- guzzlehttp/guzzle ^7.8 - HTTP client
 - firebase/php-jwt ^6.11 - JWT tokens
 - league/oauth2-client ^2.6 - OAuth2
+- vlucas/phpdotenv ^5.6 - Environment variable management
 - mailgun/mailgun-php ~1.7.2 - Email
 - asimlqt/php-google-spreadsheet-client 3.0.* - Google Sheets
 
 **Development:**
+- phpunit/phpunit ^11.0 - Unit testing
+- phpstan/phpstan ^2.0 - Static analysis
+- friendsofphp/php-cs-fixer ^3.0 - Code style
 - squizlabs/php_codesniffer ^3.9 - Code quality
 - phpcompatibility/php-compatibility ^9.3 - Compatibility
 
@@ -356,8 +425,8 @@ chown -R www-data:www-data /path/to/phpVB
 
 ## Version Information
 
-- **Framework:** phpVB 4.2
-- **PHP Required:** 8.1+
+- **Framework:** phpVB 5.0.2
+- **PHP Required:** 8.4+
 - **Database:** MySQL 5.7+ / MariaDB 10.3+
 - **Web Server:** Apache 2.4+ with mod_rewrite
 - **Author:** Wibisono Sastrodiwiryo
@@ -400,6 +469,6 @@ phpVB Framework is licensed under Copyleft (eGov Lab UI).
 
 ---
 
-**Last Updated:** 2024
-**Framework Version:** 4.2
-**Documentation Version:** 1.0
+**Last Updated:** Februari 2026
+**Framework Version:** 5.0.2
+**Documentation Version:** 2.0
