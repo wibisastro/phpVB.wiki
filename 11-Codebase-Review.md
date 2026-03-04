@@ -52,7 +52,7 @@ phpVB/
 │   │   ├── Exceptions/  # Typed exceptions (v5.0.1)
 │   │   ├── Application.php # Bootstrap singleton (v5.0.2)
 │   │   └── ...          # 32+ legacy classes
-│   ├── template/        # Twig templates (bootstrap, bulma, krisna, cube)
+│   ├── template/        # Twig templates (cube = default, general = fallback)
 │   └── scripts/         # Vue build pipeline (webpack)
 ├── apps/
 │   ├── home/            # Homepage module
@@ -187,7 +187,7 @@ Gov2lib\customException
 Aplikasi menggunakan **httpVueLoader** -- memuat `.vue` files via HTTP request saat runtime, bukan webpack bundle:
 
 ```javascript
-// core/template/bootstrap/bs4Layout.html
+// (legacy, sudah dihapus — sekarang di core/template/cube/cubeJS.html)
 new Vue({
     el: '#app',
     components: {
@@ -337,18 +337,17 @@ Namun **tidak ada kode yang menggunakan Supabase** di seluruh codebase. Credenti
 
 ## 7. Template & Theming
 
-### Multi-Theme Support
+### Template System
 
 ```
 core/template/
-├── bootstrap/    # Bootstrap 4 (primary, 30+ files)
-├── bulma/        # Bulma CSS framework
-├── krisna/       # Custom theme
-├── cube/         # Alternative theme
+├── cube/         # Template "cube" (default, Bootstrap 5)
 └── general/      # Fallback templates
 ```
 
-Template Bootstrap 4 paling lengkap dengan layout responsive, sidebar, navbar, dan integrasi Vue.
+> **Catatan:** Template lama (bootstrap, bulma, krisna) sudah dihapus. Semua template baru berbasis Bootstrap 5 dan dinamai sesuai nama template.
+
+Template "cube" adalah template default dengan layout responsive, sidebar, navbar, dan integrasi Vue.
 
 ### Pola Template (Twig + Vue)
 

@@ -1,11 +1,11 @@
 # phpVB Framework Documentation
 
-Complete documentation for phpVB (PHP Vue Bulma/Bootstrap) Framework.
+Complete documentation for phpVB (PHP Vue Bulma/Bootstrap) Framework — framework web hybrid untuk aplikasi pemerintahan Indonesia. Arsitektur hybrid: PHP+Twig merender layout server-side, Vue.js merender konten interaktif client-side.
 
 ## Getting Started
 
 ### [01. Home](Home)
-Introduction to phpVB Framework, features, and overview.
+Filosofi hybrid rendering, tujuan framework, fitur utama, dan overview.
 
 ### [02. Quick Start](02-Quick-Start)
 Installation guide and creating your first application.
@@ -104,7 +104,7 @@ Common issues and solutions.
 Review arsitektur dan analisis teknis codebase.
 
 ### [12. Refactoring Plan](12-Refactoring-Plan)
-Rencana refactoring 7 fase menuju arsitektur modern.
+Rencana refactoring 7 fase — modernisasi dalam arsitektur hybrid (Twig dipertahankan, Vue 3 upgrade, BS5, PWA ringan).
 
 ### [13. Release Notes](13-Release-Notes)
 Catatan perubahan per versi.
@@ -216,11 +216,10 @@ Catatan perubahan per versi.
 ### Template Themes
 
 **Available Themes:**
-- `bulma/` - Bulma CSS theme (default)
-- `bootstrap/` - Bootstrap 4 theme
-- `krisna/` - Krisna theme
-- `cube/` - Cube theme
+- `cube/` - Template "cube" (default, Bootstrap 5)
 - `general/` - Fallback templates
+
+> **Catatan:** Template lama (bulma, bootstrap, krisna) sudah dihapus. Semua template baru berbasis Bootstrap 5 dan dinamai sesuai nama template, bukan nama CSS framework.
 
 ### Dependencies
 
@@ -440,7 +439,7 @@ chown -R www-data:www-data /path/to/phpVB
 - [MeekroDB Documentation](https://meekro.com/)
 - [FastRoute Documentation](https://github.com/nikic/FastRoute)
 - [Vue.js 2 Guide](https://v2.vuejs.org/v2/guide/)
-- [Bulma Documentation](https://bulma.io/documentation/)
+- [Bootstrap 5 Documentation](https://getbootstrap.com/docs/5.3/)
 
 ### Community
 - **GitHub Repository:** [phpVB on GitHub](#)

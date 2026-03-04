@@ -1,18 +1,70 @@
 # Welcome to phpVB Framework Wiki
 
-**phpVB** (PHP Vue Bulma) adalah framework web modern untuk pengembangan aplikasi pemerintahan Indonesia.
+**phpVB** (PHP Vue Bootstrap) adalah framework web hybrid untuk pengembangan aplikasi pemerintahan Indonesia. Dirancang agar mudah dipahami dan dikembangkan oleh SDM terbatas di daerah, tanpa membutuhkan infrastruktur atau stack teknologi yang kompleks.
 
 ## What is phpVB?
 
-phpVB adalah framework MVC (Model-View-Controller) yang dibangun dengan:
-- **PHP 8.4+** - Backend logic & database
-- **Vue.js** - Reactive frontend
-- **Bulma/Bootstrap CSS** - Modern UI framework
-- **Twig** - Template engine
-- **MeekroDB** - Database abstraction
-- **FastRoute** - URL routing
-- **DI Container** - Dependency injection & service management (v5.0.2+)
-- **Interface Contracts** - Clean architecture boundaries (v5.0.2+)
+phpVB adalah framework MVC (Model-View-Controller) dengan arsitektur **Hybrid Rendering** — PHP+Twig merender layout halaman di server, Vue.js mengisi konten interaktif di client via AJAX. Pendekatan ini memungkinkan developer yang hanya menguasai PHP+HTML tetap bisa membangun halaman baru, sementara interaktivitas ditambahkan secara bertahap dengan Vue components.
+
+### Technology Stack
+
+- **PHP 8.4+** — Backend logic, routing, dan server-side rendering
+- **Twig 3.20+** — Template engine untuk layout dan struktur halaman
+- **Vue.js** — Reactive frontend untuk konten interaktif (tabel, form, notifikasi)
+- **Bootstrap 5** — UI framework untuk tampilan responsif
+- **MeekroDB** — Database abstraction layer (MySQL/MariaDB)
+- **FastRoute** — URL routing
+- **DI Container** — Dependency injection & service management (v5.0.2+)
+- **Interface Contracts** — Clean architecture boundaries (v5.0.2+)
+
+## Filosofi: Hybrid Rendering
+
+phpVB menganut arsitektur **Hybrid Rendering** yang membagi tanggung jawab rendering menjadi dua layer:
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  Browser                                                 │
+│                                                          │
+│  ┌─ Server-Rendered (PHP + Twig) ─────────────────────┐ │
+│  │  Layout: Header, Sidebar, Breadcrumb, Footer        │ │
+│  │  Struktur halaman: judul, wrapper, grid             │ │
+│  │                                                      │ │
+│  │  ┌─ Client-Rendered (Vue.js) ──┐  ┌─ Vue.js ──┐   │ │
+│  │  │  Tabel data (AJAX browse)   │  │  Form      │   │ │
+│  │  │  Pagination, search, sort   │  │  Modal     │   │ │
+│  │  │  fetch → PHP API → JSON     │  │  Notif     │   │ │
+│  │  └─────────────────────────────┘  └────────────┘   │ │
+│  └──────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────┘
+```
+
+**Mengapa hybrid?**
+
+1. **Mudah dipahami.** Developer cukup mengerti PHP+HTML untuk membuat halaman baru. Vue hanya ditambahkan saat butuh interaktivitas (tabel dinamis, form multi-step, notifikasi real-time).
+
+2. **Hosting sederhana.** Cukup shared hosting PHP + MySQL — tidak perlu Node.js server, tidak perlu build pipeline di production. Upload file PHP, selesai.
+
+3. **SEO & layanan publik.** Halaman yang dirender server langsung bisa dibaca search engine dan ditampilkan tanpa menunggu JavaScript. Penting untuk portal publik.
+
+4. **Debugging mudah.** Masalah layout? Periksa Twig. Masalah data/interaksi? Periksa Vue component dan API-nya. Pemisahan ini mempercepat troubleshooting.
+
+5. **Progressive enhancement.** Halaman tetap berfungsi dengan HTML dasar dari Twig. Vue memperkaya pengalaman pengguna di atasnya.
+
+### Alur Kerja Hybrid
+
+```
+1. User klik link → Request ke PHP
+2. PHP Router mencocokkan URL → Controller dipanggil
+3. Controller menyiapkan data → Twig merender layout + placeholder Vue
+4. Browser menerima HTML lengkap (layout sudah tampil)
+5. Vue.js mount pada elemen <div id="app">
+6. Vue fetch data via AJAX ke PHP API endpoints
+7. Vue merender konten interaktif (tabel, form, dll)
+8. User berinteraksi → Vue handle secara reaktif
+9. Operasi CRUD → Vue POST ke PHP API → PHP proses → JSON response
+```
+
+Pendekatan ini berbeda dari SPA (Single Page Application) di mana seluruh rendering dilakukan di client. Dalam phpVB, server tetap mengontrol struktur halaman — Vue hanya bertanggung jawab untuk bagian konten yang membutuhkan interaktivitas.
 
 ## History
 
@@ -30,90 +82,71 @@ phpVB adalah framework MVC (Model-View-Controller) yang dibangun dengan:
 **Organization:** eGov Lab UI / Cyber Gov Labs  
 **License:** Copyleft (eGov Lab UI)
 
+## Tujuan & Prinsip Desain
+
+phpVB dirancang dengan mempertimbangkan realitas pengembangan aplikasi di instansi pemerintah daerah:
+
+1. **Mudah dikembangkan oleh SDM terbatas.** Logika framework harus bisa dipahami oleh programmer PHP tingkat menengah. Tidak mengharuskan penguasaan tooling modern yang kompleks.
+
+2. **Tidak butuh infrastruktur tinggi.** Cukup shared hosting PHP + MySQL yang tersedia di mana-mana. Tidak memerlukan Node.js server, container orchestration, atau cloud services khusus.
+
+3. **Bisa digunakan untuk layanan publik maupun internal.** Template server-rendered mendukung SEO untuk portal publik, sementara Vue components mendukung interaktivitas untuk aplikasi internal.
+
+4. **Progressive Web App (PWA) sebagai ekstensi.** PWA digunakan untuk memperluas jangkauan ke mobile dan desktop (install ke home screen, cache assets) — bukan untuk menggantikan web sebagai platform utama.
+
 ## Key Features
 
-### 🎯 Government-Ready
-- Built-in authentication & authorization
-- SSO (Single Sign-On) integration
-- OAuth2/Keycloak support
-- RBAC (Role-Based Access Control)
-- Hierarchical data support (Provinsi → Kota → Kecamatan)
-- Multi-tenant via domain configuration
+### Government-Ready
 
-### 🚀 Rapid Development
-- MVC architecture
-- CRUD generators
-- Reusable UI components (7 built-in)
-- Template inheritance (Twig)
-- Vue.js integration
-- Pagination & search components
+Built-in authentication & authorization, SSO (Single Sign-On) integration, OAuth2/Keycloak support, RBAC (Role-Based Access Control), hierarchical data support (Provinsi → Kota → Kecamatan), dan multi-tenant via domain configuration.
 
-### 🔒 Security
-- JWT session management
-- SQL injection protection (prepared statements)
-- XSS protection (auto-escaping)
-- CSRF protection
-- Role-based access control
-- Superuser system
+### Rapid Development
 
-### 📊 Database
-- MeekroDB abstraction layer
-- DatabaseInterface contract for swappable backends
-- XML-based + .env configuration
-- Support for hierarchical data
-- Transaction support
-- Query builder
-- DatabaseConfig value object (MySQL, PostgreSQL, SQLite, SQL Server)
+MVC architecture dengan CRUD generators, 7 reusable UI components, Twig template inheritance untuk layout, dan Vue.js integration untuk konten interaktif. Developer bisa membuat halaman CRUD lengkap dalam hitungan menit.
 
-### 🎨 Modern UI
-- Bulma CSS framework (default)
-- Bootstrap 4 support
-- Responsive design
-- Vue.js reactive components
-- Icon support (Font Awesome)
+### Security
 
-## Architecture
+JWT session management, SQL injection protection (prepared statements via MeekroDB), XSS protection (Twig auto-escaping), CSRF protection, role-based access control, dan superuser system.
+
+### Database
+
+MeekroDB abstraction layer dengan DatabaseInterface contract untuk swappable backends. Mendukung MySQL/MariaDB, XML-based + .env configuration, hierarchical data, transactions, dan query builder. DatabaseConfig value object mendukung MySQL, PostgreSQL, SQLite, dan SQL Server.
+
+### Hybrid UI
+
+Twig merender layout halaman (header, sidebar, footer, breadcrumb) di server. Vue.js merender konten interaktif (tabel data, form, modal, notifikasi) di client. Bootstrap 5 sebagai UI framework. Responsive design dengan Font Awesome icons. Template default saat ini adalah "cube" — semua template berbasis Bootstrap dan dinamai sesuai nama template, bukan nama CSS framework.
+
+## Architecture (Hybrid Rendering)
 
 ```
-┌─────────────────────────────────────────┐
-│          HTTP Request                   │
-└───────────────┬─────────────────────────┘
-                │
-┌───────────────▼─────────────────────────┐
-│     public/index.php (Entry Point)      │
-└───────────────┬─────────────────────────┘
-                │
-┌───────────────▼─────────────────────────┐
-│     Application::create() → boot()      │
-│  • DI Container setup                   │
-│  • Register core services               │
-│  • Load config (.env + XML)             │
-│  • Register ExceptionHandler            │
-│  • Populate legacy globals              │
-└───────────────┬─────────────────────────┘
-                │
-┌───────────────▼─────────────────────────┐
-│     Application::run()                  │
-│  • Create Request from globals          │
-│  • Load routes (XML)                    │
-│  • Router::dispatch() → RouteResult     │
-│  • Resolve handler via Container        │
-│  • Instantiate Controller               │
-│  • Create Session/Options/Survey        │
-└───────────────┬─────────────────────────┘
-                │
-┌───────────────▼─────────────────────────┐
-│    Controller Execution                 │
-│  • Authenticate user                    │
-│  • Execute business logic               │
-│  • Prepare data                         │
-└───────────────┬─────────────────────────┘
-                │
-┌───────────────▼─────────────────────────┐
-│         Response                        │
-│  • Page: Twig render()                  │
-│  • AJAX: Response::json()               │
-└─────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────┐
+│  HTTP Request                                         │
+└──────────┬───────────────────────────────────────────┘
+           │
+┌──────────▼───────────────────────────────────────────┐
+│  PHP Backend (Server-Side)                            │
+│                                                       │
+│  index.php → Application::boot() → Router::dispatch() │
+│                      │                                │
+│           ┌──────────┴──────────┐                     │
+│           │                     │                     │
+│    Page Request            API Request                │
+│    (GET /myapp)            (GET /myapp/crud/browse/1) │
+│           │                     │                     │
+│    Twig merender           json_encode($data)         │
+│    layout + placeholder    return JSON                │
+│    HTML lengkap                                       │
+└──────────┬──────────────────────┬────────────────────┘
+           │                      │
+┌──────────▼──────────────────────▼────────────────────┐
+│  Browser (Client-Side)                                │
+│                                                       │
+│  HTML dari Twig langsung tampil (layout, sidebar,     │
+│  header, footer sudah terlihat)                       │
+│                                                       │
+│  Vue.js mount → fetch data via AJAX → render konten   │
+│  interaktif (tabel, form, pagination, notifikasi)     │
+└──────────────────────────────────────────────────────┘
 ```
 
 ## Quick Example
@@ -232,7 +265,7 @@ class items {
 ### Frontend
 - **Vue.js** 2.x - Reactive framework
 - **Axios** - HTTP requests
-- **Bulma** - CSS framework
+- **Bootstrap 5** - CSS framework
 - **Font Awesome** - Icons
 
 ### Database
@@ -243,19 +276,11 @@ class items {
 
 ## Use Cases
 
-phpVB Framework ideal untuk:
+phpVB Framework ideal untuk dua kategori aplikasi:
 
-✅ **Aplikasi Publik**
-- Layanan publik online
-- Portal informasi
-- Sistem pengaduan
-- Survey & kuesioner
+**Layanan Publik** — Portal informasi, layanan publik online, sistem pengaduan, survey & kuesioner. Halaman server-rendered (Twig) memastikan SEO dan aksesibilitas tanpa JavaScript.
 
-✅ **Internal Tools**
-- Dashboard monitoring
-- Reporting system
-- Data management
-- Workflow automation
+**Aplikasi Internal** — Dashboard monitoring, reporting system, data management, workflow automation. Vue components memberikan interaktivitas yang kaya untuk tabel data, form multi-step, dan real-time notification.
 
 ## Production Usage
 

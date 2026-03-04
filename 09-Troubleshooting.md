@@ -367,7 +367,7 @@ Check Twig namespace:
 {% include('@myapp/mytemplate.html') %}
 
 // For core templates, no namespace
-{% include('bulmaLayout.html') %}
+{% include('cubeLayout.html') %}
 ```
 
 #### 2. Variable Undefined

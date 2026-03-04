@@ -2,6 +2,33 @@
 
 Panduan lengkap menggunakan reusable components di phpVB Framework.
 
+## Peran Vue Components dalam Arsitektur Hybrid
+
+Dalam arsitektur hybrid phpVB, Vue components adalah "perabotan interaktif" yang ditempatkan di dalam "kerangka rumah" yang dibangun oleh Twig. Setiap component memiliki tiga bagian:
+
+1. **Model (PHP)** — Menyiapkan konfigurasi dan data awal, mendaftarkan template ke Twig
+2. **View (Twig/HTML)** — Template HTML yang berisi markup Vue (`v-for`, `v-if`, `@click`, dll)
+3. **Vue (JS)** — Optional `.vue` file untuk komponen yang lebih kompleks
+
+Alur kerjanya:
+
+```
+PHP Controller                     Browser
+     │                                │
+     ├─ $self->takeAll("components")  │
+     ├─ $self->gov2table->content()   │
+     ├─ Setup vueData via $GLOBALS    │
+     │                                │
+     └─ Twig render layout ──────────→│ HTML tampil (layout + placeholder)
+                                      │
+                                      ├─ Vue mount pada #app
+                                      ├─ Vue baca vueData dari Twig output
+                                      ├─ Vue fetch data via AJAX ke PHP API
+                                      └─ Vue render konten interaktif
+```
+
+**Prinsip penting:** Component PHP menyiapkan konfigurasi (URL endpoint, items per page, kolom tabel), Twig merender markup HTML+Vue directives, lalu Vue yang berjalan di browser menghidupkan interaktivitas.
+
 ## Built-in Components
 
 phpVB menyediakan 7 reusable components di `apps/components/`:

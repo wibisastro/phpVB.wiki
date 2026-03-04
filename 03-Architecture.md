@@ -2,7 +2,73 @@
 
 Penjelasan lengkap tentang arsitektur phpVB Framework.
 
-## Framework Architecture
+## Hybrid Rendering: Prinsip Utama
+
+phpVB menggunakan arsitektur **Hybrid Rendering** — sebuah pembagian tanggung jawab yang jelas antara server dan client:
+
+| Layer | Teknologi | Tanggung Jawab |
+|-------|-----------|----------------|
+| **Server-Side** | PHP + Twig | Layout halaman (header, sidebar, footer, breadcrumb), routing, autentikasi, struktur HTML awal |
+| **Client-Side** | Vue.js + Axios | Konten interaktif (tabel data, form, modal, notifikasi), fetch data via AJAX, reaktivitas UI |
+| **API** | PHP Controller | Endpoint JSON untuk operasi CRUD, dipanggil oleh Vue via AJAX |
+
+### Mengapa Bukan SPA (Single Page Application)?
+
+phpVB secara sadar memilih hybrid rendering daripada SPA murni karena pertimbangan berikut:
+
+1. **SDM terbatas di daerah.** Developer yang hanya menguasai PHP+HTML tetap bisa membuat halaman baru dengan Twig tanpa menyentuh Vue. Vue hanya ditambahkan saat butuh interaktivitas.
+
+2. **Hosting sederhana.** Shared hosting PHP + MySQL sudah cukup. Tidak perlu Node.js server, tidak perlu build pipeline di production, tidak perlu CDN untuk SPA assets.
+
+3. **Layanan publik & SEO.** Halaman server-rendered langsung bisa dibaca search engine dan ditampilkan tanpa menunggu JavaScript. Penting untuk portal publik yang harus accessible.
+
+4. **Debugging mudah.** Masalah layout → periksa Twig template. Masalah data/interaksi → periksa Vue component dan PHP API. Pemisahan ini mempercepat troubleshooting.
+
+5. **Progressive enhancement.** Halaman tetap berfungsi dengan HTML dasar dari Twig. Vue memperkaya pengalaman di atasnya — bukan menggantikan.
+
+### Alur Hybrid Rendering
+
+```
+┌─ User mengklik link ─────────────────────────────────────────────┐
+│                                                                   │
+│  1. Browser mengirim HTTP request ke server PHP                   │
+│  2. PHP Router mencocokkan URL → Controller dipanggil             │
+│  3. Controller: autentikasi, siapkan data, daftarkan template     │
+│  4. Twig merender layout lengkap:                                 │
+│     ┌─────────────────────────────────────────────────┐           │
+│     │  <header> Navigation, user info </header>       │ ← Twig   │
+│     │  <sidebar> Menu, breadcrumb </sidebar>          │ ← Twig   │
+│     │  <main>                                         │           │
+│     │    <div id="app">                               │           │
+│     │      <gov2table :geturl="..."></gov2table>      │ ← Vue    │
+│     │      <gov2pagination></gov2pagination>          │ ← Vue    │
+│     │    </div>                                       │           │
+│     │  </main>                                        │           │
+│     │  <footer> Copyright info </footer>              │ ← Twig   │
+│     └─────────────────────────────────────────────────┘           │
+│  5. Browser menerima HTML lengkap — layout langsung tampil        │
+│  6. Vue.js mount pada <div id="app">                              │
+│  7. Vue fetch data via AJAX: GET /myapp/crud/browse/1             │
+│  8. PHP API mengembalikan JSON                                    │
+│  9. Vue merender konten interaktif di dalam placeholder           │
+│  10. User berinteraksi → Vue handle reaktif tanpa reload          │
+└───────────────────────────────────────────────────────────────────┘
+```
+
+### Kapan Pakai Twig vs Vue?
+
+| Kebutuhan | Gunakan | Contoh |
+|-----------|---------|--------|
+| Struktur halaman tetap | **Twig** | Header, sidebar, footer, breadcrumb |
+| Konten statis per halaman | **Twig** | Judul, deskripsi, instruksi |
+| Tabel data dinamis | **Vue** | Browse records, sort, filter |
+| Form interaktif | **Vue** | Input dengan validasi real-time, multi-step |
+| Notifikasi/toast | **Vue** | Success/error message setelah operasi |
+| Pagination | **Vue** | Navigasi halaman data tanpa reload |
+| Modal/dialog | **Vue** | Confirm delete, edit form popup |
+| Portal publik (SEO) | **Twig** | Landing page, informasi layanan |
+
+## Framework Architecture (MVC)
 
 phpVB menggunakan pola MVC (Model-View-Controller) dengan beberapa enhancement untuk aplikasi government:
 
@@ -124,9 +190,8 @@ phpVB/
 │   │   ├── gov2option.php   # Options API
 │   │   ├── gov2survey.php   # Survey API
 │   │   └── ...              # Other core classes
-│   ├── template/            # Twig themes
-│   │   ├── bulma/           # Bulma CSS theme (default)
-│   │   ├── bootstrap/       # Bootstrap 4 theme
+│   ├── template/            # Twig themes (semua berbasis Bootstrap 5)
+│   │   ├── cube/            # Template "cube" (default)
 │   │   └── general/         # Fallback templates
 │   └── scripts/             # SQL migrations, build scripts
 │
@@ -326,7 +391,7 @@ Templates menggunakan Twig dengan block system:
 
 ```twig
 {# apps/myapp/view/body.html #}
-{% extends "bulmaLayout.html" %}
+{% extends "cubeLayout.html" %}
 
 {% block content %}
     {% for item in contents %}
@@ -435,8 +500,7 @@ $self->ses->authorize(
 
 Templates dicari dalam urutan:
 
-1. `core/template/bulma/` (default)
-2. `core/template/bootstrap/`
+1. `core/template/cube/` (default)
 3. `core/template/general/`
 4. `apps/{app}/view/` (app-specific, as `@{app}`)
 

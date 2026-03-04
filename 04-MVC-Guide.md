@@ -550,16 +550,16 @@ apps/myapp/view/
 
 ```twig
 {# apps/myapp/view/body.html #}
-{% extends "bulmaLayout.html" %}
+{% extends "cubeLayout.html" %}
 
 {% block head %}
     {{ parent() }}
-    {% include('bulmaHead.html') %}
+    {% include('cubeHead.html') %}
     <link rel="stylesheet" href="/css/myapp.css">
 {% endblock %}
 
 {% block header %}
-    {% include('bulmaHeader.html') %}
+    {% include('cubeHeader.html') %}
 {% endblock %}
 
 {% block content %}
@@ -572,7 +572,7 @@ apps/myapp/view/
 
 {% block js %}
     {{ parent() }}
-    {% include('bulmaJS.html') %}
+    {% include('cubeJS.html') %}
     <script src="/js/myapp.js"></script>
 {% endblock %}
 ```

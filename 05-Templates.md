@@ -2,34 +2,45 @@
 
 Panduan lengkap bekerja dengan Twig templates di phpVB Framework.
 
+## Peran Twig dalam Arsitektur Hybrid
+
+Dalam arsitektur hybrid phpVB, Twig bertanggung jawab untuk **server-side rendering** — yaitu merender kerangka (layout) halaman yang dikirim langsung sebagai HTML ke browser. Ini termasuk header, sidebar, footer, breadcrumb, judul halaman, dan struktur grid.
+
+Vue.js kemudian mengambil alih bagian **konten interaktif** di dalam layout tersebut — tabel data, form, modal, dan notifikasi. Vue mount pada elemen `<div id="app">` yang sudah disiapkan oleh Twig.
+
+```
+Twig merender:                    Vue merender:
+┌──────────────────────┐         ┌──────────────────────┐
+│ <header>             │         │ Tabel data (AJAX)    │
+│ <sidebar>            │         │ Form fields          │
+│ <breadcrumb>         │   +     │ Modal dialogs        │
+│ <div id="app">       │         │ Pagination           │
+│   <!-- Vue mount --> │         │ Search & filter      │
+│ </div>               │         │ Notifikasi           │
+│ <footer>             │         └──────────────────────┘
+└──────────────────────┘
+```
+
+**Prinsip:** Developer yang hanya menguasai PHP+HTML bisa membuat halaman baru lengkap hanya dengan Twig. Vue.js ditambahkan secara bertahap hanya saat dibutuhkan interaktivitas.
+
 ## Template Engine
 
-phpVB menggunakan **Twig 3.20+** sebagai template engine.
-
-### Why Twig?
-
-- ✅ Secure by default (auto-escaping)
-- ✅ Fast (compiled to PHP)
-- ✅ Flexible (inheritance, includes, macros)
-- ✅ Readable syntax
-- ✅ Rich feature set
+phpVB menggunakan **Twig 3.20+** sebagai template engine. Twig dipilih karena secure by default (auto-escaping), cepat (di-compile ke PHP), fleksibel (inheritance, includes, macros), syntax yang mudah dibaca, dan feature set yang lengkap.
 
 ## Template Structure
 
 ### Directory Organization
 
 ```
-core/template/          # Framework themes
-├── bulma/             # Bulma CSS theme (default)
-│   ├── bulmaLayout.html
-│   ├── bulmaBody.html
-│   ├── bulmaHead.html
-│   ├── bulmaHeader.html
-│   ├── bulmaSideNav.html
-│   ├── bulmaFooter.html
-│   └── bulmaJS.html
-├── bootstrap/         # Bootstrap 4 theme
-├── krisna/           # Krisna theme
+core/template/          # Framework themes (semua berbasis Bootstrap 5)
+├── cube/              # Template "cube" (default)
+│   ├── cubeLayout.html
+│   ├── cubeBody.html
+│   ├── cubeHead.html
+│   ├── cubeHeader.html
+│   ├── cubeSideNav.html
+│   ├── cubeFooter.html
+│   └── cubeJS.html
 └── general/          # Fallback templates
 
 apps/{app}/view/      # App-specific templates
@@ -43,16 +54,15 @@ apps/{app}/view/      # App-specific templates
 
 Twig mencari templates dalam urutan:
 
-1. `core/template/bulma/`
-2. `core/template/bootstrap/`
-3. `core/template/cube/`
-4. `core/template/krisna/`
-5. `core/template/general/`
-6. `apps/{app}/view/` (as `@{app}` namespace)
+1. `core/template/cube/` (default template)
+2. `core/template/general/` (fallback)
+3. `apps/{app}/view/` (as `@{app}` namespace)
+
+> **Catatan:** Template dinamai sesuai nama template (misalnya "cube"), bukan nama CSS framework. Semua template berbasis Bootstrap 5. Ke depannya akan ada template lain dengan nama berbeda, tapi semuanya tetap berbasis Bootstrap.
 
 ```twig
 {# These are equivalent #}
-{% include('bulmaHeader.html') %}
+{% include('cubeHeader.html') %}
 {% include('@components/gov2nav.html') %}
 ```
 
@@ -61,13 +71,13 @@ Twig mencari templates dalam urutan:
 ### Layout Structure
 
 ```
-bulmaLayout.html (base layout)
-    └── bulmaBody.html (body structure)
+cubeLayout.html (base layout)
+    └── cubeBody.html (body structure)
             └── @myapp/body.html (app-specific, optional)
                     └── @myapp/index.html (content)
 ```
 
-### Base Layout (`bulmaLayout.html`)
+### Base Layout (`cubeLayout.html`)
 
 ```twig
 <!DOCTYPE html>
@@ -97,26 +107,26 @@ bulmaLayout.html (base layout)
 </html>
 ```
 
-### Body Template (`bulmaBody.html`)
+### Body Template (`cubeBody.html`)
 
 ```twig
-{% extends "bulmaLayout.html" %}
+{% extends "cubeLayout.html" %}
 
 {% block head %}
     {{ parent() }}
-    {% include('bulmaHead.html') %}
+    {% include('cubeHead.html') %}
 {% endblock %}
 
 {% block header %}
-    {% include('bulmaHeader.html') %}
+    {% include('cubeHeader.html') %}
 {% endblock %}
 
 {% block sideNav %}
-    {% include('bulmaSideNav.html') %}
+    {% include('cubeSideNav.html') %}
 {% endblock %}
 
 {% block titleBar %}
-    {% include('bulmaPageTitle.html') %}
+    {% include('cubePageTitle.html') %}
 {% endblock %}
 
 {% block content %}
@@ -134,12 +144,12 @@ bulmaLayout.html (base layout)
 {% endblock %}
 
 {% block footer %}
-    {% include('bulmaFooter.html') %}
+    {% include('cubeFooter.html') %}
 {% endblock %}
 
 {% block js %}
     {{ parent() }}
-    {% include('bulmaJS.html') %}
+    {% include('cubeJS.html') %}
 {% endblock %}
 ```
 
@@ -147,11 +157,11 @@ bulmaLayout.html (base layout)
 
 ```twig
 {# apps/myapp/view/body.html #}
-{% extends "bulmaLayout.html" %}
+{% extends "cubeLayout.html" %}
 
 {% block head %}
     {{ parent() }}
-    {% include('bulmaHead.html') %}
+    {% include('cubeHead.html') %}
     
     {# Add custom CSS #}
     <link rel="stylesheet" href="/css/myapp.css">
@@ -820,7 +830,7 @@ $twig->addExtension(new \Twig\Extension\DebugExtension());
 </html>
 
 {# Good #}
-{% extends "bulmaLayout.html" %}
+{% extends "cubeLayout.html" %}
 {% block content %}...{% endblock %}
 ```
 

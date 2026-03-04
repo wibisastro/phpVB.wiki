@@ -1,7 +1,8 @@
 # Rencana Refactoring phpVB
 
-**Tanggal:** 28 Februari 2026
-**Target:** PHP 8.4 + Vue 3 + MySQL 8+ + Supabase API Abstraction + Bootstrap 5 + PWA
+**Tanggal:** 28 Februari 2026 (direvisi 4 Maret 2026)
+**Target:** PHP 8.4 + Twig (dipertahankan) + Vue 3 (upgrade) + MySQL 8+ + Bootstrap 5 + PWA Ringan
+**Arsitektur:** Hybrid Rendering — Twig merender layout server-side, Vue merender konten interaktif client-side
 
 ---
 
@@ -11,6 +12,8 @@
 2. **Backward Compatible** -- Fase awal tetap support pattern lama sambil introduce pattern baru
 3. **Test-Driven** -- Setiap fase dimulai dengan menulis test, diakhiri dengan verifikasi
 4. **Feature Parity** -- Tidak menambah fitur baru, fokus pada modernisasi
+5. **Hybrid Rendering Dipertahankan** -- Twig tetap menjadi layout engine server-side, Vue tetap menjadi content renderer client-side. Tidak migrasi ke SPA murni.
+6. **Kemudahan Pengembangan** -- Setiap keputusan arsitektur diukur dari: apakah developer daerah dengan keahlian PHP+HTML bisa memahami dan mengembangkannya?
 
 ---
 
@@ -243,18 +246,20 @@ return [
 
 ---
 
-## Fase 3: Frontend -- Vue 3 + Bootstrap 5 (Minggu 6-9)
+## Fase 3: Frontend Modernisasi -- Vue 3 + Bootstrap 5 (Minggu 6-9)
 
-### 3.1 Setup Build Pipeline Baru
+> **Catatan revisi (4 Maret 2026):** Fase ini direvisi dari rencana awal "migrasi ke SPA murni" menjadi "modernisasi dalam arsitektur hybrid". Twig **dipertahankan** sebagai layout engine. Vue di-upgrade ke v3 tapi tetap berfungsi sebagai content renderer di dalam layout Twig. Keputusan ini diambil berdasarkan pertimbangan: kemudahan pengembangan oleh SDM daerah, kebutuhan hosting sederhana, dan dukungan layanan publik yang memerlukan server-rendered HTML.
 
-Ganti Webpack 3 dengan Vite:
+### 3.1 Setup Build Pipeline: Vite (untuk compile Vue components)
+
+Ganti httpVueLoader / Webpack 3 dengan Vite sebagai build tool. Output Vite adalah bundled JS yang di-include di Twig layout — **bukan** SPA standalone.
 
 ```bash
 # Di root project
 npm init -y
-npm install vue@3 vue-router@4 pinia @vitejs/plugin-vue
+npm install vue@3 @vitejs/plugin-vue
 npm install bootstrap@5 @popperjs/core
-npm install -D vite typescript @vue/tsconfig
+npm install -D vite
 ```
 
 Struktur baru:
@@ -262,48 +267,96 @@ Struktur baru:
 ```
 frontend/
 ├── src/
-│   ├── main.ts                 # Entry point
-│   ├── App.vue                 # Root component
-│   ├── router/
-│   │   └── index.ts            # Vue Router 4
-│   ├── stores/
-│   │   ├── auth.ts             # Pinia store: authentication
-│   │   ├── notification.ts     # Pinia store: notifications
-│   │   └── crud.ts             # Pinia store: generic CRUD
-│   ├── composables/
-│   │   ├── useApi.ts           # Axios/fetch wrapper
-│   │   ├── useCrud.ts          # CRUD operations composable
-│   │   ├── useAuth.ts          # Auth state composable
-│   │   └── useSupabase.ts      # Supabase client composable
+│   ├── main.js                 # Entry point: mount Vue app
+│   ├── eventBus.js             # Mitt-based event bus (pengganti Vue 2 event bus)
 │   ├── components/
-│   │   ├── common/             # Shared components (table, form, pagination)
-│   │   ├── layout/             # Header, Sidebar, Footer
-│   │   └── ui/                 # Button, Modal, Toast, etc.
-│   ├── modules/
-│   │   ├── home/               # Home module
-│   │   ├── auth/               # Login/register (ex gov2login)
-│   │   ├── survey/             # Survey module (ex gov2survey)
-│   │   ├── pipeline/           # Pipeline module (ex gov2pipe)
-│   │   └── options/            # Options module (ex gov2option)
-│   ├── types/
-│   │   └── index.ts            # TypeScript type definitions
+│   │   ├── Gov2Table.vue       # Data table (upgrade dari gov2table)
+│   │   ├── Gov2Form.vue        # Dynamic form
+│   │   ├── Gov2Pagination.vue  # Pagination
+│   │   ├── Gov2Search.vue      # Search
+│   │   ├── Gov2Notification.vue # Notifikasi
+│   │   ├── Gov2Nav.vue         # Navigation (optional, bisa tetap Twig)
+│   │   └── Gov2Modal.vue       # Modal dialog
 │   └── assets/
 │       └── scss/               # Custom Bootstrap 5 SCSS
-├── public/
-│   ├── manifest.json           # PWA manifest (fase 6)
-│   └── sw.js                   # Service worker (fase 6)
-├── index.html
-├── vite.config.ts
-├── tsconfig.json
+├── vite.config.js
 └── package.json
 ```
 
-### 3.2 Migrasi Komponen Vue 2 -> Vue 3
+**vite.config.js** — output sebagai library yang bisa di-include di Twig:
 
-Konversi setiap komponen dari Options API ke Composition API + TypeScript:
+```javascript
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+
+export default defineConfig({
+  plugins: [vue()],
+  build: {
+    outDir: '../public/dist',      // Output ke public/ agar bisa diakses web
+    manifest: true,                 // Generate manifest untuk cache busting
+    rollupOptions: {
+      input: 'src/main.js',
+    }
+  }
+})
+```
+
+### 3.2 Upgrade Vue 2 → Vue 3 (dalam konteks hybrid)
+
+Vue 3 tetap di-mount pada `<div id="app">` yang disiapkan oleh Twig. **Tidak menggunakan Vue Router untuk navigasi antar halaman** — navigasi tetap server-side (klik link → PHP route → Twig render).
+
+```javascript
+// frontend/src/main.js
+import { createApp } from 'vue'
+import mitt from 'mitt'
+
+// Global event bus (pengganti Vue 2 event bus)
+const emitter = mitt()
+
+// Mount Vue app pada #app yang disiapkan Twig
+const app = createApp({
+  // Data dari PHP diteruskan via window.__VUE_DATA__ atau vueData Twig variable
+  data() {
+    return window.__VUE_DATA__ || {}
+  },
+  created() {
+    // Legacy support: jalankan vueCreated code
+    if (window.__VUE_CREATED__) {
+      window.__VUE_CREATED__.call(this)
+    }
+  },
+  methods: {
+    // Legacy support: merge vueMethods
+    ...(window.__VUE_METHODS__ || {})
+  }
+})
+
+// Register global components
+import Gov2Table from './components/Gov2Table.vue'
+import Gov2Pagination from './components/Gov2Pagination.vue'
+import Gov2Notification from './components/Gov2Notification.vue'
+import Gov2Search from './components/Gov2Search.vue'
+import Gov2Modal from './components/Gov2Modal.vue'
+
+app.component('gov2-table', Gov2Table)
+app.component('gov2-pagination', Gov2Pagination)
+app.component('gov2-notification', Gov2Notification)
+app.component('gov2-search', Gov2Search)
+app.component('gov2-modal', Gov2Modal)
+
+// Provide event bus
+app.provide('emitter', emitter)
+window.eventBus = emitter  // Backward compat
+
+app.mount('#app')
+```
+
+### 3.3 Migrasi Komponen: Options API → Composition API
+
+Komponen dimodernisasi ke Vue 3 Composition API, tapi **tetap bekerja dalam konteks Twig**:
 
 ```vue
-<!-- SEBELUM: gov2table.vue (Vue 2 Options API) -->
+<!-- SEBELUM: gov2table.vue (Vue 2 Options API, loaded via httpVueLoader) -->
 <script>
 export default {
     name: 'gov2table',
@@ -318,123 +371,180 @@ export default {
 }
 </script>
 
-<!-- SESUDAH: Gov2Table.vue (Vue 3 Composition API + TypeScript) -->
-<script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useApi } from '@/composables/useApi'
+<!-- SESUDAH: Gov2Table.vue (Vue 3 Composition API, compiled by Vite) -->
+<script setup>
+import { ref, onMounted, inject } from 'vue'
+import axios from 'axios'
 
-interface Props {
-  getUrl: string
-  columns: Column[]
-}
+const props = defineProps({
+  getUrl: { type: String, required: true },
+  columns: { type: Array, default: () => [] },
+  itemPerPage: { type: Number, default: 50 }
+})
 
-const props = defineProps<Props>()
-const { get } = useApi()
-const gridData = ref<Record<string, unknown>[]>([])
+const emitter = inject('emitter')
+const gridData = ref([])
 const currentPage = ref(1)
+const loading = ref(false)
 
-async function fetchData() {
-  const { data } = await get<Record<string, unknown>[]>(props.getUrl)
-  gridData.value = data
+async function fetchData(page = 1) {
+  loading.value = true
+  try {
+    const { data } = await axios.get(`${props.getUrl}/browse/${page}`)
+    gridData.value = data
+  } finally {
+    loading.value = false
+  }
 }
 
-onMounted(fetchData)
+// Listen untuk refresh event (backward compat dengan eventBus)
+emitter.on('refreshTable', () => fetchData(currentPage.value))
+emitter.on('pageChange', (page) => {
+  currentPage.value = page
+  fetchData(page)
+})
+
+onMounted(() => fetchData())
 </script>
 ```
 
-### 3.3 State Management: Event Bus -> Pinia
+**Penggunaan di Twig tetap sama:**
 
-```typescript
-// SEBELUM: Global event bus
-const eventBus = new Vue()
+```twig
+{# apps/myapp/view/index.html — tidak berubah dari perspektif developer #}
+<div id="app">
+  <gov2-notification></gov2-notification>
+
+  <gov2-table
+    get-url="{{ geturl }}"
+    :columns="{{ columns|json_encode }}"
+    :item-per-page="{{ itemPerPage }}">
+  </gov2-table>
+
+  <gov2-pagination></gov2-pagination>
+</div>
+```
+
+### 3.4 Event Bus: Vue 2 EventBus → Mitt
+
+```javascript
+// SEBELUM: Vue 2 event bus
+var eventBus = new Vue()
 eventBus.$emit('openNotif', data)
 eventBus.$on('openNotif', handler)
 
-// SESUDAH: Pinia store
-// stores/notification.ts
-import { defineStore } from 'pinia'
+// SESUDAH: Mitt event bus (Vue 3 compatible)
+import mitt from 'mitt'
+const emitter = mitt()
+emitter.emit('openNotif', data)
+emitter.on('openNotif', handler)
 
-export const useNotificationStore = defineStore('notification', () => {
-  const notifications = ref<Notification[]>([])
-
-  function show(message: string, variant: 'success' | 'error' | 'warning') {
-    notifications.value.push({ id: Date.now(), message, variant })
-  }
-
-  function dismiss(id: number) {
-    notifications.value = notifications.value.filter(n => n.id !== id)
-  }
-
-  return { notifications, show, dismiss }
-})
+// Backward compat: window.eventBus tetap tersedia
+// Sehingga code lama yang belum dimigrasi masih berjalan
 ```
 
-### 3.4 Bootstrap 5 Migration
+### 3.5 Bootstrap 5 Migration
 
 Perubahan kunci dari BS4 ke BS5:
 
 1. **Hapus jQuery dependency** -- BS5 tidak butuh jQuery
 2. **Update class names:**
-   - `ml-*` / `mr-*` -> `ms-*` / `me-*`
-   - `pl-*` / `pr-*` -> `ps-*` / `pe-*`
-   - `float-left` / `float-right` -> `float-start` / `float-end`
-   - `data-toggle` -> `data-bs-toggle`
-   - `data-target` -> `data-bs-target`
-3. **Ganti Bootstrap-Vue** (Vue 2 only) dengan **bootstrap-vue-next** atau native BS5 components
+   - `ml-*` / `mr-*` → `ms-*` / `me-*`
+   - `pl-*` / `pr-*` → `ps-*` / `pe-*`
+   - `float-left` / `float-right` → `float-start` / `float-end`
+   - `data-toggle` → `data-bs-toggle`
+   - `data-target` → `data-bs-target`
+3. **Ganti Bootstrap-Vue** (Vue 2 only) dengan **native BS5 components** yang di-wrap sebagai Vue components
 4. **RTL support** built-in di BS5
 5. **Custom SCSS** untuk theming:
 
 ```scss
 // frontend/src/assets/scss/custom.scss
-$primary: #0d6efd;
+$primary: #2563eb;
 $enable-dark-mode: true;
 
 @import "bootstrap/scss/bootstrap";
-
-// Custom component styles
-@import "./components/sidebar";
-@import "./components/navbar";
-@import "./components/table";
 ```
 
-### 3.5 Migrasi Template: Twig -> Vue SPA
+### 3.6 Update Twig Layout ke Bootstrap 5
 
-Transisi bertahap dari server-rendered Twig ke Vue SPA:
+**Twig layout dimodernisasi, bukan dihapus.** Template theme baru `cubeLayout.html` dibuat untuk menggantikan layout lama:
 
-**Tahap A (Minggu 6-7):** Vue components menggantikan Twig blocks
+```twig
+{# core/template/cube/cubeLayout.html #}
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+    {% block head %}
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}phpVB{% endblock %}</title>
+        <link rel="stylesheet" href="/dist/assets/style.css">
+    {% endblock %}
+</head>
+<body>
+    <div class="d-flex vh-100">
+        {% block sidebar %}{% endblock %}
 
+        <div class="flex-grow-1 d-flex flex-column overflow-hidden">
+            {% block header %}{% endblock %}
+
+            <main class="flex-grow-1 overflow-auto p-3 p-md-4">
+                <div id="app">
+                    {% block content %}
+                        {% for item in contents %}
+                            {% include(item) %}
+                        {% endfor %}
+                    {% endblock %}
+                </div>
+            </main>
+
+            {% block footer %}{% endblock %}
+        </div>
+    </div>
+
+    {% block js %}
+        <script src="/dist/assets/main.js"></script>
+    {% endblock %}
+</body>
+</html>
 ```
-// Layout utama masih Twig, tapi content area jadi Vue
-<div id="app">
-  <router-view></router-view>  <!-- Vue Router handles content -->
-</div>
-```
 
-**Tahap B (Minggu 8):** Full SPA -- Twig hanya serve `index.html`
+### 3.7 Hapus httpVueLoader & jQuery
+
+Karena Vue components sekarang di-compile Vite:
+
+- [x] Hapus `public/js/httpVueLoader.js`
+- [x] Hapus `public/js/jquery.js` (BS5 tidak butuh jQuery)
+- [x] Hapus `public/js/bootstrap-vue.min.js` (tidak compatible Vue 3)
+- [x] Hapus dynamic component registration di layout template lama
+
+### 3.8 PHP-to-Vue Data Bridge (Modernisasi)
+
+Mekanisme `$GLOBALS['vueData']` dimodernisasi menjadi lebih clean tapi **tetap backward compatible**:
 
 ```php
-// public/index.php -- simplified
-if ($request === 'api') {
-    // API endpoints return JSON
-    header("Content-type: application/json");
-    echo json_encode($response);
-} else {
-    // Serve Vue SPA
-    readfile(__DIR__ . '/dist/index.html');
-}
+// SEBELUM (tetap didukung untuk backward compat):
+$GLOBALS['vueData']['geturl'] = '/myapp/crud';
+$GLOBALS['vueMethods'] .= 'loadData: function() { ... },';
+
+// SESUDAH (cara baru yang direkomendasikan):
+$doc->vueData('geturl', '/myapp/crud');
+$doc->vueData('columns', ['id', 'nama', 'status']);
+$doc->vueData('itemPerPage', 50);
 ```
 
-**Tahap C (Minggu 9):** Hapus Twig templates, semua rendering di Vue.
+Di Twig, data diteruskan ke Vue via `<script>`:
 
-### 3.6 Hapus httpVueLoader
+```twig
+{# Di block js, sebelum main.js #}
+<script>
+  window.__VUE_DATA__ = {{ vueData|json_encode|raw }};
+</script>
+<script src="/dist/assets/main.js"></script>
+```
 
-Semua komponen sekarang di-compile Vite. Hapus runtime loading:
-
-- Hapus `public/js/httpVueLoader.js`
-- Hapus dynamic component registration di `bs4Layout.html`
-- Semua import via ES modules di Vite
-
-**Deliverable Fase 3:** Frontend Vue 3 + TypeScript + Pinia + Bootstrap 5 + Vite. Semua komponen termigrasi, jQuery dihapus, SPA routing aktif.
+**Deliverable Fase 3:** Vue 3 components compiled via Vite, Bootstrap 5 layout, jQuery dihapus, httpVueLoader dihapus. **Twig tetap sebagai layout engine.** Navigasi antar halaman tetap server-side. Arsitektur hybrid dipertahankan dan diperkuat.
 
 ---
 
@@ -691,7 +801,9 @@ if ($config['default'] === 'supabase') {
 
 ---
 
-## Fase 5: Bootstrap Template Improvement (Minggu 13-14)
+## Fase 5: Twig Template Modernisasi & Component Library (Minggu 13-14)
+
+> **Catatan revisi (4 Maret 2026):** Fase ini direvisi dari "hapus legacy templates" menjadi "modernisasi template Twig". Layout tetap di Twig, template default "cube" (Bootstrap 5), template lama (bulma, bootstrap, krisna) sudah dihapus.
 
 ### 5.1 Design System dengan Bootstrap 5 SCSS
 
@@ -712,109 +824,170 @@ $enable-dark-mode: true;
 $color-mode-type:  data;
 ```
 
-### 5.2 Layout System Baru
+### 5.2 Twig Layout: Template "cube"
 
-Ganti layout Twig (bs4Layout) dengan Vue components:
+**Layout tetap di Twig** — bukan diganti Vue. Template "cube" adalah default, berbasis Bootstrap 5. Template lama (bulma, bootstrap, krisna) sudah dihapus:
 
-```vue
-<!-- frontend/src/components/layout/AppLayout.vue -->
-<template>
-  <div class="d-flex vh-100" :data-bs-theme="colorMode">
-    <AppSidebar :collapsed="sidebarCollapsed" @toggle="toggleSidebar" />
-    <div class="flex-grow-1 d-flex flex-column overflow-hidden">
-      <AppHeader @toggle-sidebar="toggleSidebar" />
-      <main class="flex-grow-1 overflow-auto p-3 p-md-4">
-        <router-view v-slot="{ Component }">
-          <transition name="fade" mode="out-in">
-            <component :is="Component" />
-          </transition>
-        </router-view>
-      </main>
+```
+core/template/
+├── cube/                  # Template "cube" (default, Bootstrap 5)
+│   ├── cubeLayout.html    # Base layout
+│   ├── cubeBody.html      # Body structure
+│   ├── cubeHead.html      # Head includes
+│   ├── cubeHeader.html    # Top navigation
+│   ├── cubeSideNav.html   # Side navigation (responsive)
+│   ├── cubeFooter.html    # Footer
+│   └── cubeJS.html        # JavaScript includes + Vue mount
+└── general/               # Fallback templates
+```
+
+> **Catatan:** Template dinamai sesuai nama template (misalnya "cube"), bukan nama CSS framework. Ke depannya akan ada template Bootstrap 5 lain dengan nama berbeda.
+
+Layout "cube" mendukung responsive sidebar dan dark mode:
+
+```twig
+{# core/template/cube/cubeLayout.html #}
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+    {% block head %}
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}{{ pageTitle|default('phpVB') }}{% endblock %}</title>
+    {% endblock %}
+</head>
+<body>
+    <div class="d-flex vh-100">
+        {% block sidebar %}
+            {% include('cubeSideNav.html') %}
+        {% endblock %}
+
+        <div class="flex-grow-1 d-flex flex-column overflow-hidden">
+            {% block header %}
+                {% include('cubeHeader.html') %}
+            {% endblock %}
+
+            {% block titleBar %}{% endblock %}
+
+            <main class="flex-grow-1 overflow-auto p-3 p-md-4">
+                <div id="app">
+                    {% block content %}
+                        {% for item in contents %}
+                            {% include(item) %}
+                        {% endfor %}
+                    {% endblock %}
+                </div>
+            </main>
+
+            {% block footer %}
+                {% include('cubeFooter.html') %}
+            {% endblock %}
+        </div>
     </div>
+
+    {% block js %}
+        {% include('cubeJS.html') %}
+    {% endblock %}
+</body>
+</html>
+```
+
+### 5.3 Vue Component Library (dalam konteks hybrid)
+
+Komponen UI yang dikompilasi Vite dan digunakan di dalam template Twig:
+
+```
+frontend/src/components/
+├── Gov2Table.vue          # Data table (sort, filter, paginate)
+├── Gov2Form.vue           # Dynamic form renderer
+├── Gov2FormField.vue      # Individual form field
+├── Gov2Pagination.vue     # Pagination controls
+├── Gov2Modal.vue          # Modal dialog
+├── Gov2Notification.vue   # Toast notifications
+├── Gov2Search.vue         # Search input with debounce
+├── Gov2Badge.vue          # Status badges
+└── Gov2DarkToggle.vue     # Dark mode toggle
+```
+
+Penggunaan di Twig:
+
+```twig
+{# apps/myapp/view/index.html #}
+<h1 class="h3 mb-3">{{ pageTitle }}</h1>
+
+<gov2-notification></gov2-notification>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between">
+    <span>Data {{ pageTitle }}</span>
+    <gov2-search></gov2-search>
   </div>
-</template>
-
-<script setup lang="ts">
-import { ref } from 'vue'
-import AppSidebar from './AppSidebar.vue'
-import AppHeader from './AppHeader.vue'
-import { useColorMode } from '@/composables/useColorMode'
-
-const sidebarCollapsed = ref(false)
-const { colorMode } = useColorMode()
-
-function toggleSidebar() {
-  sidebarCollapsed.value = !sidebarCollapsed.value
-}
-</script>
-```
-
-### 5.3 Component Library
-
-Buat reusable UI components yang konsisten:
-
-```
-frontend/src/components/ui/
-├── GovTable.vue          # Data table (sort, filter, paginate)
-├── GovForm.vue           # Dynamic form renderer
-├── GovFormField.vue      # Individual form field
-├── GovPagination.vue     # Pagination controls
-├── GovModal.vue          # Modal dialog
-├── GovToast.vue          # Toast notifications
-├── GovBreadcrumb.vue     # Breadcrumb navigation
-├── GovCard.vue           # Content card
-├── GovDropdown.vue       # Dropdown menu
-├── GovBadge.vue          # Status badges
-└── GovSearch.vue         # Search input with debounce
+  <div class="card-body">
+    <gov2-table
+      get-url="{{ geturl }}"
+      :item-per-page="{{ itemPerPage }}">
+    </gov2-table>
+  </div>
+  <div class="card-footer">
+    <gov2-pagination></gov2-pagination>
+  </div>
+</div>
 ```
 
 ### 5.4 Dark Mode Support
 
-```typescript
-// frontend/src/composables/useColorMode.ts
-export function useColorMode() {
-  const colorMode = ref<'light' | 'dark'>(
-    localStorage.getItem('color-mode') as 'light' | 'dark' ?? 'light'
-  )
+Dark mode menggunakan BS5 native `data-bs-theme`:
 
-  function toggle() {
-    colorMode.value = colorMode.value === 'light' ? 'dark' : 'light'
-    document.documentElement.setAttribute('data-bs-theme', colorMode.value)
-    localStorage.setItem('color-mode', colorMode.value)
-  }
+```javascript
+// frontend/src/components/Gov2DarkToggle.vue
+// Toggle yang menyimpan preferensi ke localStorage
+// dan set atribut data-bs-theme di <html>
+```
 
-  return { colorMode, toggle }
-}
+Toggle di-render oleh Twig di header:
+
+```twig
+{# cubeHeader.html #}
+<nav class="navbar navbar-expand-lg">
+    ...
+    <gov2-dark-toggle></gov2-dark-toggle>
+    ...
+</nav>
 ```
 
 ### 5.5 Responsive & Mobile-First
 
-- Sidebar auto-collapse di mobile (`< 768px`)
+- Sidebar auto-collapse di mobile (`< 768px`) via BS5 offcanvas
 - Touch-friendly tap targets (min 44px)
-- Swipe gesture untuk sidebar toggle
-- Optimized table scrolling di mobile (horizontal scroll)
-- Bottom navigation bar di mobile
+- Optimized table scrolling di mobile (horizontal scroll dengan `table-responsive`)
+- Bottom navigation bar opsional di mobile
 
-### 5.6 Hapus Legacy Templates
+### 5.6 Template Lama Dihapus
 
-Setelah Vue SPA selesai:
-- Hapus `core/template/bootstrap/` (30+ Twig files)
-- Hapus `core/template/bulma/`
-- Hapus `core/template/krisna/`
-- Hapus `core/template/cube/`
-- Hapus `core/init/template.php`
-- Hapus dependency `twig/twig` dari composer
+Template lama (bulma, bootstrap, krisna) sudah **dihapus** dari codebase:
 
-**Deliverable Fase 5:** Desain system Bootstrap 5 dengan SCSS customization, Vue component library, dark mode, responsive mobile-first layout.
+- `core/template/bulma/` → **DIHAPUS**
+- `core/template/bootstrap/` → **DIHAPUS**
+- `core/template/krisna/` → **DIHAPUS**
+- `core/template/cube/` → **DEFAULT** (Bootstrap 5)
+- `core/template/general/` → Fallback templates
+
+Semua app menggunakan template "cube". Ke depannya akan ada template Bootstrap 5 lain dengan nama berbeda, tapi "cube" adalah default.
+
+**Twig dan dependency `twig/twig` TETAP DIPERTAHANKAN.**
+
+**Deliverable Fase 5:** Template "cube" (Bootstrap 5, responsive, dark mode), Vue component library, design system SCSS. Template lama dihapus.
 
 ---
 
-## Fase 6: PWA Implementation (Minggu 15-16)
+## Fase 6: PWA Ringan -- Ekstensi Mobile & Desktop (Minggu 15-16)
+
+> **Catatan revisi (4 Maret 2026):** PWA digunakan sebagai **ekstensi** untuk pengalaman mobile dan desktop — bukan sebagai pengganti web. Tidak menerapkan offline-first karena arsitektur hybrid membutuhkan server untuk setiap navigasi halaman. Fokus pada: installability (Add to Home Screen), asset caching untuk performa, dan push notification opsional.
 
 ### 6.1 Web App Manifest
 
 ```json
-// frontend/public/manifest.json
+// public/manifest.json
 {
   "name": "phpVB Application",
   "short_name": "phpVB",
@@ -825,123 +998,96 @@ Setelah Vue SPA selesai:
   "theme_color": "#2563eb",
   "orientation": "any",
   "icons": [
-    { "src": "/icons/icon-72x72.png", "sizes": "72x72", "type": "image/png" },
-    { "src": "/icons/icon-96x96.png", "sizes": "96x96", "type": "image/png" },
-    { "src": "/icons/icon-128x128.png", "sizes": "128x128", "type": "image/png" },
-    { "src": "/icons/icon-144x144.png", "sizes": "144x144", "type": "image/png" },
     { "src": "/icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/icon-384x384.png", "sizes": "384x384", "type": "image/png" },
     { "src": "/icons/icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
 ```
 
-### 6.2 Service Worker dengan Vite PWA Plugin
+### 6.2 Service Worker: Asset Caching Only
 
-```bash
-npm install vite-plugin-pwa -D
-```
+Service worker difokuskan pada caching **static assets** (CSS, JS, gambar, font) untuk mempercepat load time setelah kunjungan pertama. **Tidak** cache halaman HTML karena setiap halaman butuh server response (arsitektur hybrid).
 
-```typescript
-// vite.config.ts
-import { VitePWA } from 'vite-plugin-pwa'
+```javascript
+// public/sw.js
+const CACHE_NAME = 'phpvb-assets-v1'
+const ASSETS_TO_CACHE = [
+  '/dist/assets/main.js',
+  '/dist/assets/style.css',
+  '/fonts/inter.woff2',
+  '/icons/icon-192x192.png',
+]
 
-export default defineConfig({
-  plugins: [
-    vue(),
-    VitePWA({
-      registerType: 'autoUpdate',
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/.*/i,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api-cache',
-              expiration: { maxEntries: 100, maxAgeSeconds: 300 },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/storage\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'storage-cache',
-              expiration: { maxEntries: 50, maxAgeSeconds: 86400 },
-            },
-          },
-        ],
-      },
-    }),
-  ],
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+  )
+})
+
+self.addEventListener('fetch', (event) => {
+  // Hanya cache static assets (CSS, JS, images, fonts)
+  if (event.request.url.match(/\.(js|css|woff2?|png|jpg|svg|ico)$/)) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        return cached || fetch(event.request).then((response) => {
+          const clone = response.clone()
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone))
+          return response
+        })
+      })
+    )
+  }
 })
 ```
 
-### 6.3 Offline Support Strategy
+### 6.3 Register Service Worker di Twig Layout
 
-```typescript
-// frontend/src/composables/useOffline.ts
-export function useOffline() {
-  const isOnline = ref(navigator.onLine)
-
-  window.addEventListener('online', () => { isOnline.value = true; syncQueue() })
-  window.addEventListener('offline', () => { isOnline.value = false })
-
-  // Queue operations saat offline
-  async function queueOperation(operation: PendingOperation) {
-    const queue = JSON.parse(localStorage.getItem('offline-queue') ?? '[]')
-    queue.push({ ...operation, timestamp: Date.now() })
-    localStorage.setItem('offline-queue', JSON.stringify(queue))
-  }
-
-  // Sync saat kembali online
-  async function syncQueue() {
-    const queue = JSON.parse(localStorage.getItem('offline-queue') ?? '[]')
-    for (const op of queue) {
-      try {
-        await executeOperation(op)
-      } catch (e) {
-        console.error('Sync failed:', e)
-        break
-      }
-    }
-    localStorage.removeItem('offline-queue')
-  }
-
-  return { isOnline, queueOperation }
+```twig
+{# cubeJS.html #}
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js')
 }
+</script>
 ```
 
-### 6.4 App Shell Architecture
+### 6.4 Offline Awareness (bukan Offline-First)
 
-```
-Cache Layers:
-1. App Shell (HTML, CSS, JS) -- CacheFirst, immutable
-2. API Data -- NetworkFirst, 5 min cache
-3. Static Assets (images, fonts) -- CacheFirst, 24h cache
-4. User Data -- IndexedDB for offline access
-```
+Karena setiap navigasi membutuhkan server, aplikasi tidak bisa berjalan offline penuh. Yang dilakukan adalah **menampilkan pesan yang informatif** saat koneksi terputus:
 
-### 6.5 Push Notifications (Optional)
-
-```typescript
-// Supabase Realtime + Web Push API
-const { client } = useSupabase()
-
-client
-  .channel('notifications')
-  .on('postgres_changes', {
-    event: 'INSERT',
-    schema: 'public',
-    table: 'notifications',
-    filter: `user_id=eq.${userId}`
-  }, (payload) => {
-    showNotification(payload.new)
+```javascript
+// Di Vue app
+window.addEventListener('offline', () => {
+  emitter.emit('openNotif', {
+    class: 'is-warning',
+    notification: 'Koneksi terputus. Beberapa fitur mungkin tidak tersedia.'
   })
-  .subscribe()
+})
+
+window.addEventListener('online', () => {
+  emitter.emit('openNotif', {
+    class: 'is-success',
+    notification: 'Koneksi kembali.'
+  })
+})
 ```
 
-**Deliverable Fase 6:** PWA fully functional -- installable, offline capable, app shell cached, API caching, optional push notifications.
+### 6.5 Push Notifications (Opsional)
+
+Push notification bisa ditambahkan menggunakan Web Push API jika backend mendukung:
+
+```php
+// PHP backend mengirim push notification
+// via web-push library atau layanan pihak ketiga
+```
+
+### Yang Secara Sadar TIDAK Dilakukan
+
+- **Offline-first / App Shell Architecture** — Membutuhkan SPA murni dan load besar di awal yang mempengaruhi behavior total aplikasi
+- **IndexedDB untuk offline data** — Kompleksitas sinkronisasi tidak sepadan untuk use case government app
+- **Background sync** — Arsitektur hybrid mengharuskan server aktif untuk operasi data
+
+**Deliverable Fase 6:** PWA installable (Add to Home Screen di mobile/desktop), asset caching untuk performa, offline awareness (bukan offline-first), push notification opsional.
 
 ---
 
@@ -997,17 +1143,19 @@ ALTER TABLE member ADD COLUMN full_address TEXT
 
 ### 7.3 Cleanup & Removal
 
-Hapus legacy code:
-- [ ] `core/template/` -- Semua Twig templates
-- [ ] `core/scripts/vue/` -- Webpack 3 build pipeline
-- [ ] `public/js/httpVueLoader.js`
-- [ ] `public/js/jquery.js`
-- [ ] `public/js/bootstrap-vue.min.js`
-- [ ] `public/js/buefy.js`
-- [ ] `core/lib/document.php` -- Diganti TemplateInterface
-- [ ] `core/lib/dsnSource.php` -- Diganti DatabaseManager
-- [ ] `core/lib/DBConnector.php` -- Diganti adapter pattern
-- [ ] Semua XML config files (jika sudah full migrasi ke .env + PHP config)
+Hapus legacy code yang sudah digantikan:
+- [ ] `core/scripts/vue/` -- Webpack 3 build pipeline (diganti Vite)
+- [ ] `public/js/httpVueLoader.js` -- Runtime Vue loader (diganti Vite compile)
+- [ ] `public/js/jquery.js` -- jQuery (BS5 tidak butuh)
+- [ ] `public/js/bootstrap-vue.min.js` -- Bootstrap-Vue (tidak compatible Vue 3)
+- [ ] `public/js/buefy.js` -- Buefy (Bulma deprecated)
+
+**DIPERTAHANKAN** (tidak dihapus):
+- `core/template/` -- Twig templates tetap menjadi layout engine
+- `core/init/template.php` -- Twig initialization
+- `core/lib/document.php` -- Page management (masih digunakan untuk Twig rendering)
+- Dependency `twig/twig` di composer.json
+- XML config files (tetap didukung bersamaan dengan .env)
 
 ### 7.4 CI/CD Pipeline
 
@@ -1060,13 +1208,15 @@ jobs:
 |-------|-------|------|--------|-------|--------|
 | **1 — Deploy Klasik** | v5.0.1 ✅ | 1 ✅ | 1-2 | PHP 8.4, tooling, testing | Medium |
 | | v5.0.2 ✅ | 2 ✅ | 3-5 | Arsitektur (DI, interfaces, routing) | High |
-| **2 — Deploy Baru** | v5.1.1 | 3 | 6-9 | Vue 3 + Bootstrap 5 + Vite | High |
+| **2 — Deploy Baru** | v5.1.1 | 3 | 6-9 | Vue 3 + BS5 + Vite (hybrid dipertahankan) | High |
 | | v5.1.2 | 4 | 10-12 | Supabase API abstraction | High |
-| **3 — Incremental** | v5.2.1 | 5 | 13-14 | Bootstrap template improvement | Medium |
-| | v5.2.2 | 6 | 15-16 | PWA implementation | Medium |
+| **3 — Incremental** | v5.2.1 | 5 | 13-14 | Twig template modernisasi + component library | Medium |
+| | v5.2.2 | 6 | 15-16 | PWA ringan (installable, asset cache) | Low-Medium |
 | | v5.2.3 | 7 | 17-18 | Migration system, cleanup, CI/CD | Medium |
 
 **Total Estimasi: 18 minggu (4.5 bulan)** untuk 1 developer full-time.
+
+> **Catatan:** Effort Fase 6 turun dari Medium ke Low-Medium karena scope PWA diperkecil (tidak ada offline-first, tidak ada App Shell Architecture). Effort Fase 3 tetap High tapi fokusnya berbeda — bukan membangun SPA, melainkan modernisasi Vue 3 + Vite dalam konteks hybrid.
 
 ---
 
@@ -1087,42 +1237,65 @@ jobs:
 
 ```
 phpVB/
-├── public/
-│   └── index.php              # API entry point only
+├── public/                    # Web root (Apache DocumentRoot)
+│   ├── index.php              # Single entry point (page + API)
+│   ├── .htaccess              # URL rewriting
+│   ├── dist/                  # Vite build output (JS, CSS)
+│   ├── icons/                 # PWA icons
+│   ├── manifest.json          # PWA manifest
+│   ├── sw.js                  # Service worker (asset cache)
+│   └── img/, fonts/           # Static assets
+│
 ├── core/
-│   ├── Config/                # PHP config files + .env loader
-│   ├── Contracts/             # Interface definitions
-│   ├── Database/              # Database adapters (MySQL, Supabase)
-│   ├── Http/                  # Request, Response, Middleware, Router
-│   ├── Session/               # Auth session handlers
-│   ├── Exceptions/            # Typed exception classes
-│   └── Support/               # Helpers, utilities
-├── apps/
-│   ├── Auth/                  # (ex gov2login) -- controllers & models
-│   ├── Survey/                # (ex gov2survey)
-│   ├── Pipeline/              # (ex gov2pipe)
-│   ├── Options/               # (ex gov2option)
-│   └── Home/
-├── frontend/                  # Vue 3 SPA
+│   ├── config/                # Environment configuration
+│   │   ├── config.*.xml       # Per-stage configs (tetap didukung)
+│   │   └── route.xml          # Global routes
+│   ├── init/                  # Bootstrap files
+│   │   ├── index.php          # Main bootstrap
+│   │   ├── route.php          # Route dispatcher
+│   │   └── template.php       # Twig setup (DIPERTAHANKAN)
+│   ├── lib/                   # Core library (Gov2lib namespace)
+│   │   ├── Application.php    # Bootstrap class (v5.0.2)
+│   │   ├── Container/         # DI Container
+│   │   ├── Contracts/         # Interface definitions
+│   │   ├── Http/              # Request, Response, Router
+│   │   ├── Config/            # AppConfig, DatabaseConfig
+│   │   ├── Enums/             # PHP 8.1 Enums
+│   │   ├── Exceptions/        # Typed exceptions
+│   │   ├── document.php       # Page management (DIPERTAHANKAN untuk Twig)
+│   │   └── ...                # Other core classes
+│   └── template/              # Twig themes (DIPERTAHANKAN)
+│       ├── cube/              # DEFAULT: Template "cube" (Bootstrap 5)
+│       └── general/           # Fallback templates
+│
+├── apps/                      # Application modules
+│   ├── components/            # Reusable UI components
+│   ├── home/                  # Default home app
+│   ├── gov2login/             # Authentication
+│   ├── gov2option/            # Options management
+│   ├── gov2survey/            # Survey module
+│   └── {your-app}/            # Custom apps (model/, view/, xml/, vue/)
+│
+├── frontend/                  # Vue 3 source (compiled by Vite)
 │   ├── src/
-│   │   ├── components/
-│   │   ├── composables/
-│   │   ├── modules/
-│   │   ├── stores/
-│   │   ├── router/
-│   │   └── types/
-│   ├── public/
-│   │   ├── manifest.json
-│   │   └── icons/
-│   ├── vite.config.ts
+│   │   ├── main.js            # Entry point: mount Vue pada #app dari Twig
+│   │   ├── eventBus.js        # Mitt-based event bus
+│   │   ├── components/        # Vue 3 components (Gov2Table, Gov2Form, dll)
+│   │   └── assets/scss/       # Bootstrap 5 SCSS customization
+│   ├── vite.config.js
 │   └── package.json
-├── supabase/
+│
+├── supabase/                  # Supabase migrations (opsional)
 │   ├── migrations/
 │   └── config.toml
+│
 ├── tests/
 │   ├── Unit/
 │   └── Integration/
+│
 ├── composer.json
 ├── .env
 └── .github/workflows/ci.yml
 ```
+
+**Perbedaan kunci dari rencana awal:** Folder `frontend/` **bukan** SPA standalone. Output Vite (`public/dist/`) adalah bundled JS/CSS yang di-include oleh Twig layout. Navigasi antar halaman tetap melalui PHP routing. Vue hanya menghidupkan bagian interaktif di dalam layout yang sudah dirender Twig.
