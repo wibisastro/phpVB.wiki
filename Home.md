@@ -288,7 +288,7 @@ phpVB telah digunakan di berbagai instansi pemerintah:
 - KPU (Sidalih v3)
 - BAPPENAS (KRISNA v2)
 - KemenPAN-RB (SAKIP next gen)
-- Various Pemda (Local governments)
+- Various Pemda (Portal SDI / Satu Data Indonesia)
 
 ## Getting Started
 
