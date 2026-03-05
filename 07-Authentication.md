@@ -749,6 +749,161 @@ class api {
 }
 ```
 
+## gov2login App — Catatan Behavior Nyata
+
+Bagian ini mendokumentasikan behavior aktual sistem login yang ditemukan saat debugging,
+bukan teori — melainkan hasil observasi langsung dari kode yang berjalan.
+
+### Pola authenticate() di gov2login/index.php
+
+```php
+function index () {
+    global $self, $doc;
+    $self->ses->authenticate('public');  // siapa pun boleh akses
+    if ($self->ses->val['account_id']) {
+        $self->content("profile.html"); // sudah login → tampilkan profil
+    } else {
+        $self->content("notLogin.html"); // belum login → tampilkan form login
+    }
+}
+
+function profile () {
+    global $self, $doc;
+    $self->ses->authenticate('guest'); // harus login, kalau tidak → NotLogin error
+    $self->content("profile.html");
+}
+```
+
+Kunci: `authenticate('public')` **tidak** memanggil `memberRead()`, jadi tidak ada akses
+database sama sekali. Pengecekan login dilakukan manual via `$self->ses->val['account_id']`.
+
+### Flow authenticate() saat user sudah login
+
+Ketika `authenticate('guest')` dipanggil dan user sudah punya session JWT:
+
+```
+1. val['account_id'] ada → tidak throw NotLogin
+2. val['id'] belum ada (session baru dari SSO) → panggil memberRead()
+3. memberRead() → SELECT * FROM member WHERE account_id=?
+   - Ditemukan → isi val['id'], val['userRole'], val['status'] → sesSave()
+   - Tidak ditemukan → insertMember() → INSERT baris baru dengan role='guest'
+4. match(status):
+   - 'active' → handleAuthorization() → cek role vs pageroles.xml
+   - 'pending' → throw Pending
+   - 'suspended' → throw Suspended
+5. handleAuthorization() → getRoleLevel('member','role') → compare userRole vs privilege
+```
+
+### pageroles.xml — Level Numerik
+
+Level role diambil dari urutan ENUM di kolom `role` tabel `member`:
+
+| Role       | Level |
+|------------|-------|
+| guest      | 1     |
+| pimpinan   | 2     |
+| member     | 3     |
+| admin      | 4     |
+| webmaster  | 5     |
+
+File `apps/{pageID}/xml/pageroles.xml` menentukan level minimum per privilege:
+
+```xml
+<pageroles>
+    <public>0</public>
+    <guest>1</guest>
+    <member>3</member>
+    <admin>4</admin>
+    <webmaster>5</webmaster>
+</pageroles>
+```
+
+**Gotcha:** `authenticate('member')` butuh level 3 — user dengan role `guest` (level 1)
+akan kena `Unauthorized`. Untuk halaman yang cukup login saja, gunakan `authenticate('guest')`.
+
+### superuser.xml — Harus Ada Walaupun Kosong
+
+`checkSuperuser()` memanggil `readXML($pageID, "superuser")`. Jika file tidak ada,
+`readXML()` mengembalikan `null`. Di PHP 8.4, `foreach(null->role ...)` adalah **fatal Error**
+(bukan Exception) sehingga **tidak tertangkap oleh `catch (\Exception $e)`**.
+
+Setiap app yang memanggil `authenticate()` **wajib** punya file ini:
+
+```
+apps/{pageID}/xml/superuser.xml
+```
+
+Isi minimal (tidak ada superuser):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<superuser>
+    <role name="webmaster">
+        <!-- <account_id></account_id> -->
+    </role>
+</superuser>
+```
+
+### memberRead() — Error Database Tampil ke Browser
+
+Sebelum fix (lama): `MeekroDBException` di `memberRead()` ditangkap dan disimpan ke
+`$doc->error` secara silent — eksekusi lanjut, tidak ada error di browser.
+
+Setelah fix (sekarang): exception di-rethrow sebagai `\Exception` sehingga naik ke
+`authenticate()`'s catch block → `$doc->exceptionHandler()` → `render()` menampilkan
+halaman error.
+
+```php
+// core/lib/gov2session.php — memberRead()
+} catch (\MeekroDBException $e) {
+    throw new \Exception('DatabaseError:' . $e->getMessage()); // re-throw
+}
+```
+
+Jika tabel `member` belum dibuat, browser akan menampilkan:
+`DatabaseError: Table 'db.member' doesn't exist`
+
+### Profile Page — Render dari Session, Bukan Iframe SSO
+
+Gov2 lama dan phpVB versi awal menggunakan iframe ke `{SSONODE}/sprofile.php` untuk
+menampilkan profil. Ini **gagal di browser modern** karena PHP session dari domain SSO
+diblokir sebagai third-party cookie.
+
+Solusi: render data langsung dari JWT session (`_SESSION` di Twig):
+
+```html
+<!-- apps/gov2login/view/profile.html -->
+<h5>{{ _SESSION['fullname'] }}</h5>
+<p>{{ _SESSION['email'] }}</p>
+<small>Role: {{ _SESSION['userRole'] }}</small>
+```
+
+Data yang tersedia di `_SESSION` setelah login SSO:
+
+| Field          | Sumber                    | Keterangan                        |
+|----------------|---------------------------|-----------------------------------|
+| `account_id`   | SSO JSON response         | ID unik di SSO server             |
+| `fullname`     | SSO JSON response         | Nama lengkap                      |
+| `email`        | SSO JSON response         | Email                             |
+| `photourl`     | SSO JSON response         | URL foto (bisa kosong)            |
+| `facebook`     | SSO JSON response         | Facebook (bisa kosong)            |
+| `ssokey`       | SSO JSON response         | Session key SSO                   |
+| `userRole`     | gov2session (authenticate)| Role dari tabel member            |
+| `id`           | gov2session (authenticate)| ID lokal di tabel member          |
+| `status`       | gov2session (authenticate)| Status akun (active/pending/...)  |
+| `expired_in`   | Keycloak only             | Waktu expired token               |
+| `email_verified` | Keycloak only           | Status verifikasi email           |
+
+### Link Ganti Password
+
+Arahkan ke SSO server, bukan iframe (menghindari masalah third-party cookie):
+
+```html
+<a href="{{ SSONODE }}/spassword.php?client={{ _SERVER['SERVER_NAME'] }}" target="_blank">
+    Ganti Password
+</a>
+```
+
 ## Next Steps
 
 - 🧩 [Components](08-Components) - UI components
