@@ -777,6 +777,44 @@ function profile () {
 Kunci: `authenticate('public')` **tidak** memanggil `memberRead()`, jadi tidak ada akses
 database sama sekali. Pengecekan login dilakukan manual via `$self->ses->val['account_id']`.
 
+### STAGE dan Bypass Auth
+
+`authenticate()` dan `authorize()` punya mode bypass berdasarkan STAGE:
+
+| STAGE     | Behavior                                                        |
+|-----------|-----------------------------------------------------------------|
+| `local`   | Bypass semua auth — set fake session, tidak hit database        |
+| `dev`     | Auth penuh — baca JWT session, hit database, cek tabel member   |
+| `prod`    | Auth penuh — sama seperti dev                                   |
+
+```php
+// core/lib/gov2session.php
+} elseif (STAGE != 'local') {
+    // auth penuh: cek session, memberRead(), cek role, dll
+} else {
+    // STAGE == 'local': bypass, set fake data
+    $doc->body("_SESSION['fullname']", 'Development');
+    $doc->body("_SESSION['account_id']']", '-1');
+}
+```
+
+> **Catatan:** Sebelumnya kondisi bypass adalah `STAGE == 'dev'`, sehingga server deploy
+> yang STAGE-nya `dev` tidak pernah menjalankan auth penuh dan tidak pernah hit database.
+> Diubah ke `local` agar `dev` tetap menjalankan auth nyata.
+
+STAGE ditentukan di `core/config/index.php` berdasarkan `SERVER_NAME` yang cocok di file
+`config.{stage}.xml`:
+
+```php
+$stages = array('dev'); // daftar stage yang dicek
+foreach ($stages as $stage) {
+    if ($config->domain->{$_SERVER["SERVER_NAME"]}) {
+        define('STAGE', $stage);
+        break;
+    }
+}
+```
+
 ### Flow authenticate() saat user sudah login
 
 Ketika `authenticate('guest')` dipanggil dan user sudah punya session JWT:
