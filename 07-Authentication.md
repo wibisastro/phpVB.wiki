@@ -821,25 +821,35 @@ File `apps/{pageID}/xml/pageroles.xml` menentukan level minimum per privilege:
 **Gotcha:** `authenticate('member')` butuh level 3 — user dengan role `guest` (level 1)
 akan kena `Unauthorized`. Untuk halaman yang cukup login saja, gunakan `authenticate('guest')`.
 
-### superuser.xml — Harus Ada Walaupun Kosong
+### superuser.xml — Opsional
 
-`checkSuperuser()` memanggil `readXML($pageID, "superuser")`. Jika file tidak ada,
-`readXML()` mengembalikan `null`. Di PHP 8.4, `foreach(null->role ...)` adalah **fatal Error**
-(bukan Exception) sehingga **tidak tertangkap oleh `catch (\Exception $e)`**.
+`checkSuperuser()` memanggil `readXML($pageID, "superuser")`. File ini **opsional** —
+jika tidak ada, `checkSuperuser()` langsung return `false` (tidak ada superuser) dan
+eksekusi lanjut normal.
 
-Setiap app yang memanggil `authenticate()` **wajib** punya file ini:
+```php
+// core/lib/gov2session.php — checkSuperuser()
+$_superuser = $this->readXML($getPageID, "superuser");
+if (!$_superuser) {
+    return false; // tidak ada superuser, lanjut normal
+}
+```
+
+> **Catatan historis:** Sebelum fix ini, jika file tidak ada, `readXML()` return `null`
+> dan `foreach(null->role ...)` menyebabkan **fatal Error di PHP 8.4** yang tidak
+> tertangkap oleh `catch (\Exception $e)`. Sudah diperbaiki.
+
+Jika ingin mendefinisikan superuser, buat file di:
 
 ```
 apps/{pageID}/xml/superuser.xml
 ```
 
-Isi minimal (tidak ada superuser):
-
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <superuser>
     <role name="webmaster">
-        <!-- <account_id></account_id> -->
+        <account_id>4</account_id>
     </role>
 </superuser>
 ```
