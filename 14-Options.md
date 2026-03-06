@@ -381,6 +381,40 @@ Selama tabel `options` ada dan ada entri dengan `app='{pageID}'` dan `status='on
 
 > Auth dihandle oleh `Gov2lib\options` constructor: `$self->ses->authenticate("webmaster")`.
 
+## Arah Pengembangan
+
+### Semua Konfigurasi Aplikasi via Options
+
+Tujuan ke depan: **semua ketentuan awal per-aplikasi disimpan di tabel `options`** melalui mekanisme ini, tidak ada nilai yang di-hardcode di dalam kode PHP. Setiap app yang butuh konfigurasi cukup mendaftarkan cluster + item di setup page, dan membaca nilainya via `Gov2lib\gov2option`.
+
+### XML-based Setup (Tanpa Database)
+
+Rencana berikutnya: mendukung **XML sebagai alternatif penyimpanan options**, sehingga phpVB bisa dijalankan tanpa database sama sekali untuk kebutuhan sederhana.
+
+Format yang direncanakan:
+
+```xml
+<!-- apps/{app}/xml/options.xml -->
+<options>
+  <cluster name="Tahun dan Bulan" type="option" privilege="guest">
+    <item name="Tahun" type="text" value="2025"/>
+    <item name="Bulan" type="text" value="03"/>
+  </cluster>
+</options>
+```
+
+**Prinsip arsitektur yang dipertimbangkan:**
+
+| Aspek | Keputusan yang perlu dibuat |
+|-------|---------------------------|
+| Priority | DB menang atas XML (user bisa override), atau XML menang (deploy = reset)? |
+| Peran XML | Seed/default saja, DB untuk nilai yang bisa diedit user |
+| `gov2option->get()` | Fallback ke XML jika DB tidak tersedia |
+| `getList` API | Scan `apps/*/xml/options.xml` jika DB tidak ada |
+| Setup page | Jika XML ada, setup page hanya untuk edit nilai (tidak perlu CRUD definisi) |
+
+> **Status:** Belum diimplementasi. Dicatat sebagai arah pengembangan.
+
 ## File Referensi
 
 | File | Deskripsi |
