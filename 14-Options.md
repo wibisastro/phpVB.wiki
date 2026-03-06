@@ -185,7 +185,7 @@ Komponen ini:
 
 `GET /gov2option/index/getList`
 
-Mengembalikan daftar app yang punya options/services aktif (status='ON'):
+Mengembalikan daftar app yang punya options/services aktif (status='ON'). Baik options maupun services bersifat **per-app** — setiap app punya konfigurasi sendiri:
 
 ```json
 {
