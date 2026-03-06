@@ -98,6 +98,15 @@ Common issues and solutions.
 - Debug mode
 - Getting help
 
+### [14. Options (Pengaturan)](14-Options)
+Fitur penyimpanan konfigurasi per-aplikasi.
+- Konsep Options & Services
+- Hierarki cluster + option item
+- Panel Pengaturan di sidebar (offcanvas)
+- Setup & View workflow
+- Database schema & routing
+- Menambahkan Options ke app baru
+
 ## Refactoring & Release
 
 ### [11. Codebase Review](11-Codebase-Review)
