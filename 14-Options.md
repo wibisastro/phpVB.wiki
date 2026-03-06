@@ -33,15 +33,30 @@ Cluster: "Tahun dan Bulan"
 └── Option: Bulan  (type: text, value: "03")
 ```
 
-### Input Types yang Didukung
+### Type Field per Level
+
+Field `type` pada form setup dibatasi per level:
+
+| Level | Type yang boleh dipilih | Keterangan |
+|-------|------------------------|-----------|
+| Level 1 (cluster) | `option`, `service` | Menentukan apakah cluster masuk Options atau Services |
+| Level 2 (item) | `text`, `textbox`, `radio`, `checkbox` | Tipe input untuk mengisi nilai |
+
+**Level 1 — Cluster types:**
+
+| Type | Deskripsi |
+|------|-----------|
+| `option` | Cluster konfigurasi — muncul di daftar Options |
+| `service` | Cluster layanan eksternal — muncul di daftar Services |
+
+**Level 2 — Item input types:**
 
 | Type | Deskripsi |
 |------|-----------|
 | `text` | Input satu baris teks |
 | `textbox` | Textarea multi-baris |
-| `radio` | Pilih satu dari banyak opsi |
-| `checkbox` | Pilih banyak dari banyak opsi |
-| `option` / `select` | Dropdown pilihan |
+| `radio` | Pilih satu dari banyak opsi dalam cluster |
+| `checkbox` | Pilih banyak dari banyak opsi dalam cluster |
 
 ## URL Pattern
 
@@ -51,11 +66,13 @@ Diakses oleh admin/user melalui portal utama:
 
 | Fungsi | URL |
 |--------|-----|
-| Setup definitions | `/{pageID}/options/setup` |
+| Setup definitions (options & services) | `/{pageID}/options/setup` atau `/{pageID}/services/setup` |
 | Isi nilai options | `/{pageID}/options/view` |
 | Isi nilai services | `/{pageID}/services/view_services` |
 
 > `{pageID}` adalah nama app portal, misalnya `sipepi`.
+
+> **Catatan:** URL setup untuk options dan services mengarah ke halaman yang sama (iframe yang sama). Perbedaan options vs services ditentukan oleh field `type` saat tambah cluster (level 1): pilih `option` untuk Options, pilih `service` untuk Services.
 
 ### Backend (gov2option App)
 
@@ -82,8 +99,12 @@ Buka /{pageID}/options/setup
 ```
 
 Di halaman setup, webmaster dapat:
-- Tambah cluster (level 1) — nama kelompok options
-- Tambah option item (level 2) — nama, type, privilege, keterangan, status
+- Tambah cluster (level 1) — pilih type `option` (untuk Options) atau `service` (untuk Services)
+- Tambah option item (level 2) — pilih type input: `text`, `textbox`, `radio`, atau `checkbox`
+
+Form secara otomatis membatasi pilihan type berdasarkan level yang sedang aktif:
+- Di level 1: hanya `option` dan `service` yang bisa dipilih
+- Di level 2: hanya `text`, `textbox`, `radio`, `checkbox` yang bisa dipilih (`option`/`service` di-disable)
 
 ### 2. Isi Nilai Options (Admin)
 
@@ -238,7 +259,7 @@ INSERT INTO options (app, type, level, level_label, privilege, parent_id, nama, 
 VALUES ('sipepi', 'option', 1, 'cluster', 'member', 0, 'Tahun dan Bulan', 'Setting tahun dan bulan', 'on');
 -- Misalnya id = 1
 
--- Option items
+-- Option items (level 2, type = input type: text/textbox/radio/checkbox)
 INSERT INTO options (app, type, level, level_label, privilege, parent_id, nama, status)
 VALUES ('sipepi', 'text', 2, 'option', 'guest', 1, 'Tahun', 'on');
 
