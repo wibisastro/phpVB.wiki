@@ -107,6 +107,15 @@ Fitur penyimpanan konfigurasi per-aplikasi.
 - Database schema & routing
 - Menambahkan Options ke app baru
 
+### [15. Pageroles](15-Pageroles)
+Sistem kontrol akses halaman berbasis role.
+- Cara kerja & alur autentikasi
+- Format pageroles.xml per app
+- Prioritas loading (app-specific vs global)
+- Perbedaan level antar app
+- Hubungan dengan UserRole Enum
+- API endpoint getPageroles
+
 ## Refactoring & Release
 
 ### [11. Codebase Review](11-Codebase-Review)
@@ -147,7 +156,7 @@ Catatan perubahan per versi.
 - `Gov2lib\Config\DatabaseConfig` - Immutable DB config value object
 
 **Enums (baru di v5.0.1):**
-- `Gov2lib\Enums\UserRole` - PUBLIC, GUEST, PIMPINAN, MEMBER, ADMIN, WEBMASTER, OWNER
+- `Gov2lib\Enums\UserRole` - PUBLIC, GUEST, MEMBER, ADMIN, WEBMASTER, OWNER
 - `Gov2lib\Enums\UserStatus` - ACTIVE, PENDING, SUSPENDED, INACTIVE
 - `Gov2lib\Enums\HttpMethod` - GET, POST, PUT, PATCH, DELETE, OPTIONS
 - `Gov2lib\Enums\NotificationType` - PRIMARY, INFO, SUCCESS, WARNING, DANGER
