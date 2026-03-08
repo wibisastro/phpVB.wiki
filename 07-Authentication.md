@@ -84,11 +84,10 @@ $self->ses->sesReset();
 ```
 public (0)
   └── guest (1)
-        └── pimpinan (2)
-              └── member (3)
-                    └── admin (4)
-                          └── webmaster (5)
-                                └── owner (6)
+        └── member (2)
+              └── admin (3)
+                    └── webmaster (4)
+                          └── owner (5)
 ```
 
 #### UserRole Enum (v5.0.1+)
@@ -99,7 +98,7 @@ Sejak v5.0.1, role hierarchy didefinisikan sebagai PHP Enum:
 use Gov2lib\Enums\UserRole;
 
 $role = UserRole::MEMBER;
-$role->level();          // 3
+$role->level();          // 2
 $role->hasPrivilege(UserRole::GUEST);  // true (member > guest)
 
 // Convert dari legacy string
@@ -107,12 +106,12 @@ $role = UserRole::fromLegacy('admin');  // UserRole::ADMIN
 
 // Get semua roles sebagai array (untuk dropdown, dll)
 $roles = UserRole::toLegacyArray();
-// ['public' => 0, 'guest' => 1, 'pimpinan' => 2, ...]
+// ['public' => 0, 'guest' => 1, 'member' => 2, ...]
 ```
 
 Role juga masih didefinisikan sebagai MySQL ENUM di member table:
 ```sql
-role ENUM('guest', 'pimpinan', 'member', 'admin', 'webmaster')
+role ENUM('guest', 'member', 'admin', 'webmaster')
 ```
 
 ### authenticate() Method
@@ -120,10 +119,10 @@ role ENUM('guest', 'pimpinan', 'member', 'admin', 'webmaster')
 ```php
 function myController () {
     global $self;
-    
+
     // Require specific role or higher
     $self->ses->authenticate('member');
-    
+
     // Continue with authenticated user
 }
 ```
@@ -132,7 +131,6 @@ function myController () {
 ```php
 'public'    // Anyone (no login required)
 'guest'     // Logged in users
-'pimpinan'  // Pimpinan role
 'member'    // Member role or higher
 'admin'     // Admin role or higher
 'webmaster' // Webmaster only
@@ -553,7 +551,7 @@ CREATE TABLE member (
     fullname VARCHAR(255) NOT NULL,
     email VARCHAR(255),
     status ENUM('pending', 'active', 'suspended') DEFAULT 'pending',
-    role ENUM('guest', 'pimpinan', 'member', 'admin', 'webmaster') DEFAULT 'guest',
+    role ENUM('guest', 'member', 'admin', 'webmaster') DEFAULT 'guest',
     level INT DEFAULT 1,
     level_id INT DEFAULT 0,
     level_label VARCHAR(50),
@@ -839,10 +837,9 @@ Level role diambil dari urutan ENUM di kolom `role` tabel `member`:
 | Role       | Level |
 |------------|-------|
 | guest      | 1     |
-| pimpinan   | 2     |
-| member     | 3     |
-| admin      | 4     |
-| webmaster  | 5     |
+| member     | 2     |
+| admin      | 3     |
+| webmaster  | 4     |
 
 File `apps/{pageID}/xml/pageroles.xml` menentukan level minimum per privilege:
 
