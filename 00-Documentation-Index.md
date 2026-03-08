@@ -116,6 +116,14 @@ Sistem kontrol akses halaman berbasis role.
 - Hubungan dengan UserRole Enum
 - API endpoint getPageroles
 
+### [16. Unit Kerja](16-UnitKerja)
+Fitur pemilihan unit organisasi di side panel.
+- Side panel offcanvas multi-purpose
+- Tree drilldown + search + lock by role
+- API endpoints & session management
+- Database schema (tabel organisasi)
+- Error handling & topbar indicator
+
 ## Refactoring & Release
 
 ### [11. Codebase Review](11-Codebase-Review)
