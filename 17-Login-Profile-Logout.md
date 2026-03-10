@@ -14,8 +14,10 @@ Panduan routing login, profile, dan logout di phpVB Framework. Ketiga fitur ini 
 | Signup | `/{app}/signup` | `Gov2lib\login` (dari `gov2login`) |
 | Reset Password | `/{app}/resetpass` | `Gov2lib\login` (dari `gov2login`) |
 | Aktivasi Akun | `/{app}/activate` | `Gov2lib\login` (dari `gov2login`) |
-| Options | `/{app}/options/setup` | `Gov2lib\options` (dari `gov2option`) |
-| Services | `/{app}/services/setup` | `Gov2lib\options` (dari `gov2option`) |
+| Options Setup | `/{app}/options/setup` | `Gov2lib\options` (dari `gov2option`) |
+| Options View | `/{app}/options/view` | `Gov2lib\options` (dari `gov2option`) |
+| Services Setup | `/{app}/services/setup` | `Gov2lib\options` (dari `gov2option`) |
+| Services View | `/{app}/services/view_services` | `Gov2lib\options` (dari `gov2option`) |
 
 Contoh: user sedang di app `home`, maka:
 - Login: `/home/login`
