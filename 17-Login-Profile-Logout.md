@@ -12,6 +12,8 @@ Panduan routing login, profile, dan logout di phpVB Framework. Ketiga fitur ini 
 | Profile | `/{app}/profile` | `Gov2lib\login` (dari `gov2login`) |
 | Logout | `/{app}/logout` | `Gov2lib\login` (dari `gov2login`) |
 | Signup | `/{app}/signup` | `Gov2lib\login` (dari `gov2login`) |
+| Reset Password | `/{app}/resetpass` | `Gov2lib\login` (dari `gov2login`) |
+| Aktivasi Akun | `/{app}/activate` | `Gov2lib\login` (dari `gov2login`) |
 | Options | `/{app}/options/setup` | `Gov2lib\options` (dari `gov2option`) |
 | Services | `/{app}/services/setup` | `Gov2lib\options` (dari `gov2option`) |
 
@@ -19,6 +21,8 @@ Contoh: user sedang di app `home`, maka:
 - Login: `/home/login`
 - Profile: `/home/profile`
 - Logout: `/home/logout`
+- Reset Password: `/home/resetpass`
+- Aktivasi Akun: `/home/activate`
 
 ## Alur Redirect
 
@@ -47,6 +51,24 @@ User akses /{app}/signup
     │   └── Redirect → /{app}/profile
     └── Belum login?
         └── Tampilkan form signup (signup.html via SSO iframe)
+```
+
+### `/{app}/resetpass`
+```
+User akses /{app}/resetpass
+    ├── Sudah login (account_id ada)?
+    │   └── Redirect → /{app}/profile
+    └── Belum login?
+        └── Tampilkan form reset password (forgot.html → SSO spassword.php iframe)
+```
+
+### `/{app}/activate`
+```
+User akses /{app}/activate
+    ├── Sudah login (account_id ada)?
+    │   └── Redirect → /{app}/profile
+    └── Belum login?
+        └── Tampilkan form aktivasi akun (signup.html → SSO signup iframe)
 ```
 
 ### `/{app}/logout`
@@ -78,6 +100,16 @@ Route didefinisikan di `core/config/route.xml` (default routes, berlaku untuk se
 <route>
     <method>GET</method>
     <uri>/{app}/signup</uri>
+    <handler>Gov2lib\loginHandler</handler>
+</route>
+<route>
+    <method>GET</method>
+    <uri>/{app}/resetpass</uri>
+    <handler>Gov2lib\loginHandler</handler>
+</route>
+<route>
+    <method>GET</method>
+    <uri>/{app}/activate</uri>
     <handler>Gov2lib\loginHandler</handler>
 </route>
 ```
@@ -170,6 +202,46 @@ public function signup(): void
     $self->ses->authenticate('public');
     $doc->body("pageTitle", 'Gov 2.0 SSO Signup');
     $self->content("@gov2login/signup.html");
+}
+```
+
+### resetpass() — Lupa Password
+
+```php
+public function resetpass(): void
+{
+    global $self, $doc, $pageID;
+
+    // Sudah login → redirect ke profile
+    if ($self->ses->val['account_id'] ?? false) {
+        header("Location: /$pageID/profile");
+        exit;
+    }
+
+    $self->ses->authenticate('public');
+    $doc->body("pageTitle", 'Lupa Password');
+    $self->content("@gov2login/forgot.html");
+    // forgot.html → iframe ke SSONODE/spassword.php
+}
+```
+
+### activate() — Aktivasi Akun
+
+```php
+public function activate(): void
+{
+    global $self, $doc, $pageID;
+
+    // Sudah login → redirect ke profile
+    if ($self->ses->val['account_id'] ?? false) {
+        header("Location: /$pageID/profile");
+        exit;
+    }
+
+    $self->ses->authenticate('public');
+    $doc->body("pageTitle", 'Aktivasi Akun');
+    $self->content("@gov2login/signup.html");
+    // signup.html → iframe ke SSONODE/gov2sso/signup
 }
 ```
 
