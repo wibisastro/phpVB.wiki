@@ -132,6 +132,13 @@ Routing login/profile/logout yang ditumpangkan pada app aktif.
 - Template namespace (@gov2login/ prefix)
 - Checklist implementasi
 
+### [18. Topbar Layout](18-Topbar-Layout)
+Dokumentasi layout topbar (header bar) pada Cube theme.
+- Visual layout desktop & mobile
+- Daftar komponen (sidebar toggle, notifikasi, home, breadcrumb, instansi, user)
+- Container structure & responsivitas (breakpoint lg)
+- Side panel triggers & file terkait
+
 ## Refactoring & Release
 
 ### [11. Codebase Review](11-Codebase-Review)
