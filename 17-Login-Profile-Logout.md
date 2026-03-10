@@ -59,7 +59,7 @@ User akses /{app}/resetpass
     ├── Sudah login (account_id ada)?
     │   └── Redirect → /{app}/profile
     └── Belum login?
-        └── Tampilkan form reset password (forgot.html → SSO spassword.php iframe)
+        └── Tampilkan form reset password (resetpass.html → SSO /gov2sso/spassword iframe)
 ```
 
 ### `/{app}/activate`
@@ -68,7 +68,7 @@ User akses /{app}/activate
     ├── Sudah login (account_id ada)?
     │   └── Redirect → /{app}/profile
     └── Belum login?
-        └── Tampilkan form aktivasi akun (signup.html → SSO signup iframe)
+        └── Tampilkan form aktivasi akun (activate.html → SSO /gov2sso/signup?cmd=activation iframe)
 ```
 
 ### `/{app}/logout`
@@ -220,8 +220,8 @@ public function resetpass(): void
 
     $self->ses->authenticate('public');
     $doc->body("pageTitle", 'Lupa Password');
-    $self->content("@gov2login/forgot.html");
-    // forgot.html → iframe ke SSONODE/spassword.php
+    $self->content("@gov2login/resetpass.html");
+    // resetpass.html → iframe ke SSONODE/gov2sso/spassword
 }
 ```
 
@@ -240,8 +240,8 @@ public function activate(): void
 
     $self->ses->authenticate('public');
     $doc->body("pageTitle", 'Aktivasi Akun');
-    $self->content("@gov2login/signup.html");
-    // signup.html → iframe ke SSONODE/gov2sso/signup
+    $self->content("@gov2login/activate.html");
+    // activate.html → iframe ke SSONODE/gov2sso/signup?cmd=activation
 }
 ```
 
