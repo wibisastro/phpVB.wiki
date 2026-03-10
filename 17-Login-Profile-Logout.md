@@ -17,7 +17,7 @@ Panduan routing login, profile, dan logout di phpVB Framework. Ketiga fitur ini 
 | Options Setup | `/{app}/options/setup` | `Gov2lib\options` (dari `gov2option`) |
 | Options View | `/{app}/options/view` | `Gov2lib\options` (dari `gov2option`) |
 | Services Setup | `/{app}/services/setup` | `Gov2lib\options` (dari `gov2option`) |
-| Services View | `/{app}/services/view_services` | `Gov2lib\options` (dari `gov2option`) |
+| Services View | `/{app}/services/view` | `Gov2lib\options` (dari `gov2option`) |
 
 Contoh: user sedang di app `home`, maka:
 - Login: `/home/login`
