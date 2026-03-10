@@ -124,6 +124,14 @@ Fitur pemilihan unit organisasi di side panel.
 - Database schema (tabel organisasi)
 - Error handling & topbar indicator
 
+### [17. Login, Profile & Logout](17-Login-Profile-Logout)
+Routing login/profile/logout yang ditumpangkan pada app aktif.
+- Konsep security by obscurity (hidden controllers)
+- Alur redirect login ↔ profile
+- Route configuration & bagaimana routing bekerja
+- Template namespace (@gov2login/ prefix)
+- Checklist implementasi
+
 ## Refactoring & Release
 
 ### [11. Codebase Review](11-Codebase-Review)
