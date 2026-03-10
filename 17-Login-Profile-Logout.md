@@ -40,6 +40,15 @@ User akses /{app}/profile
         └── Redirect → /{app}/login
 ```
 
+### `/{app}/signup`
+```
+User akses /{app}/signup
+    ├── Sudah login (account_id ada)?
+    │   └── Redirect → /{app}/profile
+    └── Belum login?
+        └── Tampilkan form signup (signup.html via SSO iframe)
+```
+
 ### `/{app}/logout`
 ```
 User akses /{app}/logout
@@ -142,6 +151,25 @@ public function index(): void
     $doc->body("pageTitle", 'Silakan Login');
     $_SESSION['ssonode'] = trim((string) ($config->platform->ssonode ?? ''));
     $self->content("@gov2login/notLogin.html");
+}
+```
+
+### signup() — Halaman Signup
+
+```php
+public function signup(): void
+{
+    global $self, $doc, $pageID;
+
+    // Sudah login → redirect ke profile
+    if ($self->ses->val['account_id'] ?? false) {
+        header("Location: /$pageID/profile");
+        exit;
+    }
+
+    $self->ses->authenticate('public');
+    $doc->body("pageTitle", 'Gov 2.0 SSO Signup');
+    $self->content("@gov2login/signup.html");
 }
 ```
 
