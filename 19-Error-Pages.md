@@ -4,60 +4,67 @@ Dokumentasi halaman error di phpVB — template, flow, dan cara kerjanya.
 
 ## Overview
 
-phpVB menampilkan halaman error sesuai jenis kesalahan. Semua error page versi Cube theme tampil dengan layout lengkap (sidebar, header, footer).
+phpVB menampilkan halaman error sesuai jenis kesalahan dengan HTTP status code standar. Semua error page Cube theme tampil dengan layout lengkap (sidebar, header, footer).
 
-## Jenis Error dan Template
+## HTTP Status Code dan Template
 
-| Error | Template | Kapan Muncul |
-|-------|----------|-------------|
-| `Forbidden` | `error402.html` | Akses pageID reserved (`doc`, `self`) |
-| `RouterConfigFileNotExist` | `error404.html` | App tidak punya `route.xml` |
-| `ControllerClassNotExist` | `error404.html` | Controller class tidak ditemukan |
-| `RouteNotFound` | `errorRouteNotFound.html` | URL tidak match route yang terdaftar |
-| `MethodNotExist` | `errorRouteNotFound.html` | Method tidak ada di controller |
-| `UnConfiguredDomain` | `error500.html` | Domain belum dikonfigurasi |
-| `InvalidConfigFile` | `error500.html` | Config XML corrupt |
-| `ConfigFileNotExist` | `error500.html` | File config tidak ada |
-| `NotLogin` | `errorBody.html` | User belum login |
-| Lainnya | `errorBody.html` | Error umum |
+| HTTP | Template | Error Internal | Kapan Muncul |
+|------|----------|---------------|-------------|
+| **401** | `error401.html` | — | Belum login (siap pakai, belum aktif) |
+| **403** | `error403.html` | `Forbidden` | Akses pageID reserved (`doc`, `self`) |
+| **404** | `error404.html` | `RouterConfigFileNotExist` | App tidak punya `route.xml` |
+| **404** | `error404.html` | `ControllerClassNotExist` | Controller class tidak ditemukan |
+| **404** | `error404.html` | `RouteNotFound` | URL tidak match route terdaftar |
+| **404** | `error404.html` | `MethodNotExist` | Method tidak ada di controller |
+| **500** | `error500.html` | `UnConfiguredDomain` | Domain belum dikonfigurasi |
+| **500** | `error500.html` | `InvalidConfigFile` | Config XML corrupt |
+| **500** | `error500.html` | `ConfigFileNotExist` | File config tidak ada |
+| — | `errorBody.html` | `NotLogin` | User belum login (redirect ke login form) |
+| — | `errorBody.html` | Lainnya | Error umum |
 
 ## Template Cube
 
-### error404.html — Aplikasi Tidak Ditemukan
+Semua template berada di `core/template/cube/`. File lama di `general/` tetap ada sebagai fallback.
 
-Ditampilkan ketika app tidak tersedia (belum ada folder atau belum punya konfigurasi).
+### error401.html — 401 Unauthorized
+
+Belum aktif — `NotLogin` tetap menggunakan flow redirect ke login form (`document.php`). Template siap digunakan jika flow auth diubah nanti.
+
+### error403.html — 403 Forbidden
 
 ```
-404
-Aplikasi Tidak Ditemukan
-Aplikasi {pageID} tidak tersedia atau belum dikonfigurasi.
+403
+Akses Ditolak
+Anda tidak memiliki izin untuk mengakses halaman {pageID}.
 [Kembali ke Beranda]
 ```
 
-**File:** `core/template/cube/error404.html`
+Trigger: akses pageID yang merupakan reserved name (`doc`, `self`).
 
-Contoh trigger:
-- `https://domain.com/appyangtidakada`
-- App ada tapi tidak punya `apps/{app}/xml/route.xml`
+### error404.html — 404 Not Found
 
-### errorRouteNotFound.html — Route Tidak Ditemukan
+Template unified untuk semua jenis "tidak ditemukan". Pesan otomatis menyesuaikan:
 
-Ditampilkan ketika app ada tapi URL/method tidak ditemukan di dalam app tersebut.
+| Situasi | Pesan |
+|---------|-------|
+| App tidak ada | "Aplikasi **{pageID}** tidak tersedia atau belum dikonfigurasi." |
+| Route salah | "Alamat `/path/salah` tidak tersedia di aplikasi **{pageID}**." |
+| Method tidak ada | "Method `methodName()` tidak tersedia di aplikasi **{pageID}**." |
+| Fallback | "Halaman yang Anda tuju tidak ditemukan." |
+
+Tombol navigasi juga otomatis menyesuaikan:
+- **App tidak ada** → "Kembali ke Beranda" (link ke `/`)
+- **Route/method salah** → "Kembali ke {pageID}" (link ke `/{pageID}`)
+
+### error500.html — 500 Internal Server Error
 
 ```
-404
-Route Tidak Ditemukan
-Alamat /gov2instansi/instansiXX tidak tersedia di aplikasi gov2instansi.
-[Kembali ke gov2instansi]
+500
+Kesalahan Server
+Terjadi masalah konfigurasi pada server.
 ```
 
-**File:** `core/template/cube/errorRouteNotFound.html`
-
-Pesan spesifik per jenis:
-- **RouteNotFound:** Menampilkan alamat URL yang tidak tersedia
-- **MethodNotExist:** Menampilkan nama method yang tidak tersedia
-
-Tombol navigasi mengarah **kembali ke app** (bukan beranda), karena user sudah berada di app yang benar.
+Di stage `dev` dan `local`, detail error ditampilkan. Di `prod`, hanya pesan umum.
 
 ## Flow Error Handling
 
@@ -76,25 +83,48 @@ $doc->exceptionHandler($e->getMessage());
 // → split "ErrorCode:ErrorMessage" → $doc->error['ErrorCode'] = 'ErrorMessage'
 ```
 
-### 3. Template Selection
+### 3. Template Selection + HTTP Status
 
 ```php
 // core/init/template.php
-if ($doc->error['RouterConfigFileNotExist'] || $doc->error['ControllerClassNotExist']) {
+if ($doc->error['Forbidden']) {
+    http_response_code(403);
+    $doc->baseBody = "error403.html";
+} else if ($doc->error['RouterConfigFileNotExist'] || $doc->error['ControllerClassNotExist']
+        || $doc->error['RouteNotFound'] || $doc->error['MethodNotExist']) {
+    http_response_code(404);
     $doc->baseBody = "error404.html";
-} else if ($doc->error['RouteNotFound'] || $doc->error['MethodNotExist']) {
-    $doc->baseBody = "errorRouteNotFound.html";
+} else if ($doc->error['UnConfiguredDomain'] || $doc->error['InvalidConfigFile']
+        || $doc->error['ConfigFileNotExist']) {
+    http_response_code(500);
+    $doc->baseBody = "error500.html";
+} else {
+    $doc->baseBody = "errorBody.html";
 }
 ```
 
 ### 4. Twig Template Resolution
 
 Template dicari berurutan di:
-1. `core/template/cube/` ← Cube theme (prioritas)
+1. `core/template/cube/` — Cube theme (prioritas)
 2. `core/template/bootstrap/`
-3. `core/template/general/` ← Fallback lama
+3. `core/template/general/` — Fallback lama
 
-Karena `error404.html` dan `errorRouteNotFound.html` ada di folder `cube/`, otomatis dipakai.
+Template Cube otomatis diprioritaskan.
+
+## File Template
+
+| File | Lokasi | Keterangan |
+|------|--------|-----------|
+| `error401.html` | `cube/` | 401 — belum aktif |
+| `error403.html` | `cube/` | 403 — Forbidden |
+| `error404.html` | `cube/` | 404 — unified not found |
+| `error500.html` | `cube/` | 500 — server error |
+| `errorBody.html` | `general/` | Layout error umum (legacy) |
+| `errorMessage.html` | `cube/` | Komponen pesan error (Bootstrap alert) |
+| `error402.html` | `general/` | Legacy — tidak dipakai lagi |
+| `error404.html` | `general/` | Legacy fallback |
+| `error500.html` | `general/` | Legacy fallback |
 
 ## README sebagai Landing Page
 
@@ -128,8 +158,6 @@ Template view (`view/index.html`):
   {% endif %}
 </div>
 ```
-
-Jika `README.md` tidak ada, halaman menampilkan error 404 Cube theme.
 
 ### App yang Pakai Pola README
 
@@ -189,4 +217,5 @@ Template error Cube theme extends `cubeLayout.html` dan override block `content`
 Variabel Twig yang tersedia di error template:
 - `{{ pageID }}` — nama app
 - `{{ errors }}` — array error (`errors.RouteNotFound`, `errors.MethodNotExist`, dll)
-- Semua variabel standar layout (sidebars, SSONODE, STAGE, dll)
+- `{{ STAGE }}` — stage environment (`local`, `dev`, `prod`)
+- Semua variabel standar layout (sidebars, SSONODE, dll)
