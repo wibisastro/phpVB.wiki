@@ -1,166 +1,580 @@
-# Topbar Layout
+# Layout Guide — Cube Theme
 
-Dokumentasi layout topbar (header bar) pada Cube theme. File sumber: `core/template/cube/cubeHeader.html`.
+Dokumentasi lengkap layout Cube theme: semua area, Twig block, dan komponen yang membentuk halaman phpVB.
 
-## Visual Layout
+## Arsitektur File
 
-### Desktop (≥992px, logged in)
+| File | Peran |
+|------|-------|
+| `core/template/cube/cubeLayout.html` | Layout master — HTML skeleton + semua `{% block %}` |
+| `core/template/cube/cubeHead.html` | `<head>` — meta, CSS, JS, fonts |
+| `core/template/cube/cubeHeader.html` | Header bar (topbar) |
+| `core/template/cube/cubeSideNav.html` | Sidebar menu default |
+| `core/template/cube/cubeFooter.html` | Footer |
+| `public/cube/js/custom.js` | Sidebar toggle, tooltip/popover init |
+| `public/cube/css/main.min.css` | Theme CSS (Bootstrap 5 + custom) |
 
-```
-┌──────────────────────────────────────────────────────────────────────────────┐
-│  ≡  ⊞  │  🔔³  │  🏠  │  Breadcrumb / Nav Path   │  🏢 Nama Instansi │ Nama [A] ▾ │
-│  (1)    │  (2)  │  (4) │  (5)                     │  (6)              │  (7)       │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
+Template engine: **Twig**. Semua file di `core/template/cube/` di-resolve otomatis oleh `core/init/template.php`.
 
-### Mobile (<992px, logged in)
+---
 
-```
-┌──────────────────────────────────────────────┐
-│  ≡  ⊞  │  🔔³  │  [LOGO]  │  🏢  │  [A] ▾  │
-│  (1)    │  (2)  │  (3)     │  (6) │  (7)    │
-└──────────────────────────────────────────────┘
-```
-
-### Guest (belum login)
+## Visual Overview
 
 ```
-┌──────────────────────────────────────────────────────────────────┐
-│  ≡  ⊞  │  🏠  │  Breadcrumb       │  [Signup]  [Login]         │
-│  (1)    │  (4) │  (5)              │  (7a)                      │
-└──────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│                    cubeLayout.html                       │
+│  ┌──────────┬──────────────────────────────────────────┐ │
+│  │          │  ┌──────────────────────────────────────┐ │ │
+│  │          │  │  {% block header %}                  │ │ │
+│  │          │  │  cubeHeader.html                     │ │ │
+│  │          │  └──────────────────────────────────────┘ │ │
+│  │  SIDEBAR │  ┌──────────────────────────────────────┐ │ │
+│  │          │  │  {% block notification %}            │ │ │
+│  │ app-brand│  └──────────────────────────────────────┘ │ │
+│  │ + block  │  ┌──────────────────────────────────────┐ │ │
+│  │ sidebar  │  │  {% block pagetitle %}               │ │ │
+│  │          │  │  (hidden jika className == 'index')  │ │ │
+│  │          │  └──────────────────────────────────────┘ │ │
+│  │          │  ┌──────────────────────────────────────┐ │ │
+│  │          │  │  {% block content %}                 │ │ │
+│  │          │  │  Area utama konten app               │ │ │
+│  │          │  │                                      │ │ │
+│  │          │  └──────────────────────────────────────┘ │ │
+│  │          │  ┌──────────────────────────────────────┐ │ │
+│  │          │  │  {% block footer %}                  │ │ │
+│  │          │  │  cubeFooter.html                     │ │ │
+│  │          │  └──────────────────────────────────────┘ │ │
+│  └──────────┴──────────────────────────────────────────┘ │
+│  ┌──────────────────────────────────────────────────────┐ │
+│  │  Side Panel Offcanvas (offcanvas-end)                │ │
+│  │  - instansi (cube-instansi.vue)                     │ │
+│  │  - pengaturan (cube-menu-settings.vue)              │ │
+│  └──────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────┘
 ```
 
-## Daftar Komponen
+---
 
-### (1) Sidebar Toggle
+## 1. Head — `{% block head %}`
+
+**File:** `cubeHead.html`
+
+Block `head` ada di dalam `<head>` tag di `cubeLayout.html`. Default content:
+
+### Meta & Title
+
+```html
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{ pageTitle }} - phpVB</title>
+```
+
+### Favicon
+
+Dinamis berdasarkan `pageID`:
+- App sidalih (`dpdraft2`, `boardsidalih`, dll) → `logo-sidalih.png`
+- App lainnya → `logo-krisna.png`
+
+### CSS (urutan load)
+
+| # | CSS | Keterangan |
+|---|-----|------------|
+| 1 | `cube/fonts/bootstrap-icons.min.css` | Icon set utama |
+| 2 | `cube/css/main.min.css` | Cube theme (sudah include Bootstrap 5) |
+| 3 | `cube/js/overlay-scroll/OverlayScrollbars.min.css` | Custom scrollbar sidebar |
+| 4 | `css/bootstrap-vue.min.css` | BootstrapVue compat |
+| 5 | Handsontable CSS (CDN) | Spreadsheet |
+| 6 | Google Fonts: Poppins, Source Serif 4 | Body + page-title |
+| 7 | Font Awesome 4.7 + Material Design Icons | Legacy support |
+
+### Inline Style
+
+```css
+.saas-frame iframe { width: 100%; min-height: 80vh; border: 0; }
+body { font-family: 'Poppins', sans-serif; }
+.page-title { font-family: 'Source Serif 4', serif; }
+```
+
+### JavaScript (urutan load)
+
+| # | Script | Keterangan |
+|---|--------|------------|
+| 1 | Vue 2.6.11 | Framework utama |
+| 2 | `bootstrap-vue.min.js` | Vue + BS5 binding |
+| 3 | `httpVueLoader.js` | Load `.vue` SFC via HTTP |
+| 4 | `axios.min.js` + baseURL config | HTTP client |
+| 5 | `vue-scrollto.js` | Scroll animation |
+| 6 | `gov2form.js` | Form utilities |
+| 7 | `iframeResizer.min.js` | Auto-resize iframe |
+| 8 | Handsontable (CDN) | Spreadsheet |
+| 9 | Chart.js 2.9.3 (CDN) | Charts |
+| 10 | Lodash 4.17 (CDN) | Utility |
+| 11 | Sortable + Vue.Draggable (CDN) | Drag-and-drop |
+| 12 | jQuery (lokal) | Untuk Cube sidebar JS |
+| 13 | `bootstrap.bundle.min.js` | BS5 JS |
+| 14 | OverlayScrollbars | Custom scrollbar |
+
+### Axios Config
+
+```js
+axios.defaults.baseURL = "{protocol}://{SERVER_NAME}";
+// Interceptor: relative URL di-prefix dengan "/"
+```
+
+### EventBus
+
+```js
+const eventBus = new Vue();
+```
+
+Global Vue instance untuk komunikasi antar-komponen yang tidak parent-child.
+
+---
+
+## 2. Sidebar
+
+**Container:** `<nav id="sidebar" class="sidebar-wrapper">` di `cubeLayout.html`
+
+### App Brand
+
+```html
+<div class="app-brand p-3 my-2">
+  <a href="https://{SERVER_NAME}">
+    <img src="{webroot}/cube/images/logo-krisna2.png" style="max-height:40px" />
+    <span class="fw-bold fs-5" style="font-family:'Courier New'">phpVB</span>
+  </a>
+</div>
+```
+
+Logo + nama app di atas sidebar. Selalu tampil.
+
+### Menu — `{% block sidebar %}`
+
+**Default content:** `cubeSideNav.html`
+
+```html
+<ul class="sidebar-menu">
+  <li class="active current-page">
+    <a href="https://{SERVER_NAME}">
+      <i class="bi bi-bar-chart-line"></i>
+      <span class="menu-text">Dashboard</span>
+    </a>
+  </li>
+  {% if _SESSION['account_id'] %}
+  <li>
+    <a href="/gov2instansi/instansi">
+      <i class="bi bi-building"></i>
+      <span class="menu-text">Instansi</span>
+    </a>
+  </li>
+  <li>
+    <a href="#" onclick="openSidePanel('pengaturan')">
+      <i class="bi bi-gear"></i>
+      <span class="menu-text">Pengaturan</span>
+    </a>
+  </li>
+  {% endif %}
+</ul>
+```
+
+**Cara override per-app:**
+
+App bisa punya sidebar sendiri via `setDefaultNav('menu.xml')`:
+
+```php
+// di controller app
+$self->take('components', 'gov2nav', 'setDefaultNav', 'menu.xml');
+```
+
+Ini load `apps/{appID}/xml/menu.xml` (atau `menu.dev.xml` sesuai STAGE) dan render sebagai sidebar menu. **Penting:** harus pass filename — tanpa parameter fallback ke core menu.
+
+### Sidebar Toggle & Pin
+
+Dikelola oleh `cube/js/custom.js`:
+
+| Tombol | Class | Fungsi |
+|--------|-------|--------|
+| Hamburger (`bi-list`) | `.toggle-sidebar` | Toggle `.page-wrapper.toggled` — collapse/expand sidebar |
+| Pin (`bi-layout-sidebar`) | `.pin-sidebar` | Toggle `.page-wrapper.pinned` — sidebar tetap terbuka saat hover |
+
+State toggle di-persist via `localStorage('sidebarToggled')`. Submenu terbuka juga di-persist via `localStorage('openSubmenu')`.
+
+### Submenu (Treeview)
+
+Sidebar mendukung nested submenu via class `.treeview-menu`:
+
+```html
+<li>
+  <a href="#"><i class="bi bi-folder"></i><span class="menu-text">Parent</span></a>
+  <ul class="treeview-menu">
+    <li><a href="/path">Child Item</a></li>
+  </ul>
+</li>
+```
+
+Animasi slide (300ms) + state persistence di `custom.js`.
+
+### Responsivitas
+
+- **Desktop (≥768px):** Sidebar visible, bisa di-toggle/pin
+- **Mobile (<768px):** Sidebar hidden, muncul sebagai overlay saat toggle
+- Resize ke ≥768px otomatis remove class `toggled`; resize ke <768px remove class `pinned`
+
+---
+
+## 3. Header (Topbar) — `{% block header %}`
+
+**File:** `cubeHeader.html`
+
+**Container:** `<div class="app-header d-flex align-items-center">`
+
+### Visual Layout
+
+**Desktop (≥992px, logged in):**
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  ≡  ⊞  │  🔔³  │  🏠  │  Breadcrumb / Nav Path  │  🏢 Instansi │ Nama [A] ▾ │
+│  (1)    │  (2)  │  (3) │  (4)                    │  (5)         │  (6)       │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+**Mobile (<992px, logged in):**
+
+```
+┌──────────────────────────────────────────┐
+│  ≡  ⊞  │  🔔³  │  [LOGO]  │  🏢  │ [A] ▾ │
+│  (1)    │  (2)  │  (2a)   │  (5) │  (6)  │
+└──────────────────────────────────────────┘
+```
+
+**Guest (belum login):**
+
+```
+┌──────────────────────────────────────────────────────────┐
+│  ≡  ⊞  │  🏠  │  Breadcrumb          │  [Signup] [Login] │
+│  (1)    │  (3) │  (4)                 │  (6a)             │
+└──────────────────────────────────────────────────────────┘
+```
+
+### Komponen Header
+
+#### (1) Sidebar Toggle
 
 | | |
 |---|---|
 | **Icon** | `bi-list` (hamburger) + `bi-layout-sidebar` (pin) |
 | **Visibility** | Selalu tampil |
-| **File** | `cubeHeader.html` baris 1–9 |
-| **Fungsi** | Toggle sidebar (expand/collapse) dan pin sidebar (tetap terbuka) |
+| **Baris** | `cubeHeader.html:1–9` |
 
-### (2) Notifikasi
-
-| | |
-|---|---|
-| **Icon** | `bi-bell` dengan badge angka (`bg-danger`) |
-| **Visibility** | Login only (`_SESSION['account_id']`) |
-| **File** | `cubeHeader.html` baris 12–21 |
-| **Fungsi** | Placeholder notifikasi (dummy, belum ada backend) |
-| **Badge** | `position-absolute`, `top:2px; right:2px` — nempel di pojok kanan atas icon |
-| **Responsif** | Selalu tampil (desktop & mobile) |
-
-### (3) App Brand SM (Logo Mobile)
+#### (2) Notifikasi
 
 | | |
 |---|---|
-| **Element** | `<img>` logo |
-| **Visibility** | `d-lg-none` — hanya tampil di mobile |
-| **File** | `cubeHeader.html` baris 23–29 |
-| **Fungsi** | Menampilkan logo aplikasi di layar kecil sebagai pengganti breadcrumb |
+| **Icon** | `bi-bell` + badge `bg-danger` |
+| **Visibility** | Login only — **saat ini di-hidden dengan `d-none`** (placeholder, belum ada backend) |
+| **Baris** | `cubeHeader.html:12–21` |
+| **Badge** | `position-absolute`, angka hardcoded "3" |
 
-### (4) Home Button
+> **Catatan:** Bell sudah di-hidden di code. Jangan hapus — akan diaktifkan nanti.
+
+#### (2a) App Brand SM (Logo Mobile)
+
+| | |
+|---|---|
+| **Element** | `<img>` logo `logo-krisna2.png` |
+| **Visibility** | `d-lg-none` — hanya mobile |
+| **Baris** | `cubeHeader.html:23–29` |
+| **Fungsi** | Pengganti breadcrumb di layar kecil |
+
+#### (3) Home Button
 
 | | |
 |---|---|
 | **Icon** | `bi-house` |
-| **Visibility** | `d-none d-lg-flex` — hanya tampil di desktop |
-| **File** | `cubeHeader.html` baris 31–35 |
-| **Fungsi** | Link ke `/` (halaman utama) |
-| **Style** | Warna `#5b4fb9` (primary Cube), background putih |
+| **Visibility** | `d-none d-lg-flex` — hanya desktop |
+| **Baris** | `cubeHeader.html:31–35` |
+| **Style** | Warna `#5b4fb9` (primary Cube), bg putih |
 
-### (5) Breadcrumb
+#### (4) Breadcrumb
 
 | | |
 |---|---|
 | **Element** | Vue component `<gov2navbreadcrumb>` |
-| **Visibility** | `d-none d-lg-flex` — hanya tampil di desktop |
-| **File** | `cubeHeader.html` baris 37–41 |
-| **Data source** | `/components/gov2nav/breadcrumb/{pageID}/{className}` |
+| **Visibility** | `d-none d-lg-flex` — hanya desktop |
+| **Baris** | `cubeHeader.html:37–41` |
+| **Data** | Fetch dari `/components/gov2nav/breadcrumb/{pageID}/{className}` |
 
-### (6) Instansi Indicator
+#### (5) Instansi Indicator
 
 | | |
 |---|---|
 | **Icon** | `bi-building` + teks nama instansi |
 | **ID** | `topbarUnitKerja` |
-| **Visibility** | Login only. Teks: `d-none d-lg-inline` (desktop only), icon: selalu tampil |
-| **File** | `cubeHeader.html` baris 49–64 |
-| **Fungsi** | Klik → `openSidePanel('instansi')` → buka offcanvas instansi |
-| **Tooltip** | Cube tooltip (`data-bs-toggle="tooltip"`) — nama lengkap instansi saat hover |
-| **Teks truncate** | `max-width:200px` dengan `text-truncate` |
-| **Update dinamis** | `updateTopbar()` di `cube-instansi.vue` — update innerHTML + `data-bs-title` + re-init tooltip |
+| **Visibility** | Login only. Teks: `d-none d-lg-inline` (desktop), icon: selalu |
+| **Baris** | `cubeHeader.html:49–64` |
+| **Klik** | `openSidePanel('instansi')` → buka offcanvas instansi |
+| **Tooltip** | `data-bs-toggle="tooltip"` — nama lengkap instansi |
+| **Teks truncate** | `max-width:200px` + `text-truncate` |
+| **Update dinamis** | `updateTopbar()` di `cube-instansi.vue` |
 
-### (7) User Dropdown
+#### (6) User Dropdown
 
 | | |
 |---|---|
-| **Element** | Bootstrap dropdown (`data-bs-toggle="dropdown"`) |
+| **Element** | BS5 dropdown `data-bs-toggle="dropdown"` |
 | **ID** | `userSettings` |
-| **Visibility** | Login only. Nama: `d-lg-block d-none` (desktop only), avatar: selalu tampil |
-| **File** | `cubeHeader.html` baris 68–100 |
-| **Avatar** | Huruf pertama fullname, `bg-primary-subtle text-primary` |
-| **Dropdown items** | Profile (link + role), Pengaturan (`openSidePanel`), Logout (btn-danger) |
+| **Visibility** | Login only. Nama: `d-lg-block d-none` (desktop), avatar: selalu |
+| **Baris** | `cubeHeader.html:68–100` |
+| **Avatar** | Huruf pertama `_SESSION['fullname']`, class `bg-primary-subtle text-primary` |
+| **Menu items** | Profile (link + role), Pengaturan (`openSidePanel`), Logout (`btn-danger`) |
 
-### (7a) Signup / Login Buttons
+#### (6a) Signup / Login Buttons (Guest)
 
 | | |
 |---|---|
-| **Visibility** | Guest only (tidak login, menggantikan user dropdown) |
-| **File** | `cubeHeader.html` baris 91–97 |
-| **Style** | Signup: `btn-outline-primary`, Login: `btn-primary` |
-| **Login URL** | `/{pageID}/login?type=gov2` |
+| **Visibility** | Guest only (menggantikan user dropdown) |
+| **Baris** | `cubeHeader.html:91–97` |
+| **Signup** | `btn-outline-primary` → `/{pageID}/signup` |
+| **Login** | `btn-primary` → `/{pageID}/login?type=gov2` |
 
-## Container Structure
-
-```
-<header>
-  ├── div.d-flex                          ← (1) Sidebar Toggle
-  ├── a (notifikasi)                      ← (2) Notifikasi [login only]
-  ├── div.app-brand-sm                    ← (3) Logo Mobile [mobile only]
-  ├── a (home)                            ← (4) Home [desktop only]
-  ├── div (breadcrumb)                    ← (5) Breadcrumb [desktop only]
-  └── div.header-actions                  ← wrapper kanan
-      └── div.header-actions-container.rounded-4
-          ├── a#topbarUnitKerja           ← (6) Instansi [login only]
-          └── div.dropdown                ← (7) User / (7a) Guest buttons
-</header>
-```
-
-## Responsivitas (Breakpoint)
+### Responsivitas Header
 
 Breakpoint utama: **`lg` = 992px** (Bootstrap 5).
 
 | Komponen | Desktop (≥992px) | Mobile (<992px) |
 |----------|-----------------|-----------------|
 | Sidebar Toggle | Tampil | Tampil |
-| Notifikasi | Tampil | Tampil |
+| Notifikasi | *(hidden)* | *(hidden)* |
 | App Brand SM | Hidden | Tampil (logo) |
 | Home | Tampil (icon) | Hidden |
 | Breadcrumb | Tampil | Hidden |
 | Instansi | Icon + teks | Icon only |
 | User | Avatar + nama | Avatar only |
 
-## Side Panel
+---
 
-Topbar memicu dua side panel (offcanvas) yang didefinisikan di `cubeLayout.html`:
+## 4. Content Area
 
-| Trigger | Panel | Vue Component |
-|---------|-------|---------------|
-| Klik instansi indicator | `openSidePanel('instansi')` | `cube-instansi.vue` |
-| Klik "Pengaturan" di user dropdown | `openSidePanel('pengaturan')` | `cube-menu-settings.vue` |
+### Notification — `{% block notification %}`
 
-Mekanisme: pure DOM toggle (`display:none`) per panel view, bukan Vue reactivity. Lihat [Side Panel & Instansi](16-UnitKerja) untuk detail.
+Tepat di bawah header, sebelum page title. Default kosong — dipakai app untuk flash message atau alert.
+
+### Page Title — `{% block pagetitle %}`
+
+```html
+{% if className != 'index' %}
+<div class="px-3 mb-2">
+  {% block pagetitle %} {% endblock %}
+</div>
+{% endif %}
+```
+
+Hanya tampil jika `className != 'index'` (halaman selain landing page). Wrapper: `px-3 mb-2`. Font: `Source Serif 4` via class `.page-title`.
+
+### Content — `{% block content %}`
+
+```html
+<div class="app-body">
+  {% block content %} {% endblock %}
+</div>
+```
+
+Area utama. Semua konten app masuk di sini. Tidak ada padding bawaan dari `app-body` — app atur sendiri.
+
+---
+
+## 5. Footer — `{% block footer %}`
+
+**File:** `cubeFooter.html`
+
+```html
+<div class="app-footer">
+  <span class="small">&copy; Cyber Gov Labs | Powered by phpVB</span>
+</div>
+```
+
+Footer minimal. Selalu tampil di bawah content.
+
+---
+
+## 6. Side Panel (Offcanvas)
+
+**Lokasi:** Di dalam `#app` div, setelah `main-container`, sebelum closing `</div>` page-wrapper.
+
+**Penting:** Offcanvas HARUS di dalam `#app` agar Vue component bisa render.
+
+### Struktur
+
+```html
+<div class="offcanvas offcanvas-end" id="sidePanelOffcanvas">
+  <div class="offcanvas-header border-bottom py-2">
+    <h6 id="sidePanelLabel"></h6>
+    <button class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div id="sidePanel-instansi">        <!-- display:block (default) -->
+      <cube-instansi></cube-instansi>
+    </div>
+    <div id="sidePanel-pengaturan" style="display:none">
+      <cube-menu-settings></cube-menu-settings>
+    </div>
+  </div>
+</div>
+```
+
+### `openSidePanel(view)` — Global Function
+
+```js
+window.openSidePanel = function(view) {
+  // 1. Toggle display: tampilkan panel yang diminta, sembunyikan lainnya
+  // 2. Update title (sidePanelLabel) dengan icon + nama
+  // 3. Buka offcanvas via bootstrap.Offcanvas.getOrCreateInstance()
+};
+```
+
+Mekanisme: **pure DOM toggle** (`display:none`), bukan Vue reactivity. Ini sengaja karena `{% block js %}` override issue — lihat [Side Panel & Instansi](16-UnitKerja).
+
+### Panel Views
+
+| View | Trigger | Title | Vue Component |
+|------|---------|-------|---------------|
+| `instansi` | Klik topbar instansi / sidebar Instansi | `<i class="bi-building"> Instansi` | `cube-instansi.vue` |
+| `pengaturan` | Klik "Pengaturan" di dropdown/sidebar | `<i class="bi-gear"> Pengaturan` | `cube-menu-settings.vue` |
+
+---
+
+## 7. Vue Instance & Component Registration
+
+**Lokasi:** Bagian bawah `cubeLayout.html`
+
+```js
+window.__vueApp = new Vue({
+  el: '#app',
+  components: {
+    'cube-menu-settings': httpVueLoader('.../cube-menu-settings.vue'),
+    'cube-instansi': httpVueLoader('.../cube-instansi.vue'),
+    'gov2navbreadcrumb': httpVueLoader('.../gov2navbreadcrumb.vue'),
+    // + komponen dari app via $doc->component()
+  },
+});
+```
+
+### Default Components (selalu ada)
+
+| Tag | File | Dipakai di |
+|-----|------|------------|
+| `cube-menu-settings` | `apps/gov2option/vue/cube-menu-settings.vue` | Side panel pengaturan |
+| `cube-instansi` | `apps/gov2option/vue/cube-instansi.vue` | Side panel instansi |
+| `gov2navbreadcrumb` | `apps/components/vue/gov2navbreadcrumb.vue` | Header breadcrumb |
+
+### App Components
+
+App register komponen tambahan via controller:
+
+```php
+$doc->component('gov2option');  // register semua Vue file dari gov2option
+```
+
+Twig loop `{% for component in components %}` render tag → httpVueLoader pairs.
+
+### Custom httpVueLoader Handler — `{% block customVueLoader %}`
+
+Override handler `httpVueLoader.httpRequest` untuk:
+1. Coba load dari path app lokal (`/{appID}/vue/{component}.vue`)
+2. Cek apakah response adalah Vue SFC (`startsWith('<template')` dll)
+3. Jika bukan SFC (misal HTML error page), fallback ke URL original
+
+Block ini bisa di-override per-app jika perlu behavior berbeda.
+
+---
+
+## 8. Script Loading Order
+
+Urutan script di bagian bawah `cubeLayout.html` (setelah `</div>` page-wrapper):
+
+| # | Script | Keterangan |
+|---|--------|------------|
+| 1 | Sidebar localStorage restore | Restore state toggle sidebar |
+| 2 | `{% block customVueLoader %}` | httpVueLoader custom handler |
+| 3 | `new Vue({...})` | Inisialisasi Vue instance |
+| 4 | `{% block externalJS %}` | Slot untuk JS tambahan per-app |
+| 5 | `openSidePanel()` | Global function side panel |
+| 6 | `cube/js/custom.js` | Sidebar toggle/pin + tooltip/popover init |
+| 7 | iFrameResize guard | Auto-resize iframe jika ada `.saas-frame iframe` |
+
+### `{% block js %}`
+
+**Di dalam** `new Vue({...})`. App bisa override untuk tambah `data`, `methods`, `mounted`, dll — tapi **harus include** `el: '#app'` dan semua default components.
+
+### `{% block externalJS %}`
+
+Slot kosong setelah Vue init. Untuk load script tambahan yang perlu jalan setelah Vue siap.
+
+---
+
+## 9. Twig Block Summary
+
+| Block | Default Content | Override? | Keterangan |
+|-------|----------------|-----------|------------|
+| `head` | `cubeHead.html` | Jarang | Meta, CSS, JS |
+| `sidebar` | `cubeSideNav.html` | Ya, via `setDefaultNav()` | Menu sidebar |
+| `header` | `cubeHeader.html` | Jarang | Topbar |
+| `notification` | *(kosong)* | Ya | Flash message area |
+| `pagetitle` | *(kosong)* | Ya | Judul halaman (hidden di index) |
+| `content` | *(kosong)* | **Ya — wajib** | Konten utama app |
+| `footer` | `cubeFooter.html` | Jarang | Copyright |
+| `customVueLoader` | httpVueLoader handler | Bisa | Custom component loader |
+| `js` | Vue init + components | Hati-hati | Override = harus include semua default |
+| `externalJS` | *(kosong)* | Ya | Script tambahan post-Vue |
+
+---
+
+## 10. CSS Class Reference
+
+### Layout Classes
+
+| Class | Element | Fungsi |
+|-------|---------|--------|
+| `.page-wrapper` | `#app` | Root wrapper, juga Vue mount point |
+| `.page-wrapper.toggled` | — | Sidebar collapsed |
+| `.page-wrapper.pinned` | — | Sidebar pinned (hover expand) |
+| `.main-container` | — | Flex container sidebar + app |
+| `.sidebar-wrapper` | `#sidebar` | Sidebar nav |
+| `.app-container` | — | Area kanan (header+content+footer) |
+| `.app-header` | — | Topbar header |
+| `.app-body` | — | Content area |
+| `.app-footer` | — | Footer |
+
+### Header Classes
+
+| Class | Fungsi |
+|-------|--------|
+| `.header-actions` | Wrapper kanan (instansi + user) |
+| `.header-actions-container.rounded-4` | Container dengan rounded corner |
+| `.header-actions-avatar` | Circle avatar (huruf pertama nama) |
+| `.user-settings` | User dropdown trigger |
+| `.app-brand-sm` | Logo mobile |
+
+---
 
 ## File Terkait
 
 | File | Keterangan |
 |------|------------|
-| `core/template/cube/cubeHeader.html` | Template topbar (Twig) |
-| `core/template/cube/cubeLayout.html` | Layout utama + side panel + `openSidePanel()` JS |
-| `public/cube/js/custom.js` | Cube JS — init tooltip (`data-bs-toggle="tooltip"`) dll |
-| `apps/gov2option/vue/cube-instansi.vue` | Vue component instansi (termasuk `updateTopbar()`) |
-| `apps/gov2option/vue/cube-menu-settings.vue` | Vue component pengaturan |
+| `core/template/cube/cubeLayout.html` | Layout master + side panel + Vue init |
+| `core/template/cube/cubeHead.html` | `<head>` resources |
+| `core/template/cube/cubeHeader.html` | Topbar |
+| `core/template/cube/cubeSideNav.html` | Sidebar menu default |
+| `core/template/cube/cubeFooter.html` | Footer |
+| `public/cube/js/custom.js` | Sidebar JS + BS5 init (tooltip, popover) |
+| `public/cube/css/main.min.css` | Theme CSS |
+| `apps/gov2option/vue/cube-instansi.vue` | Side panel instansi |
+| `apps/gov2option/vue/cube-menu-settings.vue` | Side panel pengaturan |
+| `apps/components/vue/gov2navbreadcrumb.vue` | Breadcrumb component |
+
+## Lihat Juga
+
+- [Options & Services](14-Options) — Offcanvas pengaturan
+- [Pageroles](15-Pageroles) — Access control
+- [Instansi / Unit Kerja](16-UnitKerja) — Side panel instansi detail
