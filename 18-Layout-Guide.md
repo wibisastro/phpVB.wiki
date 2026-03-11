@@ -20,41 +20,8 @@ Template engine: **Twig**. Semua file di `core/template/cube/` di-resolve otomat
 
 ## Visual Overview
 
-```mermaid
-flowchart LR
-  subgraph SIDEBAR [Sidebar]
-    direction TB
-    brand[app-brand phpVB]
-    sbmenu["block sidebar\ncubeSideNav.html\n—\nDashboard · Instansi · Pengaturan"]
-    brand --> sbmenu
-  end
-
-  subgraph APP [App Container]
-    direction TB
-    header["block header · cubeHeader.html"]
-    notif["block notification"]
-    ptitle["block pagetitle"]
-    content["block content"]
-    footer["block footer · cubeFooter.html"]
-    header --> notif --> ptitle --> content --> footer
-  end
-
-  subgraph PANEL [Side Panel Offcanvas]
-    direction TB
-    p1["instansi · cube-instansi.vue"]
-    p2["pengaturan · cube-menu-settings.vue"]
-  end
-
-  SIDEBAR ~~~ APP
-  APP ~~~ PANEL
-
-  style brand fill:#5b4fb9,color:#fff
-  style header fill:#fef5ec,stroke:#e67e22
-  style content fill:#eafaf1,stroke:#27ae60
-  style footer fill:#f4f4f4,stroke:#7f8c8d
-  style PANEL fill:#eaf2f8,stroke:#2980b9
-  style SIDEBAR fill:#f0eef9,stroke:#5b4fb9
-```
+<!-- Screenshot dari halaman home di ayam.gov2.web.id — layout guide dengan label overlay -->
+![Layout Overview](images/layout-guide-overview.png)
 
 ---
 
@@ -235,21 +202,18 @@ Animasi slide (300ms) + state persistence di `custom.js`.
 
 **Desktop (≥992px, logged in):**
 
-| (1) Toggle | (2) Bell | (3) Home | (4) Breadcrumb | (5) Instansi | (6) User |
-|:---:|:---:|:---:|:---|:---|:---|
-| `≡` `⊞` | `🔔` ³ | `🏠` | Home / App / **Page** | `🏢` Kementerian XYZ | Nama User **[N]** ▾ |
+<!-- Screenshot header desktop — login state -->
+![Header Desktop](images/layout-guide-header-desktop.png)
 
 **Mobile (<992px, logged in):**
 
-| (1) Toggle | (2) Bell | (2a) Logo | (5) Instansi | (6) User |
-|:---:|:---:|:---:|:---:|:---:|
-| `≡` `⊞` | `🔔` ³ | **LOGO** | `🏢` | **[N]** ▾ |
+<!-- Screenshot header mobile — login state -->
+![Header Mobile](images/layout-guide-header-mobile.png)
 
 **Guest (belum login):**
 
-| (1) Toggle | (3) Home | (4) Breadcrumb | (6a) Auth |
-|:---:|:---:|:---|:---|
-| `≡` `⊞` | `🏠` | Home / **Page** | `[Signup]` **[Login]** |
+<!-- Screenshot header guest — tanpa login -->
+![Header Guest](images/layout-guide-header-guest.png)
 
 ### Komponen Header
 
