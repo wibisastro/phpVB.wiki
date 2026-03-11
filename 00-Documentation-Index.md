@@ -141,6 +141,14 @@ Dokumentasi lengkap layout Cube theme — semua area, Twig block, dan komponen.
 - Twig block summary, CSS class reference, script loading order
 - Side panel triggers & file terkait
 
+### [19. Error Pages](19-Error-Pages)
+Halaman error Cube theme — 404, route not found, dan error handling.
+- Jenis error dan template mapping
+- error404 (app tidak ada) vs errorRouteNotFound (route salah)
+- Flow error handling (exception → template selection)
+- README sebagai landing page per app
+- Cara membuat error page baru
+
 ## Refactoring & Release
 
 ### [11. Codebase Review](11-Codebase-Review)
