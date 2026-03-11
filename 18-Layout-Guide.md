@@ -21,37 +21,39 @@ Template engine: **Twig**. Semua file di `core/template/cube/` di-resolve otomat
 ## Visual Overview
 
 ```mermaid
-block-beta
-  columns 5
-
-  block:sidebar:1
-    columns 1
-    brand["app-brand\nphpVB"]
-    block:sbmenu
-      columns 1
-      sb1["block sidebar"]
-      sb2["cubeSideNav.html"]
-      sb3["Dashboard\nInstansi\nPengaturan"]
-    end
+flowchart LR
+  subgraph SIDEBAR [Sidebar]
+    direction TB
+    brand[app-brand phpVB]
+    sbmenu["block sidebar\ncubeSideNav.html\n—\nDashboard · Instansi · Pengaturan"]
+    brand --> sbmenu
   end
 
-  block:appcontainer:4
-    columns 1
-    header["block header — cubeHeader.html\nToggle | Bell | Home | Breadcrumb | Instansi | User"]
-    notif["block notification (kosong)"]
-    ptitle["block pagetitle (hidden jika index)"]
-    content["block content\nArea utama konten app"]
-    footer["block footer — cubeFooter.html"]
+  subgraph APP [App Container]
+    direction TB
+    header["block header · cubeHeader.html"]
+    notif["block notification"]
+    ptitle["block pagetitle"]
+    content["block content"]
+    footer["block footer · cubeFooter.html"]
+    header --> notif --> ptitle --> content --> footer
   end
 
-  sidepanel["Side Panel Offcanvas — instansi (cube-instansi.vue) · pengaturan (cube-menu-settings.vue)"]:5
+  subgraph PANEL [Side Panel Offcanvas]
+    direction TB
+    p1["instansi · cube-instansi.vue"]
+    p2["pengaturan · cube-menu-settings.vue"]
+  end
+
+  SIDEBAR ~~~ APP
+  APP ~~~ PANEL
 
   style brand fill:#5b4fb9,color:#fff
   style header fill:#fef5ec,stroke:#e67e22
   style content fill:#eafaf1,stroke:#27ae60
   style footer fill:#f4f4f4,stroke:#7f8c8d
-  style sidepanel fill:#eaf2f8,stroke:#2980b9
-  style sidebar fill:#f0eef9,stroke:#5b4fb9
+  style PANEL fill:#eaf2f8,stroke:#2980b9
+  style SIDEBAR fill:#f0eef9,stroke:#5b4fb9
 ```
 
 ---
@@ -233,59 +235,21 @@ Animasi slide (300ms) + state persistence di `custom.js`.
 
 **Desktop (≥992px, logged in):**
 
-```mermaid
-block-beta
-  columns 12
-  toggle["(1)\n≡ ⊞"]:1
-  bell["(2)\n🔔³"]:1
-  home["(3)\n🏠"]:1
-  breadcrumb["(4) Breadcrumb\nHome / App / Page"]:4
-  instansi["(5) Instansi\n🏢 Kementerian XYZ"]:3
-  user["(6) User\nNama User [N]"]:2
-
-  style toggle fill:#eee,stroke:#999
-  style bell fill:#eee,stroke:#999
-  style home fill:#fff,stroke:#5b4fb9,color:#5b4fb9
-  style breadcrumb fill:#fff,stroke:#ccc
-  style instansi fill:#f0eef9,stroke:#5b4fb9
-  style user fill:#f0eef9,stroke:#5b4fb9
-```
+| (1) Toggle | (2) Bell | (3) Home | (4) Breadcrumb | (5) Instansi | (6) User |
+|:---:|:---:|:---:|:---|:---|:---|
+| `≡` `⊞` | `🔔` ³ | `🏠` | Home / App / **Page** | `🏢` Kementerian XYZ | Nama User **[N]** ▾ |
 
 **Mobile (<992px, logged in):**
 
-```mermaid
-block-beta
-  columns 7
-  toggle["(1)\n≡ ⊞"]:1
-  bell["(2)\n🔔³"]:1
-  logo["(2a)\nLOGO"]:2
-  inst["(5)\n🏢"]:1
-  avatar["(6)\n[N]"]:2
-
-  style toggle fill:#eee,stroke:#999
-  style bell fill:#eee,stroke:#999
-  style logo fill:#5b4fb9,color:#fff
-  style inst fill:#f0eef9,stroke:#5b4fb9
-  style avatar fill:#d4cfef,stroke:#5b4fb9,color:#5b4fb9
-```
+| (1) Toggle | (2) Bell | (2a) Logo | (5) Instansi | (6) User |
+|:---:|:---:|:---:|:---:|:---:|
+| `≡` `⊞` | `🔔` ³ | **LOGO** | `🏢` | **[N]** ▾ |
 
 **Guest (belum login):**
 
-```mermaid
-block-beta
-  columns 10
-  toggle["(1)\n≡ ⊞"]:1
-  home["(3)\n🏠"]:1
-  breadcrumb["(4) Breadcrumb\nHome / Page"]:4
-  signup["Signup"]:2
-  login["Login"]:2
-
-  style toggle fill:#eee,stroke:#999
-  style home fill:#fff,stroke:#5b4fb9,color:#5b4fb9
-  style breadcrumb fill:#fff,stroke:#ccc
-  style signup fill:#fff,stroke:#5b4fb9,color:#5b4fb9
-  style login fill:#5b4fb9,color:#fff
-```
+| (1) Toggle | (3) Home | (4) Breadcrumb | (6a) Auth |
+|:---:|:---:|:---|:---|
+| `≡` `⊞` | `🏠` | Home / **Page** | `[Signup]` **[Login]** |
 
 ### Komponen Header
 
