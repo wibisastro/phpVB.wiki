@@ -20,7 +20,9 @@ Template engine: **Twig**. Semua file di `core/template/cube/` di-resolve otomat
 
 ## Visual Overview
 
-<img width="828" height="529" alt="image" src="https://github.com/user-attachments/assets/2838d3cd-3897-4496-b41d-5698b00d7274" />
+<img width="828" height="529" alt="Layout Overview" src="https://github.com/user-attachments/assets/2838d3cd-3897-4496-b41d-5698b00d7274" />
+
+**Side Panel Offcanvas** — floating `offcanvas-end`, di dalam `#app`. Views: `instansi` (cube-instansi.vue) · `pengaturan` (cube-menu-settings.vue). Toggle via `openSidePanel(view)`.
 
 ---
 
@@ -201,18 +203,21 @@ Animasi slide (300ms) + state persistence di `custom.js`.
 
 **Desktop (≥992px, logged in):**
 
-<!-- Screenshot header desktop — login state -->
-![Header Desktop](images/layout-guide-header-desktop.png)
+| (1) Toggle | (2) Bell | (3) Home | (4) Breadcrumb | (5) Instansi | (6) User |
+|:---:|:---:|:---:|:---|:---|:---|
+| `≡` `⊞` | `🔔` ³ | `🏠` | Home / App / **Page** | `🏢` Kementerian XYZ | Nama User **[U]** ▾ |
 
 **Mobile (<992px, logged in):**
 
-<!-- Screenshot header mobile — login state -->
-![Header Mobile](images/layout-guide-header-mobile.png)
+| (1) Toggle | (2) Bell | (2a) Logo | (5) Instansi | (6) User |
+|:---:|:---:|:---:|:---:|:---:|
+| `≡` `⊞` | `🔔` ³ | **LOGO** | `🏢` | **[U]** ▾ |
 
 **Guest (belum login):**
 
-<!-- Screenshot header guest — tanpa login -->
-![Header Guest](images/layout-guide-header-guest.png)
+| (1) Toggle | (3) Home | (4) Breadcrumb | (6a) Auth |
+|:---:|:---:|:---|:---|
+| `≡` `⊞` | `🏠` | Home / **Page** | `[Signup]` **[Login]** |
 
 ### Komponen Header
 
@@ -529,6 +534,35 @@ Slot kosong setelah Vue init. Untuk load script tambahan yang perlu jalan setela
 | `apps/gov2option/vue/cube-instansi.vue` | Side panel instansi |
 | `apps/gov2option/vue/cube-menu-settings.vue` | Side panel pengaturan |
 | `apps/components/vue/gov2navbreadcrumb.vue` | Breadcrumb component |
+
+## 11. Markdown Renderer
+
+Library `league/commonmark` (GFM) untuk render file `.md` ke HTML.
+
+### Class
+
+| Class | File | Fungsi |
+|-------|------|--------|
+| `Gov2lib\markdown` | `core/lib/markdown.php` | Static: `render($string)`, `renderFile($path)` |
+| `Gov2lib\MarkdownExtension` | `core/lib/MarkdownExtension.php` | Twig filter `\|markdown` |
+
+### Penggunaan di Controller
+
+```php
+$doc->body("readmeHtml", \Gov2lib\markdown::renderFile(__DIR__ . '/README.md'));
+```
+
+### Penggunaan di Twig Template
+
+```twig
+{{ readmeHtml|raw }}
+{# atau langsung dari string: #}
+{{ markdownString|markdown }}
+```
+
+Extension diregister otomatis di `core/init/template.php`.
+
+---
 
 ## Lihat Juga
 
