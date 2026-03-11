@@ -8,19 +8,82 @@ phpVB menampilkan halaman error sesuai jenis kesalahan dengan HTTP status code s
 
 ## HTTP Status Code dan Template
 
-| HTTP | Template | Error Internal | Kapan Muncul |
-|------|----------|---------------|-------------|
-| **401** | `error401.html` | — | Belum login (siap pakai, belum aktif) |
-| **403** | `error403.html` | `Forbidden` | Akses pageID reserved (`doc`, `self`) |
-| **404** | `error404.html` | `RouterConfigFileNotExist` | App tidak punya `route.xml` |
-| **404** | `error404.html` | `ControllerClassNotExist` | Controller class tidak ditemukan |
-| **404** | `error404.html` | `RouteNotFound` | URL tidak match route terdaftar |
-| **404** | `error404.html` | `MethodNotExist` | Method tidak ada di controller |
-| **500** | `error500.html` | `UnConfiguredDomain` | Domain belum dikonfigurasi |
-| **500** | `error500.html` | `InvalidConfigFile` | Config XML corrupt |
-| **500** | `error500.html` | `ConfigFileNotExist` | File config tidak ada |
-| — | `errorBody.html` | `NotLogin` | User belum login (redirect ke login form) |
-| — | `errorBody.html` | Lainnya | Error umum |
+### 401 Unauthorized — Belum Login
+
+| Error Internal | Kapan Muncul |
+|---------------|-------------|
+| `NotLogin` | User belum login |
+
+Template `error401.html` siap pakai. Saat ini `NotLogin` masih menggunakan flow redirect ke login form (`document.php`), HTTP code 401 sudah dikirim.
+
+### 403 Forbidden — Akses Ditolak
+
+| Error Internal | Kapan Muncul |
+|---------------|-------------|
+| `Forbidden` | Akses pageID reserved (`doc`, `self`) |
+| `Unauthorized` | Hak akses tidak mencukupi |
+
+### 404 Not Found — Tidak Ditemukan
+
+| Error Internal | Kapan Muncul |
+|---------------|-------------|
+| `RouterConfigFileNotExist` | App tidak punya `route.xml` |
+| `ControllerClassNotExist` | Controller class tidak ditemukan |
+| `RouteNotFound` | URL tidak match route terdaftar |
+| `MethodNotExist` | Method tidak ada di controller |
+| `FunctionNotExist` | Function handler tidak ditemukan |
+
+### 409 Conflict — Data Duplikat
+
+| Error Internal | Kapan Muncul |
+|---------------|-------------|
+| `AlreadyTagged` | Data sudah pernah di-tag/submit |
+
+Belum punya template Cube khusus — menggunakan `errorBody.html`.
+
+### 422 Unprocessable Entity — Validasi Gagal
+
+| Error Internal | Kapan Muncul |
+|---------------|-------------|
+| `ErrToken` | Token tidak valid |
+| `ErrKeyRequest` | API key request error |
+| `ErrKeyResponse` | API key response error |
+| `IlegalAudience` | JWT audience tidak sesuai |
+| `InvalidDomain` | Domain tidak valid |
+| `UnlistedDomain` | Domain tidak terdaftar |
+
+### 500 Internal Server Error — Kesalahan Server
+
+| Error Internal | Kapan Muncul |
+|---------------|-------------|
+| `UnConfiguredDomain` | Domain belum dikonfigurasi |
+| `InvalidConfigFile` | Config XML corrupt |
+| `ConfigFileNotExist` | File config tidak ada |
+| `InvalidRouterConfigFile` | Router config XML corrupt |
+| `DatabaseError` | Error query database |
+| `DatabaseConnection` | Koneksi DB gagal |
+| `CannotConnectDSN` | DSN tidak bisa connect |
+| `DBLinkError` | DB link error |
+| `DBQueryError` | DB query error |
+| `NoDSNConfigFile` | File dsnSource.xml tidak ada |
+| `InvalidDSNConfigFile` | File dsnSource.xml corrupt |
+| `DSNEntryNotFound` | Entry DSN tidak ditemukan |
+| `DSNShareFileNotExist` | File DSN share tidak ada |
+| `InvalidDSNShareFile` | File DSN share corrupt |
+| `TableConfigFileNotExist` | File dbTables.xml tidak ada |
+| `InvalidTableConfigFile` | File dbTables.xml corrupt |
+| `TableShareFileNotExist` | File table share tidak ada |
+| `InvalidTableShareFile` | File table share corrupt |
+| `SuperUserShareFileNotExist` | File superuser share tidak ada |
+| `InvalidSuperuserShareFile` | File superuser share corrupt |
+
+### 503 Service Unavailable — Layanan Tidak Tersedia
+
+| Error Internal | Kapan Muncul |
+|---------------|-------------|
+| `Maintenance` | Sistem dalam pemeliharaan |
+| `WrongTime` | Di luar jam operasional |
+| `Closed` | Layanan ditutup sementara |
 
 ## Template Cube
 
@@ -56,6 +119,17 @@ Tombol navigasi juga otomatis menyesuaikan:
 - **App tidak ada** → "Kembali ke Beranda" (link ke `/`)
 - **Route/method salah** → "Kembali ke {pageID}" (link ke `/{pageID}`)
 
+### error422.html — 422 Unprocessable Entity
+
+```
+422
+Data Tidak Valid
+Permintaan tidak dapat diproses karena data tidak valid.
+[Kembali]
+```
+
+Di stage non-prod, detail error ditampilkan.
+
 ### error500.html — 500 Internal Server Error
 
 ```
@@ -65,6 +139,17 @@ Terjadi masalah konfigurasi pada server.
 ```
 
 Di stage `dev` dan `local`, detail error ditampilkan. Di `prod`, hanya pesan umum.
+
+### error503.html — 503 Service Unavailable
+
+```
+503
+Layanan Tidak Tersedia
+Sistem sedang dalam pemeliharaan / Di luar jam operasional / Layanan ditutup sementara.
+[Kembali ke Beranda]
+```
+
+Pesan otomatis menyesuaikan berdasarkan jenis: `Maintenance`, `WrongTime`, atau `Closed`.
 
 ## Flow Error Handling
 
@@ -86,21 +171,15 @@ $doc->exceptionHandler($e->getMessage());
 ### 3. Template Selection + HTTP Status
 
 ```php
-// core/init/template.php
-if ($doc->error['Forbidden']) {
-    http_response_code(403);
-    $doc->baseBody = "error403.html";
-} else if ($doc->error['RouterConfigFileNotExist'] || $doc->error['ControllerClassNotExist']
-        || $doc->error['RouteNotFound'] || $doc->error['MethodNotExist']) {
-    http_response_code(404);
-    $doc->baseBody = "error404.html";
-} else if ($doc->error['UnConfiguredDomain'] || $doc->error['InvalidConfigFile']
-        || $doc->error['ConfigFileNotExist']) {
-    http_response_code(500);
-    $doc->baseBody = "error500.html";
-} else {
-    $doc->baseBody = "errorBody.html";
-}
+// core/init/template.php (ringkasan)
+if ($doc->error['NotLogin'])          → 401
+if ($doc->error['Forbidden'] || ...)  → 403, error403.html
+if ($doc->error['RouteNotFound'] ...) → 404, error404.html
+if ($doc->error['AlreadyTagged'])     → 409
+if ($doc->error['ErrToken'] || ...)   → 422, error422.html
+if ($doc->error['DatabaseError'] ...) → 500, error500.html
+if ($doc->error['Maintenance'] || ..) → 503, error503.html
+else                                  → errorBody.html
 ```
 
 ### 4. Twig Template Resolution
@@ -114,17 +193,17 @@ Template Cube otomatis diprioritaskan.
 
 ## File Template
 
-| File | Lokasi | Keterangan |
-|------|--------|-----------|
-| `error401.html` | `cube/` | 401 — belum aktif |
-| `error403.html` | `cube/` | 403 — Forbidden |
-| `error404.html` | `cube/` | 404 — unified not found |
-| `error500.html` | `cube/` | 500 — server error |
-| `errorBody.html` | `general/` | Layout error umum (legacy) |
-| `errorMessage.html` | `cube/` | Komponen pesan error (Bootstrap alert) |
-| `error402.html` | `general/` | Legacy — tidak dipakai lagi |
-| `error404.html` | `general/` | Legacy fallback |
-| `error500.html` | `general/` | Legacy fallback |
+| File | Lokasi | HTTP | Keterangan |
+|------|--------|------|-----------|
+| `error401.html` | `cube/` | 401 | Unauthorized (siap pakai, belum aktif) |
+| `error403.html` | `cube/` | 403 | Forbidden — akses ditolak |
+| `error404.html` | `cube/` | 404 | Not Found — unified (app/route/method) |
+| `error422.html` | `cube/` | 422 | Unprocessable Entity — validasi gagal |
+| `error500.html` | `cube/` | 500 | Internal Server Error — config/database |
+| `error503.html` | `cube/` | 503 | Service Unavailable — maintenance |
+| `errorBody.html` | `general/` | — | Layout error umum (legacy fallback) |
+| `errorMessage.html` | `cube/` | — | Komponen pesan error (Bootstrap alert) |
+| `error402.html` | `general/` | — | Legacy — tidak dipakai lagi |
 
 ## README sebagai Landing Page
 
