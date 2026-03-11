@@ -20,55 +20,39 @@ Template engine: **Twig**. Semua file di `core/template/cube/` di-resolve otomat
 
 ## Visual Overview
 
-<div style="border:2px solid #333; border-radius:8px; padding:8px; font-family:sans-serif; font-size:13px; max-width:720px; background:#f8f9fa">
-  <div style="text-align:center; color:#666; font-size:11px; margin-bottom:6px">cubeLayout.html</div>
-  <div style="display:flex; gap:4px">
-    <!-- Sidebar -->
-    <div style="width:180px; min-width:180px; border:2px solid #5b4fb9; border-radius:6px; padding:8px; background:#f0eef9">
-      <div style="background:#5b4fb9; color:#fff; border-radius:4px; padding:6px 8px; font-weight:600; font-size:12px; margin-bottom:8px">
-        phpVB<br><span style="font-size:10px; font-weight:400">app-brand</span>
-      </div>
-      <div style="border:1px dashed #5b4fb9; border-radius:4px; padding:6px; font-size:11px; color:#5b4fb9; min-height:200px">
-        {% block sidebar %}<br>
-        <span style="font-size:10px; color:#888">cubeSideNav.html</span>
-        <div style="margin-top:8px; font-size:11px; color:#333">
-          - Dashboard<br>- Instansi<br>- Pengaturan
-        </div>
-      </div>
-    </div>
-    <!-- App Container -->
-    <div style="flex:1; display:flex; flex-direction:column; gap:4px">
-      <!-- Header -->
-      <div style="border:2px solid #e67e22; border-radius:6px; padding:8px; background:#fef5ec; font-size:11px">
-        <strong style="color:#e67e22">{% block header %}</strong> — cubeHeader.html<br>
-        <span style="color:#888">Toggle | Bell | Home | Breadcrumb | Instansi | User</span>
-      </div>
-      <!-- Notification -->
-      <div style="border:1px dashed #999; border-radius:4px; padding:4px 8px; font-size:10px; color:#999; background:#fff">
-        {% block notification %} <span style="color:#bbb">— kosong</span>
-      </div>
-      <!-- Page Title -->
-      <div style="border:1px dashed #999; border-radius:4px; padding:4px 8px; font-size:10px; color:#999; background:#fff">
-        {% block pagetitle %} <span style="color:#bbb">— hidden jika className == 'index'</span>
-      </div>
-      <!-- Content -->
-      <div style="border:2px solid #27ae60; border-radius:6px; padding:12px 8px; background:#eafaf1; font-size:11px; flex:1; min-height:120px">
-        <strong style="color:#27ae60">{% block content %}</strong><br>
-        <span style="color:#888">Area utama konten app (app-body)</span>
-      </div>
-      <!-- Footer -->
-      <div style="border:2px solid #7f8c8d; border-radius:6px; padding:6px 8px; background:#f4f4f4; font-size:11px">
-        <strong style="color:#7f8c8d">{% block footer %}</strong> — cubeFooter.html<br>
-        <span style="color:#aaa">&copy; Cyber Gov Labs | Powered by phpVB</span>
-      </div>
-    </div>
-  </div>
-  <!-- Side Panel -->
-  <div style="margin-top:6px; border:2px solid #2980b9; border-radius:6px; padding:6px 8px; background:#eaf2f8; font-size:11px">
-    <strong style="color:#2980b9">Side Panel Offcanvas</strong> (offcanvas-end, di dalam #app)<br>
-    <span style="color:#555">- instansi &rarr; cube-instansi.vue &nbsp;&nbsp; - pengaturan &rarr; cube-menu-settings.vue</span>
-  </div>
-</div>
+```mermaid
+block-beta
+  columns 5
+
+  block:sidebar:1
+    columns 1
+    brand["app-brand\nphpVB"]
+    block:sbmenu
+      columns 1
+      sb1["block sidebar"]
+      sb2["cubeSideNav.html"]
+      sb3["Dashboard\nInstansi\nPengaturan"]
+    end
+  end
+
+  block:appcontainer:4
+    columns 1
+    header["block header — cubeHeader.html\nToggle | Bell | Home | Breadcrumb | Instansi | User"]
+    notif["block notification (kosong)"]
+    ptitle["block pagetitle (hidden jika index)"]
+    content["block content\nArea utama konten app"]
+    footer["block footer — cubeFooter.html"]
+  end
+
+  sidepanel["Side Panel Offcanvas — instansi (cube-instansi.vue) · pengaturan (cube-menu-settings.vue)"]:5
+
+  style brand fill:#5b4fb9,color:#fff
+  style header fill:#fef5ec,stroke:#e67e22
+  style content fill:#eafaf1,stroke:#27ae60
+  style footer fill:#f4f4f4,stroke:#7f8c8d
+  style sidepanel fill:#eaf2f8,stroke:#2980b9
+  style sidebar fill:#f0eef9,stroke:#5b4fb9
+```
 
 ---
 
@@ -249,92 +233,59 @@ Animasi slide (300ms) + state persistence di `custom.js`.
 
 **Desktop (≥992px, logged in):**
 
-<div style="max-width:720px; border:2px solid #e67e22; border-radius:8px; background:#fef5ec; padding:10px 12px; font-family:sans-serif; font-size:13px; display:flex; align-items:center; gap:12px">
-  <div style="display:flex; gap:4px; border-right:1px solid #ddd; padding-right:10px">
-    <span style="background:#eee; border-radius:4px; padding:4px 6px; font-size:16px" title="toggle-sidebar">&#9776;</span>
-    <span style="background:#eee; border-radius:4px; padding:4px 6px; font-size:14px" title="pin-sidebar">&#8862;</span>
-  </div>
-  <div style="border-right:1px solid #ddd; padding-right:10px; position:relative">
-    <span style="font-size:16px" title="notifikasi">&#128276;</span>
-    <span style="position:absolute; top:-4px; right:6px; background:#dc3545; color:#fff; border-radius:50%; font-size:9px; padding:1px 4px">3</span>
-  </div>
-  <div style="border-right:1px solid #ddd; padding-right:10px">
-    <span style="color:#5b4fb9; font-size:16px" title="home">&#8962;</span>
-  </div>
-  <div style="flex:1; color:#888; font-size:12px">
-    <span style="color:#333">Home</span> / <span style="color:#333">App</span> / <span style="color:#5b4fb9">Page</span>
-  </div>
-  <div style="display:flex; align-items:center; gap:6px; background:#f0eef9; border-radius:20px; padding:4px 12px; border-right:1px solid #ddd">
-    <span style="font-size:14px">&#127963;</span>
-    <span style="font-size:12px; max-width:140px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis">Kementerian XYZ</span>
-  </div>
-  <div style="display:flex; align-items:center; gap:6px">
-    <span style="font-size:12px; color:#333">Nama User</span>
-    <span style="background:#d4cfef; color:#5b4fb9; font-weight:700; border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-size:13px">N</span>
-  </div>
-</div>
-<div style="font-size:11px; color:#888; max-width:720px; display:flex; gap:8px; margin-top:2px; padding:0 12px">
-  <span>(1) Toggle</span>
-  <span>(2) Notifikasi</span>
-  <span>(3) Home</span>
-  <span>(4) Breadcrumb</span>
-  <span>(5) Instansi</span>
-  <span>(6) User Dropdown</span>
-</div>
+```mermaid
+block-beta
+  columns 12
+  toggle["(1)\n≡ ⊞"]:1
+  bell["(2)\n🔔³"]:1
+  home["(3)\n🏠"]:1
+  breadcrumb["(4) Breadcrumb\nHome / App / Page"]:4
+  instansi["(5) Instansi\n🏢 Kementerian XYZ"]:3
+  user["(6) User\nNama User [N]"]:2
 
-<br>
+  style toggle fill:#eee,stroke:#999
+  style bell fill:#eee,stroke:#999
+  style home fill:#fff,stroke:#5b4fb9,color:#5b4fb9
+  style breadcrumb fill:#fff,stroke:#ccc
+  style instansi fill:#f0eef9,stroke:#5b4fb9
+  style user fill:#f0eef9,stroke:#5b4fb9
+```
 
 **Mobile (<992px, logged in):**
 
-<div style="max-width:420px; border:2px solid #e67e22; border-radius:8px; background:#fef5ec; padding:8px 10px; font-family:sans-serif; font-size:13px; display:flex; align-items:center; gap:8px">
-  <div style="display:flex; gap:4px; border-right:1px solid #ddd; padding-right:8px">
-    <span style="background:#eee; border-radius:4px; padding:4px 6px; font-size:14px">&#9776;</span>
-    <span style="background:#eee; border-radius:4px; padding:4px 6px; font-size:12px">&#8862;</span>
-  </div>
-  <div style="border-right:1px solid #ddd; padding-right:8px; position:relative">
-    <span style="font-size:14px">&#128276;</span>
-    <span style="position:absolute; top:-4px; right:4px; background:#dc3545; color:#fff; border-radius:50%; font-size:8px; padding:1px 3px">3</span>
-  </div>
-  <div style="flex:1; text-align:center">
-    <span style="background:#5b4fb9; color:#fff; border-radius:4px; padding:2px 8px; font-size:11px; font-weight:600">LOGO</span>
-  </div>
-  <div style="border-left:1px solid #ddd; padding-left:8px">
-    <span style="font-size:14px">&#127963;</span>
-  </div>
-  <div>
-    <span style="background:#d4cfef; color:#5b4fb9; font-weight:700; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:12px">N</span>
-  </div>
-</div>
-<div style="font-size:11px; color:#888; max-width:420px; display:flex; gap:8px; margin-top:2px; padding:0 10px">
-  <span>(1)</span> <span>(2)</span> <span>(2a) Logo</span> <span>(5) icon</span> <span>(6) avatar</span>
-</div>
+```mermaid
+block-beta
+  columns 7
+  toggle["(1)\n≡ ⊞"]:1
+  bell["(2)\n🔔³"]:1
+  logo["(2a)\nLOGO"]:2
+  inst["(5)\n🏢"]:1
+  avatar["(6)\n[N]"]:2
 
-<br>
+  style toggle fill:#eee,stroke:#999
+  style bell fill:#eee,stroke:#999
+  style logo fill:#5b4fb9,color:#fff
+  style inst fill:#f0eef9,stroke:#5b4fb9
+  style avatar fill:#d4cfef,stroke:#5b4fb9,color:#5b4fb9
+```
 
 **Guest (belum login):**
 
-<div style="max-width:720px; border:2px solid #e67e22; border-radius:8px; background:#fef5ec; padding:10px 12px; font-family:sans-serif; font-size:13px; display:flex; align-items:center; gap:12px">
-  <div style="display:flex; gap:4px; border-right:1px solid #ddd; padding-right:10px">
-    <span style="background:#eee; border-radius:4px; padding:4px 6px; font-size:16px">&#9776;</span>
-    <span style="background:#eee; border-radius:4px; padding:4px 6px; font-size:14px">&#8862;</span>
-  </div>
-  <div style="border-right:1px solid #ddd; padding-right:10px">
-    <span style="color:#5b4fb9; font-size:16px">&#8962;</span>
-  </div>
-  <div style="flex:1; color:#888; font-size:12px">
-    <span style="color:#333">Home</span> / <span style="color:#5b4fb9">Page</span>
-  </div>
-  <div style="display:flex; gap:6px">
-    <span style="border:1px solid #5b4fb9; color:#5b4fb9; border-radius:4px; padding:3px 10px; font-size:12px">Signup</span>
-    <span style="background:#5b4fb9; color:#fff; border-radius:4px; padding:3px 10px; font-size:12px">Login</span>
-  </div>
-</div>
-<div style="font-size:11px; color:#888; max-width:720px; display:flex; gap:8px; margin-top:2px; padding:0 12px">
-  <span>(1) Toggle</span>
-  <span>(3) Home</span>
-  <span>(4) Breadcrumb</span>
-  <span>(6a) Signup / Login</span>
-</div>
+```mermaid
+block-beta
+  columns 10
+  toggle["(1)\n≡ ⊞"]:1
+  home["(3)\n🏠"]:1
+  breadcrumb["(4) Breadcrumb\nHome / Page"]:4
+  signup["Signup"]:2
+  login["Login"]:2
+
+  style toggle fill:#eee,stroke:#999
+  style home fill:#fff,stroke:#5b4fb9,color:#5b4fb9
+  style breadcrumb fill:#fff,stroke:#ccc
+  style signup fill:#fff,stroke:#5b4fb9,color:#5b4fb9
+  style login fill:#5b4fb9,color:#fff
+```
 
 ### Komponen Header
 
