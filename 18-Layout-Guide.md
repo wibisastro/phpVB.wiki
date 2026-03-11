@@ -20,8 +20,7 @@ Template engine: **Twig**. Semua file di `core/template/cube/` di-resolve otomat
 
 ## Visual Overview
 
-<!-- Screenshot dari halaman home di ayam.gov2.web.id — layout guide dengan label overlay -->
-![Layout Overview](images/layout-guide-overview.png)
+<img width="828" height="529" alt="image" src="https://github.com/user-attachments/assets/2838d3cd-3897-4496-b41d-5698b00d7274" />
 
 ---
 
