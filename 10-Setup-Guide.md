@@ -4,7 +4,50 @@ Panduan instalasi dan konfigurasi phpVB untuk development environment.
 
 ---
 
-## Prasyarat
+## Setup via Claude Code (Recommended)
+
+Jika di server sudah tersedia **Claude Code**, cukup minta Claude Code yang menjalankan seluruh proses setup. Claude Code sudah punya instruksi lengkap dan akan menanyakan informasi yang diperlukan (domain, database credentials, stage).
+
+**Cara pakai:**
+
+```bash
+claude
+# Lalu ketik: "install phpVB di server ini"
+```
+
+Claude Code akan membaca file-file panduan berikut secara otomatis:
+
+| File | Isi |
+|------|-----|
+| `CLAUDE_PHPVB.md` | Panduan install & update framework (langkah 0-5, error reference) |
+| `CLAUDE_APPS.md` | Panduan install & update aplikasi pihak ketiga di `apps/` |
+| `core/scripts/_dsnSource.dev.xml` | Template koneksi database |
+| `core/scripts/_htaccess` | Template Apache rewrite rules |
+| `core/scripts/_config.dev.xml` | Template config per-stage |
+| `core/config/index.php` | Logika penentuan STAGE dari domain |
+| `core/lib/dsnSource.php` | Logika koneksi database (format tag XML) |
+
+**Permission yang dibutuhkan:**
+
+- **Read/write** ke folder `phpVB/` (untuk membuat file config, dsnSource, .htaccess)
+- **Execute** `composer install` (untuk install dependencies)
+- **MySQL access** (untuk setup database — Claude Code akan minta credentials)
+- **Apache config** (opsional — jika perlu buat VirtualHost, butuh sudo)
+
+**Yang akan dilakukan Claude Code:**
+
+1. Tanya domain, stage, dan database credentials
+2. Jalankan `composer install`
+3. Daftarkan domain di `config.{STAGE}.xml`
+4. Buat `public/.htaccess` dari template
+5. Buat `dsnSource.{STAGE}.xml` untuk semua app yang butuh DB
+6. Verifikasi instalasi
+
+> Jika tidak pakai Claude Code, ikuti panduan manual di bawah.
+
+---
+
+## Prasyarat (Manual Setup)
 
 - PHP >= 8.4
 - MySQL/MariaDB
