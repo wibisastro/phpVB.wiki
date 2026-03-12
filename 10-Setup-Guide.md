@@ -9,8 +9,7 @@ Panduan instalasi dan konfigurasi phpVB untuk development environment.
 - PHP >= 8.4
 - MySQL/MariaDB
 - Apache dengan mod_rewrite
-- Composer
-- 7-Zip (Windows only)
+- Composer 2.x
 
 ---
 
@@ -43,15 +42,24 @@ cd C:/laragon/www/phpVB
 composer install
 ```
 
-### 4. Konfigurasi MeekroDB
+> **Note:** Tidak perlu edit file vendor apapun. MeekroDB v2.5.2 sudah kompatibel dengan PHP 8.4 out-of-the-box.
 
-Tambahkan 3 baris berikut ke file `vendor/sergeytsalkov/meekrodb/db.class.php` di sekitar baris 92:
+### 4. Buat public/.htaccess
 
-```php
-# gov2 conf
-public static $error_handler;
-public static $throw_exception_on_error;
-public static $throw_exception_on_nonsql_error;
+File `public/.htaccess` di-gitignore, harus dibuat manual. Copy dari template:
+
+```bash
+copy core\scripts\_htaccess public\.htaccess
+```
+
+Isi file:
+
+```apache
+RewriteEngine on
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)$ index.php/$1 [NC,L]
 ```
 
 ### 5. Setup Database
@@ -59,24 +67,83 @@ public static $throw_exception_on_nonsql_error;
 Buat database di MySQL, lalu import schema:
 
 ```bash
-mysql -u root -p < apps/home/sql/sql.sql
+mysql -u root -p -e "CREATE DATABASE gov2_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql -u root -p gov2_dev < apps/home/sql/sql.sql
 ```
 
-### 6. Konfigurasi DSN
+### 6. Konfigurasi Domain (STAGE)
 
-Edit file `apps/home/xml/dsnSource.local.xml` dan sesuaikan credential:
+STAGE ditentukan secara dinamis dari `core/config/index.php` dengan mencocokkan `$_SERVER["SERVER_NAME"]` terhadap tag `<domain>` di file `config.{STAGE}.xml`.
+
+Edit `core/config/config.dev.xml` (atau buat dari template `core/scripts/_config.dev.xml`), tambahkan domain di blok `<domain>`:
 
 ```xml
-<dsn>
-  <name>master</name>
-  <host>localhost</host>
-  <user>root</user>
-  <pass>password_anda</pass>
-  <db>gov2core</db>
-</dsn>
+<domain>
+    <gov2core.local>home</gov2core.local>
+</domain>
 ```
 
-### 7. Setup Domain Lokal
+Value `home` = app default yang diload saat domain diakses.
+
+**Jika pakai stage `local`**: pastikan `local` ada di array `$stages` di `core/config/index.php` line 13:
+
+```php
+$stages = array('local', 'dev');
+```
+
+Dan file `config.local.xml` harus ada di `core/config/`.
+
+### 7. Konfigurasi DSN (Database Connection)
+
+File `dsnSource.{STAGE}.xml` di-gitignore (`**/dsn*.xml`), harus dibuat manual.
+
+Copy template dan edit:
+
+```bash
+copy core\scripts\_dsnSource.dev.xml apps\home\xml\dsnSource.dev.xml
+```
+
+Edit file — ganti placeholder sesuai database:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<list>
+	<dsn>
+		<name>master</name>
+		<host>localhost</host>
+		<user>root</user>
+		<pass>password_anda</pass>
+		<db>gov2_dev</db>
+	</dsn>
+	<dsn>
+		<name>gov2core.local</name>
+		<host>localhost</host>
+		<user>root</user>
+		<pass>password_anda</pass>
+		<db>gov2_dev</db>
+	</dsn>
+</list>
+```
+
+**Penting**:
+- Root element: `<list>` (bukan `<dsn>`)
+- Tag: `<name>`, `<host>`, `<user>`, `<pass>`, `<db>` (bukan `<hostname>`, `<username>`, dll)
+- **Harus 2 entry**: `master` + hostname domain (harus persis sama dengan tag di `<domain>` config XML)
+- **Jangan commit** file ini
+
+Untuk app lain yang pakai database sama, buat file share:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<list>
+  <share>home</share>
+</list>
+```
+
+Simpan di `apps/{appID}/xml/dsnSource.dev.xml` untuk setiap app yang butuh DB:
+`gov2login`, `gov2wilayah`, `gov2instansi`, `gov2option`, `gov2survey`, `gov2pipe`, `components`.
+
+### 8. Setup Domain Lokal
 
 Tambahkan entry di `C:\Windows\System32\drivers\etc\hosts`:
 
@@ -101,7 +168,7 @@ Buat konfigurasi VirtualHost Apache:
 
 > Di Laragon, VirtualHost biasanya otomatis dibuat. Cek di Menu > Apache > sites-enabled.
 
-### 8. Jalankan
+### 9. Jalankan
 
 Restart Apache, lalu buka `http://gov2core.local` di browser.
 
@@ -165,35 +232,58 @@ sudo apt install php8.4-{common,cli,fpm,mbstring,xml,zip,curl,gd,mysqli}
 sudo phpenmod -v 8.4 -s ALL *
 ```
 
-### 5. Clone Repository
+### 5. Clone & Install Dependencies
 
 ```bash
 cd /var/www
-git clone https://github.com/anggunwibowo/phpVB.git
+git clone https://github.com/wibisastro/phpVB.git
 cd phpVB
 composer install
 ```
 
-### 6. Konfigurasi MeekroDB
+> **Note:** Tidak perlu edit file vendor apapun. MeekroDB v2.5.2 sudah kompatibel dengan PHP 8.4 out-of-the-box.
 
-Sama seperti di Windows -- tambahkan 3 baris ke `vendor/sergeytsalkov/meekrodb/db.class.php` baris 92:
+### 6. Buat public/.htaccess
 
-```php
-# gov2 conf
-public static $error_handler;
-public static $throw_exception_on_error;
-public static $throw_exception_on_nonsql_error;
+```bash
+cp core/scripts/_htaccess public/.htaccess
 ```
 
 ### 7. Setup Database
 
 ```bash
-mysql -u root -p < apps/home/sql/sql.sql
+mysql -u root -p -e "CREATE DATABASE gov2_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql -u root -p gov2_dev < apps/home/sql/sql.sql
 ```
 
-Edit `apps/home/xml/dsnSource.local.xml` sesuai credential database.
+### 8. Konfigurasi Domain (STAGE) & DSN
 
-### 8. Setup Domain Lokal
+Sama seperti di Windows:
+
+1. Edit `core/config/config.dev.xml` — tambahkan domain di `<domain>` block
+2. Copy template DSN dan edit:
+
+```bash
+cp core/scripts/_dsnSource.dev.xml apps/home/xml/dsnSource.dev.xml
+# Edit: ganti user, pass, db, dan nama domain
+```
+
+3. Buat file share untuk app lain:
+
+```bash
+SHARE='<?xml version="1.0" encoding="UTF-8"?>
+<list>
+  <share>home</share>
+</list>'
+
+for app in gov2login gov2wilayah gov2instansi gov2option gov2survey gov2pipe components; do
+    echo "$SHARE" > "apps/$app/xml/dsnSource.dev.xml"
+done
+```
+
+Lihat section Windows langkah 6-7 untuk detail format XML.
+
+### 9. Setup Domain Lokal
 
 ```bash
 # Tambah host entry
@@ -224,14 +314,14 @@ sudo a2ensite gov2core.local.conf
 sudo systemctl restart apache2
 ```
 
-### 9. Set Permissions
+### 10. Set Permissions
 
 ```bash
 sudo chown -R www-data:www-data /var/www/phpVB
 sudo chmod -R 755 /var/www/phpVB
 ```
 
-### 10. Jalankan
+### 11. Jalankan
 
 Buka `http://gov2core.local` di browser.
 
@@ -255,6 +345,15 @@ composer cs-fix
 composer check
 ```
 
+Cek juga dsnSource lengkap:
+
+```bash
+for app in home gov2login gov2wilayah gov2instansi gov2option gov2survey gov2pipe components; do
+    FILE="apps/$app/xml/dsnSource.dev.xml"
+    [ -f "$FILE" ] && echo "OK  $FILE" || echo "MISSING  $FILE"
+done
+```
+
 ---
 
 ## Environment Configuration
@@ -268,7 +367,7 @@ Sejak v5.0.2, phpVB mendukung konfigurasi via `.env` file menggunakan `vlucas/ph
 DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=password_anda
-DB_NAME=gov2core
+DB_NAME=gov2_dev
 DB_PORT=3306
 DB_CHARSET=utf8mb4
 
@@ -284,26 +383,75 @@ SUPABASE_SERVICE_ROLE_KEY=eyJ...
 
 > **Note:** `.env` bersifat opsional. Konfigurasi XML DSN tetap didukung dan diprioritaskan jika keduanya ada.
 
-### XML Config per-Environment (Legacy)
+### XML Config per-Environment
 
-phpVB juga menggunakan XML config per-environment. File DSN tersedia dalam beberapa varian:
+phpVB menggunakan XML config per-environment. STAGE ditentukan **secara dinamis** oleh `core/config/index.php` — mencocokkan hostname request (`$_SERVER["SERVER_NAME"]`) terhadap tag `<domain>` di `config.{STAGE}.xml`.
+
+| File | Environment |
+|------|-------------|
+| `config.local.xml` | Development lokal (`display_errors ON`, bypass auth) |
+| `config.dev.xml` | Server development (`display_errors ON`, auth penuh) |
+| `config.prod.xml` | Production |
+
+File DSN per-environment:
 
 | File | Environment |
 |------|-------------|
 | `dsnSource.local.xml` | Development lokal |
 | `dsnSource.dev.xml` | Server development |
-| `dsnSource.siap.xml` | Production |
+| `dsnSource.prod.xml` | Production |
 
-Environment aktif ditentukan oleh constant `STAGE` yang di-set saat bootstrap.
+> Semua file `dsnSource*.xml` di-gitignore (`**/dsn*.xml`). Harus dibuat manual di setiap environment.
+
+### Template Files
+
+Template konfigurasi tersedia di `core/scripts/` (masuk git):
+
+| Template | Salin ke | Keterangan |
+|----------|---------|------------|
+| `_dsnSource.dev.xml` | `apps/{appID}/xml/dsnSource.dev.xml` | Koneksi database |
+| `_htaccess` | `public/.htaccess` | Apache rewrite rules |
+| `_config.dev.xml` | `core/config/config.dev.xml` | Config stage (perlu tambah `<domain>`) |
+| `_menu.dev.xml` | `apps/{appID}/xml/menu.dev.xml` | Menu sidebar |
 
 ---
 
 ## Troubleshooting
 
-**Composer gagal install** -- Pastikan PHP version >= 8.4 dan semua extensions terinstall.
+**Composer gagal install** -- Pastikan PHP version >= 8.4 dan semua extensions terinstall (`php8.4 -m`).
 
-**Halaman blank/500** -- Cek Apache error log. Pastikan mod_rewrite aktif dan AllowOverride di-set ke All.
+**`Undefined constant "STAGE"`** -- Domain belum terdaftar di `config.{STAGE}.xml`. Tambahkan hostname di blok `<domain>`. Lihat juga array `$stages` di `core/config/index.php` line 13.
+
+**`UnConfiguredDomain:{hostname}`** -- Hostname request tidak cocok dengan domain manapun di config XML.
+
+**`NoDSNConfigFile: apps/{app}/xml/dsnSource.dev.xml tidak ditemukan`** -- File dsnSource belum dibuat. Copy dari `core/scripts/_dsnSource.dev.xml` dan edit credentials.
+
+**`DSNEntryNotFound: Entry '{name}' tidak ditemukan`** -- Tag `<name>` di dsnSource tidak cocok dengan hostname. Pastikan ada entry `<name>` yang persis sama dengan hostname domain.
+
+**Halaman blank/500** -- Cek Apache error log. Pastikan `mod_rewrite` aktif, `AllowOverride All`, dan `public/.htaccess` ada.
 
 **Database connection error** -- Verifikasi credential di `dsnSource.{STAGE}.xml` dan pastikan MySQL service berjalan.
 
-**MeekroDB error** -- Pastikan 3 baris konfigurasi sudah ditambahkan ke `db.class.php`.
+**404 pada semua route** -- Pastikan `public/.htaccess` ada (file ini di-gitignore, harus dibuat manual dari template `core/scripts/_htaccess`).
+
+---
+
+## Catatan Upgrade dari Versi Lama
+
+Jika sebelumnya pernah menambahkan 3 baris static property ke `vendor/sergeytsalkov/meekrodb/db.class.php`:
+
+```php
+public static $error_handler;
+public static $throw_exception_on_error;
+public static $throw_exception_on_nonsql_error;
+```
+
+**Ini sudah tidak diperlukan lagi.** MeekroDB v2.5.2 (locked di `composer.lock`) sudah tidak menggunakan property-property tersebut. Error handling sudah diganti ke PDO exceptions + hooks. Cukup jalankan `composer install` tanpa edit vendor.
+
+Jika masih ada sisa editan dari versi lama:
+
+```bash
+# Reset vendor ke versi asli
+rm -rf vendor
+composer install
+```
