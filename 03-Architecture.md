@@ -481,9 +481,7 @@ Stage baru yang belum punya case eksplisit (seperti `staging`) otomatis masuk ke
     <webroot>/</webroot>
     
     <domain>
-        <localhost dsn="master" level="0" id="0" shift="ALL">
-            home
-        </localhost>
+        <localhost>home</localhost>
     </domain>
     
     <platform>
