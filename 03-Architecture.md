@@ -456,6 +456,21 @@ Request dari domain baru yang belum didaftarkan:
 
 **Penting:** Domain yang ingin masuk production **harus** didaftarkan di `config.prod.xml`. Ini by design — memastikan tidak ada domain yang tidak sengaja masuk production.
 
+#### Menambah Stage Baru
+
+phpVB otomatis mengenali stage baru hanya dengan membuat file `config.{stage}.xml`. Contoh: buat `config.staging.xml`, daftarkan domain di dalamnya, dan phpVB langsung mengenali stage `staging` — tanpa mengubah kode deteksi.
+
+Namun, **perilaku per-stage** (error reporting, display errors) ditentukan oleh switch statement di `core/config/index.php`. Saat ini hanya ada case eksplisit untuk `local`, `dev`, dan `prod`:
+
+| Stage | `display_errors` | Error level |
+|-------|-------------------|-------------|
+| `local` | ON | Bisa diatur via `?error=all\|warning` |
+| `dev` | ON | Bisa diatur via `?error=all\|warning` |
+| `prod` | OFF | Notice & Warning disembunyikan |
+| **Lainnya** | **OFF** | **Sama seperti `prod` (default)** |
+
+Stage baru yang belum punya case eksplisit (seperti `staging`) otomatis masuk ke **default yang berperilaku seperti `prod`** — aman untuk production, tapi error tidak ditampilkan. Jika ingin perilaku berbeda (misalnya `staging` menampilkan error seperti `dev`), tambahkan case baru di switch statement tersebut.
+
 #### Config XML Structure
 
 ```xml
