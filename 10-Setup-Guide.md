@@ -4,23 +4,22 @@ Panduan instalasi dan konfigurasi phpVB untuk development environment.
 
 ---
 
-## Setup via Claude Code (Recommended)
+## Setup via AI Coding Agent (Recommended)
 
-Jika di server sudah tersedia **Claude Code**, cukup minta Claude Code yang menjalankan seluruh proses setup. Claude Code sudah punya instruksi lengkap dan akan menanyakan informasi yang diperlukan (domain, database credentials, stage).
+Jika di server sudah tersedia **AI coding agent** (Claude Code, Gemini CLI, OpenClaw, dll), cukup minta agent yang menjalankan seluruh proses setup. Agent akan membaca instruksi lengkap dan menanyakan informasi yang diperlukan (domain, database credentials, stage).
 
-**Cara pakai:**
+**Cara pakai (contoh Claude Code):**
 
 ```bash
 claude
 # Lalu ketik: "install phpVB di server ini"
 ```
 
-Claude Code akan membaca file-file panduan berikut secara otomatis:
+Agent akan membaca file-file panduan berikut secara otomatis:
 
 | File | Isi |
 |------|-----|
-| `CLAUDE_PHPVB.md` | Panduan install & update framework (langkah 0-5, error reference) |
-| `CLAUDE_APPS.md` | Panduan install & update aplikasi pihak ketiga di `apps/` |
+| `4AGENT.md` | Panduan lengkap install & update framework + aplikasi pihak ketiga |
 | `core/scripts/_dsnSource.dev.xml` | Template koneksi database |
 | `core/scripts/_htaccess` | Template Apache rewrite rules |
 | `core/scripts/_config.dev.xml` | Template config per-stage |
@@ -31,10 +30,10 @@ Claude Code akan membaca file-file panduan berikut secara otomatis:
 
 - **Read/write** ke folder `phpVB/` (untuk membuat file config, dsnSource, .htaccess)
 - **Execute** `composer install` (untuk install dependencies)
-- **MySQL access** (untuk setup database — Claude Code akan minta credentials)
+- **MySQL access** (untuk setup database — agent akan minta credentials)
 - **Apache config** (opsional — jika perlu buat VirtualHost, butuh sudo)
 
-**Yang akan dilakukan Claude Code:**
+**Yang akan dilakukan agent:**
 
 1. Tanya domain, stage, dan database credentials
 2. Jalankan `composer install`
@@ -43,7 +42,7 @@ Claude Code akan membaca file-file panduan berikut secara otomatis:
 5. Buat `dsnSource.{STAGE}.xml` untuk semua app yang butuh DB
 6. Verifikasi instalasi
 
-> Jika tidak pakai Claude Code, ikuti panduan manual di bawah.
+> Jika tidak pakai AI coding agent, ikuti panduan manual di bawah.
 
 ---
 
