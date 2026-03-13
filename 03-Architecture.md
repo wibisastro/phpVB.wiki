@@ -279,9 +279,34 @@ $host = $config->get('database.host'); // dot-notation access
 
 #### Multi-Domain: Satu Instance, Banyak Domain
 
-phpVB mendukung skenario **multi-domain** — satu instance framework melayani banyak domain sekaligus, masing-masing dengan konfigurasi sendiri. Ini berguna ketika satu server dipakai oleh beberapa daerah atau instansi.
+phpVB mendukung skenario **multi-domain** — satu instance framework melayani banyak domain sekaligus, masing-masing dengan konfigurasi sendiri. Ini adalah salah satu keunggulan utama phpVB: pendekatan **single source** yang mengurangi kerumitan infrastruktur.
 
-**Cara kerja:** Daftarkan setiap domain di bagian `<domain>` pada `config.{stage}.xml`:
+##### Mengapa Single Source?
+
+Tanpa multi-domain, setiap daerah/instansi perlu install phpVB terpisah:
+
+```
+Pendekatan konvensional (banyak instance):
+  /var/www/bandung/    ← install phpVB sendiri
+  /var/www/bogor/      ← install phpVB sendiri
+  /var/www/jabar/      ← install phpVB sendiri
+  ⚠️ Update framework? Harus patch satu-satu.
+  ⚠️ Bug fix? Deploy ke semua instance.
+
+Pendekatan phpVB (single source):
+  /var/www/phpVB/      ← satu install
+  ├── apps/
+  │   ├── home/        ← landing page (semua domain)
+  │   ├── gov2login/   ← login (semua domain)
+  │   ├── apbn/        ← aplikasi APBN (khusus jabar.prov2.web.id)
+  │   └── kependudukan/← aplikasi kependudukan (khusus bandung/bogor)
+  ✓ Update framework? Satu kali, semua domain ikut.
+  ✓ Bug fix? Satu deploy, selesai.
+```
+
+##### Konfigurasi Domain
+
+Daftarkan setiap domain di bagian `<domain>` pada `config.{stage}.xml`:
 
 ```xml
 <!-- config.prod.xml -->
@@ -292,31 +317,140 @@ phpVB mendukung skenario **multi-domain** — satu instance framework melayani b
 </domain>
 ```
 
-| Attribute | Fungsi |
-|-----------|--------|
-| Element name | Nama domain (juga dipakai sebagai identifier) |
-| Element value | Default app (`home`, dll) |
-| `dsn` | Database connection name (cocokkan dengan `dsnSource.xml`) |
-| `level` | Level data (prov, kab, dll) |
+| Bagian | Fungsi |
+|--------|--------|
+| Element name | Nama domain |
+| Element value | Default app — halaman yang muncul ketika akses root domain |
+| `dsn` | Nama koneksi database (cocokkan dengan `dsnSource.xml` di app) |
+| `level` | Level wilayah data (prov, kab, dll) |
 | `id` | ID wilayah/instansi |
 
-**Stage detection untuk multi-domain:** Jika domain yang masuk tidak cocok dengan konvensi (bukan `localhost`, bukan `dev.*`), phpVB mencari domain tersebut di semua `config.{stage}.xml`. Stage ditentukan dari file config mana yang memuat domain itu.
+##### Alur Request: Domain → App → Database
+
+Berikut alur lengkap bagaimana phpVB menentukan app dan database dari domain:
 
 ```
-Contoh: request masuk dari bandung.kota2.web.id
+Browser: https://bandung.kota2.web.id/kependudukan/crud/browse/1
+         ─────────────────────────── ───────────── ──── ──────────
+         domain                      app (pageID)  cmd  parameter
+
+┌─ 1. Stage Detection (core/config/index.php) ──────────────────────────┐
+│  Domain: bandung.kota2.web.id                                          │
+│  → bukan localhost, bukan dev.* prefix                                 │
+│  → cari di XML → ditemukan di config.prod.xml → STAGE = "prod"        │
+│  → load domain attributes: dsn="bandung", level="kab", id="3273"     │
+│  → simpan di $config->domain->attr['dsn'] = "bandung"                │
+└────────────────────────────────────────────────────────────────────────┘
+         │
+┌─ 2. Routing (core/init/route.php) ────────────────────────────────────┐
+│  URI: /kependudukan/crud/browse/1                                      │
+│  → pageID = "kependudukan"                                             │
+│  → load apps/kependudukan/xml/route.xml                               │
+│  → dispatch ke controller: kependudukan\model\crud → method browse    │
+│                                                                        │
+│  (Jika URI = "/" → pageID = default app dari domain = "home")         │
+└────────────────────────────────────────────────────────────────────────┘
+         │
+┌─ 3. Database Connection (core/lib/dsnSource.php) ─────────────────────┐
+│  Model constructor memanggil:                                          │
+│    parent::__construct($config->domain->attr['dsn'])                  │
+│                            ↓                                           │
+│                      dsn = "bandung"                                   │
+│                                                                        │
+│  connectDB("bandung") membaca:                                         │
+│    apps/kependudukan/xml/dsnSource.prod.xml                           │
+│                                                                        │
+│  Mencari entry <dsn> dengan <name>bandung</name>                      │
+│    → host, user, pass, db → koneksi MySQL                             │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+##### Bagaimana App Tahu Milik Domain Mana?
+
+Kunci multi-domain ada di file `dsnSource.{stage}.xml` di folder `xml/` masing-masing app. Setiap app mendefinisikan koneksi database **per domain**:
+
+```xml
+<!-- apps/kependudukan/xml/dsnSource.prod.xml -->
+<list>
+    <!-- Database untuk bandung.kota2.web.id -->
+    <dsn>
+        <name>bandung</name>
+        <host>db-server</host>
+        <user>kependudukan</user>
+        <pass>secretpass</pass>
+        <db>kependudukan_bandung</db>
+        <port>3306</port>
+    </dsn>
+
+    <!-- Database untuk bogor.kota2.web.id -->
+    <dsn>
+        <name>bogor</name>
+        <host>db-server</host>
+        <user>kependudukan</user>
+        <pass>secretpass</pass>
+        <db>kependudukan_bogor</db>
+        <port>3306</port>
+    </dsn>
+</list>
+```
+
+**Mekanismenya sederhana:**
+
+1. **Config domain** menyimpan nama DSN: `<bandung.kota2.web.id dsn="bandung">`
+2. Nilai `dsn="bandung"` masuk ke `$config->domain->attr['dsn']`
+3. Model app memanggil `connectDB("bandung")`
+4. `dsnSource.php` buka file `apps/{app}/xml/dsnSource.prod.xml`
+5. Cari entry `<dsn>` yang `<name>`-nya cocok: `"bandung"`
+6. Pakai kredensial dari entry itu untuk koneksi database
+
+Dengan pola ini, **kode app sama persis** — yang berbeda hanya data di XML. App `kependudukan` tidak perlu tahu dia diakses dari domain mana; framework yang mengarahkan ke database yang tepat.
+
+##### Ilustrasi: Satu Server, Tiga Domain, Beda App & Database
+
+```
+                    ┌─── bandung.kota2.web.id ───┐
+                    │  Default app: home           │
+                    │  DSN: "bandung"              │
+                    │  DB: kependudukan_bandung    │
+                    │  Apps: home, kependudukan    │
+                    └──────────────────────────────┘
+
+                    ┌─── bogor.kota2.web.id ──────┐
+ Satu instance      │  Default app: home           │
+ phpVB di server ──▶│  DSN: "bogor"                │
+                    │  DB: kependudukan_bogor      │
+                    │  Apps: home, kependudukan    │
+                    └──────────────────────────────┘
+
+                    ┌─── jabar.prov2.web.id ──────┐
+                    │  Default app: home           │
+                    │  DSN: "jabar"                │
+                    │  DB: apbn_jabar              │
+                    │  Apps: home, apbn            │
+                    └──────────────────────────────┘
+```
+
+- **home**, **gov2login** — shared, dipakai semua domain
+- **kependudukan** — hanya relevan untuk Bandung & Bogor (level kab)
+- **apbn** — hanya relevan untuk Jabar (level prov)
+- Akses dikontrol lewat **pageroles** per app — bukan di level domain
+
+##### Stage Detection untuk Multi-Domain
+
+Jika domain tidak cocok dengan konvensi (bukan `localhost`, bukan `dev.*`), phpVB mencari domain tersebut di semua `config.{stage}.xml`. Stage ditentukan dari **file config mana** yang memuat domain itu.
+
+```
+Request dari bandung.kota2.web.id:
   1. localhost? → bukan → skip
   2. dev.* prefix? → bukan → skip
   3. Cari di XML → ditemukan di config.prod.xml → stage = "prod" ✓
-     Load domain attributes: dsn=bandung, level=kab, id=3273
 
-Contoh: request dari domain baru yang belum didaftarkan
+Request dari domain baru yang belum didaftarkan:
   1. localhost? → bukan → skip
   2. dev.* prefix? → bukan → skip
-  3. Cari di XML → tidak ditemukan di file manapun → skip
+  3. Cari di XML → tidak ditemukan → skip
   4. Fallback → stage = "dev" (aman, belum production-ready)
 ```
-
-Dengan cara ini, satu instance phpVB bisa melayani puluhan domain — masing-masing dengan database, level, dan default app yang berbeda — tanpa perlu install phpVB terpisah per domain.
 
 **Penting:** Domain yang ingin masuk production **harus** didaftarkan di `config.prod.xml`. Ini by design — memastikan tidak ada domain yang tidak sengaja masuk production.
 
