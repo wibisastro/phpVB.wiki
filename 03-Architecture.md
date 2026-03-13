@@ -310,9 +310,9 @@ Daftarkan setiap domain di bagian `<domain>` pada `config.{stage}.xml`:
 ```xml
 <!-- config.prod.xml -->
 <domain>
-    <bandung.kota2.web.id dsn="bandung" level="kab" id="3273">subsidibbm</bandung.kota2.web.id>
-    <sumenep.kab.web.id dsn="sumenep" level="kab" id="3529">sdi</sumenep.kab.web.id>
-    <jabar.prov.web.id dsn="jabar" level="prov" id="32">home</jabar.prov.web.id>
+    <bandung.kota2.web.id level="kab" id="3273">subsidibbm</bandung.kota2.web.id>
+    <sumenep.kab.web.id level="kab" id="3529">sdi</sumenep.kab.web.id>
+    <jabar.prov.web.id level="prov" id="32">home</jabar.prov.web.id>
 </domain>
 ```
 
@@ -320,9 +320,8 @@ Daftarkan setiap domain di bagian `<domain>` pada `config.{stage}.xml`:
 |--------|--------|
 | Element name | Nama domain |
 | Element value | **Landing page** — app yang muncul ketika user akses root domain (tidak harus `home`) |
-| `dsn` | Nama koneksi database (cocokkan dengan `dsnSource.xml` di app) |
-| `level` | Level wilayah data (prov, kab, dll) |
-| `id` | ID wilayah/instansi |
+| `level` | Level awal pemilihan wilayah: `prov`, `kab`, atau `kec` |
+| `id` | Kode wilayah menurut kode Kemendagri (Dagri) |
 
 **Landing page per domain bisa berbeda.** Element value menentukan app mana yang ditampilkan ketika user membuka domain tanpa path — misal `https://bandung.kota2.web.id/` langsung masuk ke app `subsidibbm`, sementara `https://sumenep.kab.web.id/` langsung masuk ke app `sdi`. Ini memungkinkan setiap daerah punya "pintu masuk" yang sesuai dengan layanan utamanya, tanpa perlu redirect atau konfigurasi tambahan di web server.
 
@@ -340,7 +339,7 @@ Browser: https://bandung.kota2.web.id/kependudukan/crud/browse/1
 │  → bukan localhost                                                     │
 │  → scan config.*.xml → ditemukan di config.prod.xml → STAGE = "prod" │
 │  → load domain attributes: level="kab", id="3273"                    │
-│  → $config->domain->attr['dsn'] = "bandung.kota2.web.id"             │
+│  → $config->domain->attr['dsn'] = $_SERVER["SERVER_NAME"]            │
 └────────────────────────────────────────────────────────────────────────┘
          │
 ┌─ 2. Routing (core/init/route.php) ────────────────────────────────────┐
@@ -410,26 +409,23 @@ Dengan pola ini, **kode app sama persis** — yang berbeda hanya data di XML. Ap
 ##### Ilustrasi: Satu Server, Tiga Domain, Beda Landing Page & Database
 
 ```
-                    ┌─── bandung.kota2.web.id ────┐
-                    │  Landing page: subsidibbm    │
-                    │  DSN: "bandung"              │
-                    │  DB: gov2_bandung            │
-                    │  Apps: subsidibbm, gov2login │
-                    └──────────────────────────────┘
+                    ┌─── bandung.kota2.web.id ──────────┐
+                    │  Landing: subsidibbm               │
+                    │  Level: kab │ ID Dagri: 3273       │
+                    │  Apps: subsidibbm, gov2login       │
+                    └────────────────────────────────────┘
 
-                    ┌─── sumenep.kab.web.id ─────┐
- Satu instance      │  Landing page: sdi           │
- phpVB di server ──▶│  DSN: "sumenep"              │
-                    │  DB: gov2_sumenep            │
-                    │  Apps: sdi, gov2login        │
-                    └──────────────────────────────┘
+                    ┌─── sumenep.kab.web.id ────────────┐
+ Satu instance      │  Landing: sdi                      │
+ phpVB di server ──▶│  Level: kab │ ID Dagri: 3529       │
+                    │  Apps: sdi, gov2login              │
+                    └────────────────────────────────────┘
 
-                    ┌─── jabar.prov.web.id ──────┐
-                    │  Landing page: home           │
-                    │  DSN: "jabar"                │
-                    │  DB: gov2_jabar              │
-                    │  Apps: home, apbn, gov2login │
-                    └──────────────────────────────┘
+                    ┌─── jabar.prov.web.id ─────────────┐
+                    │  Landing: home                      │
+                    │  Level: prov │ ID Dagri: 32         │
+                    │  Apps: home, apbn, gov2login       │
+                    └────────────────────────────────────┘
 ```
 
 - **gov2login** — shared, dipakai semua domain
