@@ -248,7 +248,7 @@ phpVB otomatis mendeteksi stage dari file mana yang memuat domain tersebut.
 ```
 
 - **Rule 1** — `localhost` selalu `local`, tanpa konfigurasi apapun.
-- **Rule 2** — phpVB mencari domain di semua `config.{stage}.xml`. Stage ditentukan dari file config mana yang memuat domain itu. Ini juga mendukung **multi-domain** (lihat bagian di bawah).
+- **Rule 2** — phpVB **scan otomatis** semua file `config.*.xml` di folder config. Stage ditentukan dari file config mana yang memuat domain itu. Tidak perlu daftarkan stage di array — cukup buat file `config.{stage}.xml` dan phpVB otomatis mengenalinya. Ini juga mendukung **multi-domain** (lihat bagian di bawah).
 - **Rule 3** — fallback ke `dev`. Domain yang belum terdaftar dianggap masih pengembangan. Untuk naik ke `prod`, daftarkan domain di `config.prod.xml`.
 
 #### Contoh Skenario
@@ -337,10 +337,10 @@ Browser: https://bandung.kota2.web.id/kependudukan/crud/browse/1
 
 ┌─ 1. Stage Detection (core/config/index.php) ──────────────────────────┐
 │  Domain: bandung.kota2.web.id                                          │
-│  → bukan localhost, bukan dev.* prefix                                 │
-│  → cari di XML → ditemukan di config.prod.xml → STAGE = "prod"        │
-│  → load domain attributes: dsn="bandung", level="kab", id="3273"     │
-│  → simpan di $config->domain->attr['dsn'] = "bandung"                │
+│  → bukan localhost                                                     │
+│  → scan config.*.xml → ditemukan di config.prod.xml → STAGE = "prod" │
+│  → load domain attributes: level="kab", id="3273"                    │
+│  → $config->domain->attr['dsn'] = "bandung.kota2.web.id"             │
 └────────────────────────────────────────────────────────────────────────┘
          │
 ┌─ 2. Routing (core/init/route.php) ────────────────────────────────────┐
@@ -356,12 +356,12 @@ Browser: https://bandung.kota2.web.id/kependudukan/crud/browse/1
 │  Model constructor memanggil:                                          │
 │    parent::__construct($config->domain->attr['dsn'])                  │
 │                            ↓                                           │
-│                      dsn = "bandung"                                   │
+│                 dsn = "bandung.kota2.web.id"                           │
 │                                                                        │
-│  connectDB("bandung") membaca:                                         │
+│  connectDB("bandung.kota2.web.id") membaca:                            │
 │    apps/kependudukan/xml/dsnSource.prod.xml                           │
 │                                                                        │
-│  Mencari entry <dsn> dengan <name>bandung</name>                      │
+│  Mencari entry <dsn> dengan <name>bandung.kota2.web.id</name>         │
 │    → host, user, pass, db → koneksi MySQL                             │
 └────────────────────────────────────────────────────────────────────────┘
 ```
