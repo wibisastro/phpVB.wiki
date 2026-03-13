@@ -243,15 +243,15 @@ phpVB menganut prinsip **Convention over Configuration** untuk stage detection. 
 #### Urutan Deteksi (Priority)
 
 ```
-1. APP_STAGE env var     → override eksplisit (untuk kasus khusus)
-2. Domain "localhost"    → otomatis stage "local"
-3. Domain prefix "dev."  → otomatis stage "dev"
-4. XML config mapping    → multi-domain (satu instance, banyak domain)
-5. Fallback              → stage "prod"
+1. Domain "localhost"    → otomatis stage "local"
+2. Domain prefix "dev."  → otomatis stage "dev"
+3. XML multi-domain      → stage dari nama file config (satu instance, banyak domain)
+4. Fallback              → stage "dev" (domain belum terdaftar)
 ```
 
-- **Rule 1–3 dan 5** adalah convention-based — **zero configuration**.
-- **Rule 4** digunakan untuk skenario **multi-domain** (lihat bagian di bawah).
+- **Rule 1–2** adalah convention-based — **zero configuration**, cukup dari nama domain.
+- **Rule 3** untuk skenario **multi-domain**: satu instance phpVB melayani banyak domain, stage ditentukan dari file config mana yang memuat domain tersebut (lihat bagian di bawah).
+- **Rule 4** fallback ke `dev` — domain yang belum terdaftar dan tidak mengikuti konvensi dianggap masih tahap pengembangan. Untuk naik ke `prod`, daftarkan domain di `config.prod.xml`.
 
 #### Contoh Skenario: Single Domain
 
@@ -259,34 +259,15 @@ Misal domain produksi: `bandung.kota2.web.id`
 
 | Skenario | Yang dilakukan pengembang | Stage |
 |----------|--------------------------|-------|
-| Develop di laptop | Buka `localhost` | `local` |
-| Server staging | Arahkan `dev.bandung.kota2.web.id` ke server | `dev` |
-| Go live | Arahkan `bandung.kota2.web.id` ke server | `prod` |
-| Domain custom (tidak mengikuti konvensi) | Set `APP_STAGE=dev` di Apache/Nginx | `dev` |
+| Develop di laptop | Buka `localhost` | `local` (rule 1) |
+| Server staging | Arahkan `dev.bandung.kota2.web.id` ke server | `dev` (rule 2) |
+| Go live | Daftarkan `bandung.kota2.web.id` di `config.prod.xml` | `prod` (rule 3) |
 
-Perhatikan: pada 3 skenario pertama, **tidak ada konfigurasi stage yang perlu disentuh**. phpVB mendeteksi semuanya dari nama domain.
-
-#### Kapan Perlu APP_STAGE Env Var?
-
-`APP_STAGE` hanya diperlukan jika domain **tidak mengikuti konvensi** — misalnya server pengembangan memakai domain `ayam.gov2.web.id` (bukan `dev.*`).
-
-**Apache (VirtualHost atau .htaccess):**
-
-```apache
-SetEnv APP_STAGE dev
-```
-
-**Nginx (server atau location block):**
-
-```nginx
-fastcgi_param APP_STAGE dev;
-```
-
-> **Security note:** Konvensi `dev.` prefix memang mudah ditebak dari luar. Untuk server yang butuh keamanan lebih, gunakan domain custom + `APP_STAGE` env var — sehingga alamat pengembangan tidak bisa ditebak.
+Perhatikan: pada 2 skenario pertama, **tidak ada konfigurasi yang perlu disentuh**. Untuk production, cukup daftarkan domain di XML — satu baris.
 
 #### Konfigurasi Per-Stage (config.{stage}.xml)
 
-Setiap stage punya file konfigurasi sendiri (`config.local.xml`, `config.dev.xml`, `config.prod.xml`) untuk menyimpan setting seperti platform URL, API key, dan lain-lain. **Cara menentukan stage** ditentukan dari konvensi nama domain (bukan dari mapping di XML).
+Setiap stage punya file konfigurasi sendiri (`config.local.xml`, `config.dev.xml`, `config.prod.xml`) untuk menyimpan setting seperti platform URL, API key, dan lain-lain.
 
 **Modern (v5.0.2) — AppConfig:**
 
@@ -323,14 +304,21 @@ phpVB mendukung skenario **multi-domain** — satu instance framework melayani b
 
 ```
 Contoh: request masuk dari bandung.kota2.web.id
-  1. APP_STAGE env var? → tidak diset → skip
-  2. localhost? → bukan → skip
-  3. dev.* prefix? → bukan → skip
-  4. Cari di XML → ditemukan di config.prod.xml → stage = "prod" ✓
-  5. Load domain attributes: dsn=bandung, level=kab, id=3273
+  1. localhost? → bukan → skip
+  2. dev.* prefix? → bukan → skip
+  3. Cari di XML → ditemukan di config.prod.xml → stage = "prod" ✓
+     Load domain attributes: dsn=bandung, level=kab, id=3273
+
+Contoh: request dari domain baru yang belum didaftarkan
+  1. localhost? → bukan → skip
+  2. dev.* prefix? → bukan → skip
+  3. Cari di XML → tidak ditemukan di file manapun → skip
+  4. Fallback → stage = "dev" (aman, belum production-ready)
 ```
 
 Dengan cara ini, satu instance phpVB bisa melayani puluhan domain — masing-masing dengan database, level, dan default app yang berbeda — tanpa perlu install phpVB terpisah per domain.
+
+**Penting:** Domain yang ingin masuk production **harus** didaftarkan di `config.prod.xml`. Ini by design — memastikan tidak ada domain yang tidak sengaja masuk production.
 
 #### Config XML Structure
 
