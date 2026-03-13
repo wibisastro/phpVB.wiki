@@ -228,15 +228,41 @@ require_once "../core/init/index.php";
 
 #### Environment Detection
 
-Framework mendeteksi environment berdasarkan domain name. Sejak v5.0.2, tersedia dua mekanisme:
+Framework mendeteksi environment secara otomatis dengan urutan prioritas berikut:
+
+#### Stage Detection Priority
+
+```
+1. APP_STAGE environment variable  → jika diset, langsung pakai (paling aman)
+2. Domain "localhost"              → otomatis stage "local"
+3. Domain prefix "dev."            → otomatis stage "dev" (convention default)
+4. XML config domain mapping       → cocokkan domain ke config.{stage}.xml
+5. Fallback                        → stage "prod"
+```
+
+> **Security note:** Untuk production deployment, disarankan menggunakan `APP_STAGE` environment variable daripada mengandalkan convention domain prefix `dev.`, agar alamat server pengembangan tidak mudah ditebak dari luar.
 
 **Modern (v5.0.2) — AppConfig:**
 
 ```php
-// Auto-detect stage dari domain mapping + .env support
+// Auto-detect stage: APP_STAGE env var → domain convention → XML mapping
 $config = new \Gov2lib\Config\AppConfig($configDir, $_SERVER['SERVER_NAME']);
 $stage = $config->getStage();       // 'local', 'dev', 'prod'
 $host = $config->get('database.host'); // dot-notation access
+```
+
+**Setting APP_STAGE di server (Apache):**
+
+```apache
+# Di VirtualHost atau .htaccess
+SetEnv APP_STAGE dev
+```
+
+**Setting APP_STAGE di server (Nginx):**
+
+```nginx
+# Di location atau server block
+fastcgi_param APP_STAGE dev;
 ```
 
 **Legacy — XML config:**
