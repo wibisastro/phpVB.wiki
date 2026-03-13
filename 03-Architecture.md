@@ -226,67 +226,92 @@ require_once "../core/init/index.php";
 
 ### 2. Configuration System (`core/config/` + `core/lib/Config/`)
 
-#### Environment Detection
+#### Environment Detection — Convention over Configuration
 
-Framework mendeteksi environment secara otomatis dengan urutan prioritas berikut:
+phpVB menganut prinsip **Convention over Configuration** untuk stage detection. Pengembang **tidak perlu mengonfigurasi stage secara manual** — cukup tentukan nama domain, dan phpVB otomatis mengenali stage-nya berdasarkan konvensi.
 
-#### Stage Detection Priority
+#### Cara Kerja: Nama Domain = Stage
+
+| Domain | Stage | Penjelasan |
+|--------|-------|------------|
+| `localhost` | **local** | Otomatis — mesin pengembang lokal |
+| `dev.bandung.kota2.web.id` | **dev** | Otomatis — prefix `dev.` = server pengembangan |
+| `bandung.kota2.web.id` | **prod** | Otomatis — domain lainnya = produksi |
+
+**Tidak perlu mapping manual.** Pengembang cukup arahkan domain ke server, phpVB langsung tahu stage-nya.
+
+#### Urutan Deteksi (Priority)
 
 ```
-1. APP_STAGE environment variable  → jika diset, langsung pakai (paling aman)
-2. Domain "localhost"              → otomatis stage "local"
-3. Domain prefix "dev."            → otomatis stage "dev" (convention default)
-4. XML config domain mapping       → cocokkan domain ke config.{stage}.xml
-5. Fallback                        → stage "prod"
+1. APP_STAGE env var     → override eksplisit (untuk kasus khusus)
+2. Domain "localhost"    → otomatis stage "local"
+3. Domain prefix "dev."  → otomatis stage "dev"
+4. XML config mapping    → legacy, untuk backward compatibility
+5. Fallback              → stage "prod"
 ```
 
-**Ilustrasi:** jika domain produksi adalah `bandung.kota2.web.id`:
+- **Rule 1–3 dan 5** adalah convention-based — **zero configuration**.
+- **Rule 4** hanya ada untuk backward compatibility dengan instalasi lama yang sudah mendaftarkan domain di XML. Untuk instalasi baru, rule ini tidak diperlukan.
 
-| Lingkungan | Domain | Deteksi |
-|-----------|--------|---------|
-| Lokal | `localhost` | Otomatis (rule 2) |
-| Pengembangan | `dev.bandung.kota2.web.id` | Convention prefix `dev.` (rule 3) |
-| Produksi | `bandung.kota2.web.id` | Fallback (rule 5) |
+#### Contoh Skenario
 
-> **Security note:** Untuk production deployment, disarankan menggunakan `APP_STAGE` environment variable (rule 1) daripada mengandalkan convention domain prefix `dev.`, agar alamat server pengembangan tidak mudah ditebak dari luar.
+Misal domain produksi: `bandung.kota2.web.id`
+
+| Skenario | Yang dilakukan pengembang | Stage |
+|----------|--------------------------|-------|
+| Develop di laptop | Buka `localhost` | `local` |
+| Server staging | Arahkan `dev.bandung.kota2.web.id` ke server | `dev` |
+| Go live | Arahkan `bandung.kota2.web.id` ke server | `prod` |
+| Domain custom (tidak mengikuti konvensi) | Set `APP_STAGE=dev` di Apache/Nginx | `dev` |
+
+Perhatikan: pada 3 skenario pertama, **tidak ada konfigurasi stage yang perlu disentuh**. phpVB mendeteksi semuanya dari nama domain.
+
+#### Kapan Perlu APP_STAGE Env Var?
+
+`APP_STAGE` hanya diperlukan jika domain **tidak mengikuti konvensi** — misalnya server pengembangan memakai domain `ayam.gov2.web.id` (bukan `dev.*`).
+
+**Apache (VirtualHost atau .htaccess):**
+
+```apache
+SetEnv APP_STAGE dev
+```
+
+**Nginx (server atau location block):**
+
+```nginx
+fastcgi_param APP_STAGE dev;
+```
+
+> **Security note:** Konvensi `dev.` prefix memang mudah ditebak dari luar. Untuk server yang butuh keamanan lebih, gunakan domain custom + `APP_STAGE` env var — sehingga alamat pengembangan tidak bisa ditebak.
+
+#### Konfigurasi Per-Stage (config.{stage}.xml)
+
+Setiap stage tetap punya file konfigurasi sendiri (`config.local.xml`, `config.dev.xml`, `config.prod.xml`) untuk menyimpan setting seperti platform URL, API key, dan lain-lain. Yang berubah adalah **cara menentukan stage** — bukan dari mapping domain di XML, tapi dari konvensi nama domain.
 
 **Modern (v5.0.2) — AppConfig:**
 
 ```php
-// Auto-detect stage: APP_STAGE env var → domain convention → XML mapping
 $config = new \Gov2lib\Config\AppConfig($configDir, $_SERVER['SERVER_NAME']);
-$stage = $config->getStage();       // 'local', 'dev', 'prod'
+$stage = $config->getStage();         // 'local', 'dev', 'prod'
 $host = $config->get('database.host'); // dot-notation access
 ```
 
-**Setting APP_STAGE di server (Apache):**
+#### Legacy: XML Domain Mapping (Deprecated)
 
-```apache
-# Di VirtualHost atau .htaccess
-SetEnv APP_STAGE dev
+Cara lama mendaftarkan domain di dalam XML:
+
+```xml
+<!-- config.dev.xml -->
+<domain>
+    <ayam.gov2.web.id>home</ayam.gov2.web.id>
+</domain>
 ```
-
-**Setting APP_STAGE di server (Nginx):**
-
-```nginx
-# Di location atau server block
-fastcgi_param APP_STAGE dev;
-```
-
-**Legacy — XML config:**
 
 ```php
-// core/config/index.php
-$stages = array('local', 'dev', 'build', 'prod');
-
-foreach($stages AS $stage) {
-    $config = simplexml_load_file("config.".$stage.".xml");
-    if ($config->domain->{$_SERVER["SERVER_NAME"]}) {
-        define('STAGE', $stage);
-        break;
-    }
-}
+// core/config/index.php — masih didukung sebagai fallback (rule 4)
 ```
+
+Cara ini masih berjalan untuk backward compatibility, tetapi **tidak direkomendasikan untuk instalasi baru**. Gunakan konvensi domain atau `APP_STAGE` env var.
 
 #### Config XML Structure
 
