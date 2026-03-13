@@ -467,9 +467,9 @@ Namun, **perilaku per-stage** (error reporting, display errors) ditentukan oleh 
 | `local` | ON | Bisa diatur via `?error=all\|warning` |
 | `dev` | ON | Bisa diatur via `?error=all\|warning` |
 | `prod` | OFF | Notice & Warning disembunyikan |
-| **Lainnya** | **OFF** | **Sama seperti `prod` (default)** |
+| **Lainnya** | **ON** | **Sama seperti `dev` (default)** |
 
-Stage baru yang belum punya case eksplisit (seperti `staging`) otomatis masuk ke **default yang berperilaku seperti `prod`** — aman untuk production, tapi error tidak ditampilkan. Jika ingin perilaku berbeda (misalnya `staging` menampilkan error seperti `dev`), tambahkan case baru di switch statement tersebut.
+Stage baru yang belum punya case eksplisit (seperti `staging`) otomatis masuk ke **default yang berperilaku seperti `dev`** — error ditampilkan, aman untuk pengembangan. Ini by design: stage yang belum dikenali dianggap masih dalam tahap pengembangan, bukan production. Jika ingin perilaku berbeda, tambahkan case baru di switch statement `core/config/index.php`.
 
 #### Config XML Structure
 
