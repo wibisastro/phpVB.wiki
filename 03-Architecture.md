@@ -311,8 +311,8 @@ Daftarkan setiap domain di bagian `<domain>` pada `config.{stage}.xml`:
 ```xml
 <!-- config.prod.xml -->
 <domain>
-    <bandung.kota2.web.id dsn="bandung" level="kab" id="3273">home</bandung.kota2.web.id>
-    <bogor.kota2.web.id dsn="bogor" level="kab" id="3271">home</bogor.kota2.web.id>
+    <bandung.kota2.web.id dsn="bandung" level="kab" id="3273">subsidibbm</bandung.kota2.web.id>
+    <sumenep.kab2.web.id dsn="sumenep" level="kab" id="3529">sdi</sumenep.kab2.web.id>
     <jabar.prov2.web.id dsn="jabar" level="prov" id="32">home</jabar.prov2.web.id>
 </domain>
 ```
@@ -320,10 +320,12 @@ Daftarkan setiap domain di bagian `<domain>` pada `config.{stage}.xml`:
 | Bagian | Fungsi |
 |--------|--------|
 | Element name | Nama domain |
-| Element value | Default app — halaman yang muncul ketika akses root domain |
+| Element value | **Landing page** — app yang muncul ketika user akses root domain (tidak harus `home`) |
 | `dsn` | Nama koneksi database (cocokkan dengan `dsnSource.xml` di app) |
 | `level` | Level wilayah data (prov, kab, dll) |
 | `id` | ID wilayah/instansi |
+
+**Landing page per domain bisa berbeda.** Element value menentukan app mana yang ditampilkan ketika user membuka domain tanpa path — misal `https://bandung.kota2.web.id/` langsung masuk ke app `subsidibbm`, sementara `https://sumenep.kab2.web.id/` langsung masuk ke app `sdi`. Ini memungkinkan setiap daerah punya "pintu masuk" yang sesuai dengan layanan utamanya, tanpa perlu redirect atau konfigurasi tambahan di web server.
 
 ##### Alur Request: Domain → App → Database
 
@@ -405,35 +407,37 @@ Kunci multi-domain ada di file `dsnSource.{stage}.xml` di folder `xml/` masing-m
 
 Dengan pola ini, **kode app sama persis** — yang berbeda hanya data di XML. App `kependudukan` tidak perlu tahu dia diakses dari domain mana; framework yang mengarahkan ke database yang tepat.
 
-##### Ilustrasi: Satu Server, Tiga Domain, Beda App & Database
+##### Ilustrasi: Satu Server, Tiga Domain, Beda Landing Page & Database
 
 ```
-                    ┌─── bandung.kota2.web.id ───┐
-                    │  Default app: home           │
+                    ┌─── bandung.kota2.web.id ────┐
+                    │  Landing page: subsidibbm    │
                     │  DSN: "bandung"              │
-                    │  DB: kependudukan_bandung    │
-                    │  Apps: home, kependudukan    │
+                    │  DB: gov2_bandung            │
+                    │  Apps: subsidibbm, gov2login │
                     └──────────────────────────────┘
 
-                    ┌─── bogor.kota2.web.id ──────┐
- Satu instance      │  Default app: home           │
- phpVB di server ──▶│  DSN: "bogor"                │
-                    │  DB: kependudukan_bogor      │
-                    │  Apps: home, kependudukan    │
+                    ┌─── sumenep.kab2.web.id ─────┐
+ Satu instance      │  Landing page: sdi           │
+ phpVB di server ──▶│  DSN: "sumenep"              │
+                    │  DB: gov2_sumenep            │
+                    │  Apps: sdi, gov2login        │
                     └──────────────────────────────┘
 
                     ┌─── jabar.prov2.web.id ──────┐
-                    │  Default app: home           │
+                    │  Landing page: home           │
                     │  DSN: "jabar"                │
-                    │  DB: apbn_jabar              │
-                    │  Apps: home, apbn            │
+                    │  DB: gov2_jabar              │
+                    │  Apps: home, apbn, gov2login │
                     └──────────────────────────────┘
 ```
 
-- **home**, **gov2login** — shared, dipakai semua domain
-- **kependudukan** — hanya relevan untuk Bandung & Bogor (level kab)
-- **apbn** — hanya relevan untuk Jabar (level prov)
-- Akses dikontrol lewat **pageroles** per app — bukan di level domain
+- **gov2login** — shared, dipakai semua domain
+- **subsidibbm** — landing page Bandung, langsung ke layanan subsidi BBM
+- **sdi** — landing page Sumenep, langsung ke Satu Data Indonesia
+- **home** — landing page Jabar, portal umum
+- Setiap domain langsung masuk ke app yang paling relevan untuk daerahnya
+- Akses app lain tetap bisa via URL path (misal `/home` dari domain Bandung)
 
 ##### Stage Detection untuk Multi-Domain
 
