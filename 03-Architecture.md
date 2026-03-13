@@ -298,7 +298,7 @@ Pendekatan phpVB (single source):
   ├── apps/
   │   ├── home/        ← landing page (semua domain)
   │   ├── gov2login/   ← login (semua domain)
-  │   ├── apbn/        ← aplikasi APBN (khusus jabar.prov2.web.id)
+  │   ├── apbn/        ← aplikasi APBN (khusus jabar.prov.web.id)
   │   └── kependudukan/← aplikasi kependudukan (khusus bandung/bogor)
   ✓ Update framework? Satu kali, semua domain ikut.
   ✓ Bug fix? Satu deploy, selesai.
@@ -312,8 +312,8 @@ Daftarkan setiap domain di bagian `<domain>` pada `config.{stage}.xml`:
 <!-- config.prod.xml -->
 <domain>
     <bandung.kota2.web.id dsn="bandung" level="kab" id="3273">subsidibbm</bandung.kota2.web.id>
-    <sumenep.kab2.web.id dsn="sumenep" level="kab" id="3529">sdi</sumenep.kab2.web.id>
-    <jabar.prov2.web.id dsn="jabar" level="prov" id="32">home</jabar.prov2.web.id>
+    <sumenep.kab.web.id dsn="sumenep" level="kab" id="3529">sdi</sumenep.kab.web.id>
+    <jabar.prov.web.id dsn="jabar" level="prov" id="32">home</jabar.prov.web.id>
 </domain>
 ```
 
@@ -325,7 +325,7 @@ Daftarkan setiap domain di bagian `<domain>` pada `config.{stage}.xml`:
 | `level` | Level wilayah data (prov, kab, dll) |
 | `id` | ID wilayah/instansi |
 
-**Landing page per domain bisa berbeda.** Element value menentukan app mana yang ditampilkan ketika user membuka domain tanpa path — misal `https://bandung.kota2.web.id/` langsung masuk ke app `subsidibbm`, sementara `https://sumenep.kab2.web.id/` langsung masuk ke app `sdi`. Ini memungkinkan setiap daerah punya "pintu masuk" yang sesuai dengan layanan utamanya, tanpa perlu redirect atau konfigurasi tambahan di web server.
+**Landing page per domain bisa berbeda.** Element value menentukan app mana yang ditampilkan ketika user membuka domain tanpa path — misal `https://bandung.kota2.web.id/` langsung masuk ke app `subsidibbm`, sementara `https://sumenep.kab.web.id/` langsung masuk ke app `sdi`. Ini memungkinkan setiap daerah punya "pintu masuk" yang sesuai dengan layanan utamanya, tanpa perlu redirect atau konfigurasi tambahan di web server.
 
 ##### Alur Request: Domain → App → Database
 
@@ -417,14 +417,14 @@ Dengan pola ini, **kode app sama persis** — yang berbeda hanya data di XML. Ap
                     │  Apps: subsidibbm, gov2login │
                     └──────────────────────────────┘
 
-                    ┌─── sumenep.kab2.web.id ─────┐
+                    ┌─── sumenep.kab.web.id ─────┐
  Satu instance      │  Landing page: sdi           │
  phpVB di server ──▶│  DSN: "sumenep"              │
                     │  DB: gov2_sumenep            │
                     │  Apps: sdi, gov2login        │
                     └──────────────────────────────┘
 
-                    ┌─── jabar.prov2.web.id ──────┐
+                    ┌─── jabar.prov.web.id ──────┐
                     │  Landing page: home           │
                     │  DSN: "jabar"                │
                     │  DB: gov2_jabar              │
