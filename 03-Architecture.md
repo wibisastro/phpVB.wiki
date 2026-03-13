@@ -226,6 +226,34 @@ require_once "../core/init/index.php";
 
 ### 2. Configuration System (`core/config/` + `core/lib/Config/`)
 
+#### Convention over Configuration — Penamaan
+
+phpVB membedakan **nama app** (folder) dan **nama MVC** (file resource):
+
+- **Nama app** = nama folder di `apps/`, contoh: `gov2wilayah`. Prefix `gov2` menandakan modul bawaan framework.
+- **Nama MVC** = nama resource yang konsisten di semua layer, contoh: `wilayah`.
+
+```
+apps/gov2wilayah/                   # Nama app — identitas modul
+├── wilayah.php                     # Controller — nama resource
+├── model/wilayah.php               # Model — nama sama
+├── view/wilayah.html               # Template — nama sama
+├── vue/wilayah.vue                 # Vue component — nama sama → <wilayah>
+├── json/wilayah.json               # Form fields — nama sama
+├── sidepanel.php                   # Controller lain (resource berbeda)
+├── model/sidepanel.php             # Model — nama sama dengan controller-nya
+└── xml/
+    ├── route.xml                   # Route: /{app}/{resource}/{cmd}
+    ├── dbTables.xml                # Tabel di-map otomatis
+    └── dsnSource.{stage}.xml       # DB config per stage
+```
+
+**Cara framework menghubungkan:** nama class di model (diambil dari `__CLASS__`) otomatis menentukan controller file (`../{className}.php`), template (`view/{className}.html`), dan URL prefix (`/{pageID}/{className}`). Developer tidak perlu mengonfigurasi hubungan ini secara manual.
+
+**URL yang dihasilkan:** `/{app}/{resource}/{cmd}` → `/gov2wilayah/wilayah/browse`
+
+Satu app bisa punya beberapa resource — masing-masing dengan controller, model, dan view sendiri, tapi semua dalam satu folder app yang sama.
+
 #### Environment Detection — Convention over Configuration
 
 phpVB menganut prinsip **Convention over Configuration** untuk stage detection. Pengembang **tidak perlu mengonfigurasi stage secara manual** — cukup tentukan nama domain, dan phpVB otomatis mengenali stage-nya berdasarkan konvensi.
