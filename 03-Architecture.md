@@ -230,40 +230,39 @@ require_once "../core/init/index.php";
 
 phpVB menganut prinsip **Convention over Configuration** untuk stage detection. Pengembang **tidak perlu mengonfigurasi stage secara manual** — cukup tentukan nama domain, dan phpVB otomatis mengenali stage-nya berdasarkan konvensi.
 
-#### Cara Kerja: Nama Domain = Stage
+#### Cara Kerja: Domain di File Config = Stage
 
-| Domain | Stage | Penjelasan |
-|--------|-------|------------|
-| `localhost` | **local** | Otomatis — mesin pengembang lokal |
-| `dev.bandung.kota2.web.id` | **dev** | Otomatis — prefix `dev.` = server pengembangan |
-| `bandung.kota2.web.id` | **prod** | Otomatis — domain lainnya = produksi |
+Konvensinya sederhana: **taruh domain di file config yang sesuai stage-nya.**
 
-**Tidak perlu mapping manual.** Pengembang cukup arahkan domain ke server, phpVB langsung tahu stage-nya.
+- Domain dev → daftarkan di `config.dev.xml`
+- Domain prod → daftarkan di `config.prod.xml`
+
+phpVB otomatis mendeteksi stage dari file mana yang memuat domain tersebut.
 
 #### Urutan Deteksi (Priority)
 
 ```
 1. Domain "localhost"    → otomatis stage "local"
-2. Domain prefix "dev."  → otomatis stage "dev"
-3. XML multi-domain      → stage dari nama file config (satu instance, banyak domain)
-4. Fallback              → stage "dev" (domain belum terdaftar)
+2. XML multi-domain      → stage dari nama file config
+3. Fallback              → stage "dev" (domain belum terdaftar)
 ```
 
-- **Rule 1–2** adalah convention-based — **zero configuration**, cukup dari nama domain.
-- **Rule 3** untuk skenario **multi-domain**: satu instance phpVB melayani banyak domain, stage ditentukan dari file config mana yang memuat domain tersebut (lihat bagian di bawah).
-- **Rule 4** fallback ke `dev` — domain yang belum terdaftar dan tidak mengikuti konvensi dianggap masih tahap pengembangan. Untuk naik ke `prod`, daftarkan domain di `config.prod.xml`.
+- **Rule 1** — `localhost` selalu `local`, tanpa konfigurasi apapun.
+- **Rule 2** — phpVB mencari domain di semua `config.{stage}.xml`. Stage ditentukan dari file config mana yang memuat domain itu. Ini juga mendukung **multi-domain** (lihat bagian di bawah).
+- **Rule 3** — fallback ke `dev`. Domain yang belum terdaftar dianggap masih pengembangan. Untuk naik ke `prod`, daftarkan domain di `config.prod.xml`.
 
-#### Contoh Skenario: Single Domain
+#### Contoh Skenario
 
 Misal domain produksi: `bandung.kota2.web.id`
 
 | Skenario | Yang dilakukan pengembang | Stage |
 |----------|--------------------------|-------|
 | Develop di laptop | Buka `localhost` | `local` (rule 1) |
-| Server staging | Arahkan `dev.bandung.kota2.web.id` ke server | `dev` (rule 2) |
-| Go live | Daftarkan `bandung.kota2.web.id` di `config.prod.xml` | `prod` (rule 3) |
+| Server staging | Daftarkan `ayam.gov2.web.id` di `config.dev.xml` | `dev` (rule 2) |
+| Go live | Daftarkan `bandung.kota2.web.id` di `config.prod.xml` | `prod` (rule 2) |
+| Domain baru belum didaftarkan | — | `dev` (rule 3, fallback) |
 
-Perhatikan: pada 2 skenario pertama, **tidak ada konfigurasi yang perlu disentuh**. Untuk production, cukup daftarkan domain di XML — satu baris.
+**Convention over Configuration:** pengembang tidak perlu mengonfigurasi stage secara eksplisit — cukup taruh domain di file config yang benar, phpVB tahu stage-nya.
 
 #### Konfigurasi Per-Stage (config.{stage}.xml)
 
@@ -441,19 +440,21 @@ Dengan pola ini, **kode app sama persis** — yang berbeda hanya data di XML. Ap
 
 ##### Stage Detection untuk Multi-Domain
 
-Jika domain tidak cocok dengan konvensi (bukan `localhost`, bukan `dev.*`), phpVB mencari domain tersebut di semua `config.{stage}.xml`. Stage ditentukan dari **file config mana** yang memuat domain itu.
+phpVB mencari domain di semua `config.{stage}.xml`. Stage ditentukan dari **file config mana** yang memuat domain itu.
 
 ```
 Request dari bandung.kota2.web.id:
   1. localhost? → bukan → skip
-  2. dev.* prefix? → bukan → skip
-  3. Cari di XML → ditemukan di config.prod.xml → stage = "prod" ✓
+  2. Cari di XML → ditemukan di config.prod.xml → stage = "prod" ✓
+
+Request dari ayam.gov2.web.id:
+  1. localhost? → bukan → skip
+  2. Cari di XML → ditemukan di config.dev.xml → stage = "dev" ✓
 
 Request dari domain baru yang belum didaftarkan:
   1. localhost? → bukan → skip
-  2. dev.* prefix? → bukan → skip
-  3. Cari di XML → tidak ditemukan → skip
-  4. Fallback → stage = "dev" (aman, belum production-ready)
+  2. Cari di XML → tidak ditemukan → skip
+  3. Fallback → stage = "dev" (aman, belum production-ready)
 ```
 
 **Penting:** Domain yang ingin masuk production **harus** didaftarkan di `config.prod.xml`. Ini by design — memastikan tidak ada domain yang tidak sengaja masuk production.
