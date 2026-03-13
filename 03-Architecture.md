@@ -375,7 +375,7 @@ Kunci multi-domain ada di file `dsnSource.{stage}.xml` di folder `xml/` masing-m
 <list>
     <!-- Database untuk bandung.kota2.web.id -->
     <dsn>
-        <name>bandung</name>
+        <name>bandung.kota2.web.id</name>
         <host>db-server</host>
         <user>kependudukan</user>
         <pass>secretpass</pass>
@@ -385,7 +385,7 @@ Kunci multi-domain ada di file `dsnSource.{stage}.xml` di folder `xml/` masing-m
 
     <!-- Database untuk bogor.kota2.web.id -->
     <dsn>
-        <name>bogor</name>
+        <name>bogor.kota2.web.id</name>
         <host>db-server</host>
         <user>kependudukan</user>
         <pass>secretpass</pass>
@@ -397,12 +397,13 @@ Kunci multi-domain ada di file `dsnSource.{stage}.xml` di folder `xml/` masing-m
 
 **Mekanismenya sederhana:**
 
-1. **Config domain** menyimpan nama DSN: `<bandung.kota2.web.id dsn="bandung">`
-2. Nilai `dsn="bandung"` masuk ke `$config->domain->attr['dsn']`
-3. Model app memanggil `connectDB("bandung")`
-4. `dsnSource.php` buka file `apps/{app}/xml/dsnSource.prod.xml`
-5. Cari entry `<dsn>` yang `<name>`-nya cocok: `"bandung"`
-6. Pakai kredensial dari entry itu untuk koneksi database
+1. `$config->domain->attr['dsn']` diisi dari `$_SERVER["SERVER_NAME"]` (nama domain)
+2. Model app memanggil `connectDB("bandung.kota2.web.id")`
+3. `dsnSource.php` buka file `apps/{app}/xml/dsnSource.prod.xml`
+4. Cari entry `<dsn>` yang `<name>`-nya cocok: `"bandung.kota2.web.id"`
+5. Pakai kredensial dari entry itu untuk koneksi database
+
+Jadi `<name>` di dsnSource **harus sama persis** dengan nama domain di `$_SERVER["SERVER_NAME"]`. Ini yang menghubungkan domain ke database yang tepat.
 
 Dengan pola ini, **kode app sama persis** — yang berbeda hanya data di XML. App `kependudukan` tidak perlu tahu dia diakses dari domain mana; framework yang mengarahkan ke database yang tepat.
 
