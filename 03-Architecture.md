@@ -240,7 +240,15 @@ Framework mendeteksi environment secara otomatis dengan urutan prioritas berikut
 5. Fallback                        → stage "prod"
 ```
 
-> **Security note:** Untuk production deployment, disarankan menggunakan `APP_STAGE` environment variable daripada mengandalkan convention domain prefix `dev.`, agar alamat server pengembangan tidak mudah ditebak dari luar.
+**Ilustrasi:** jika domain produksi adalah `bandung.kota2.web.id`:
+
+| Lingkungan | Domain | Deteksi |
+|-----------|--------|---------|
+| Lokal | `localhost` | Otomatis (rule 2) |
+| Pengembangan | `dev.bandung.kota2.web.id` | Convention prefix `dev.` (rule 3) |
+| Produksi | `bandung.kota2.web.id` | Fallback (rule 5) |
+
+> **Security note:** Untuk production deployment, disarankan menggunakan `APP_STAGE` environment variable (rule 1) daripada mengandalkan convention domain prefix `dev.`, agar alamat server pengembangan tidak mudah ditebak dari luar.
 
 **Modern (v5.0.2) — AppConfig:**
 
