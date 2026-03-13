@@ -246,14 +246,14 @@ phpVB menganut prinsip **Convention over Configuration** untuk stage detection. 
 1. APP_STAGE env var     → override eksplisit (untuk kasus khusus)
 2. Domain "localhost"    → otomatis stage "local"
 3. Domain prefix "dev."  → otomatis stage "dev"
-4. XML config mapping    → legacy, untuk backward compatibility
+4. XML config mapping    → multi-domain (satu instance, banyak domain)
 5. Fallback              → stage "prod"
 ```
 
 - **Rule 1–3 dan 5** adalah convention-based — **zero configuration**.
-- **Rule 4** hanya ada untuk backward compatibility dengan instalasi lama yang sudah mendaftarkan domain di XML. Untuk instalasi baru, rule ini tidak diperlukan.
+- **Rule 4** digunakan untuk skenario **multi-domain** (lihat bagian di bawah).
 
-#### Contoh Skenario
+#### Contoh Skenario: Single Domain
 
 Misal domain produksi: `bandung.kota2.web.id`
 
@@ -286,7 +286,7 @@ fastcgi_param APP_STAGE dev;
 
 #### Konfigurasi Per-Stage (config.{stage}.xml)
 
-Setiap stage tetap punya file konfigurasi sendiri (`config.local.xml`, `config.dev.xml`, `config.prod.xml`) untuk menyimpan setting seperti platform URL, API key, dan lain-lain. Yang berubah adalah **cara menentukan stage** — bukan dari mapping domain di XML, tapi dari konvensi nama domain.
+Setiap stage punya file konfigurasi sendiri (`config.local.xml`, `config.dev.xml`, `config.prod.xml`) untuk menyimpan setting seperti platform URL, API key, dan lain-lain. **Cara menentukan stage** ditentukan dari konvensi nama domain (bukan dari mapping di XML).
 
 **Modern (v5.0.2) — AppConfig:**
 
@@ -296,22 +296,41 @@ $stage = $config->getStage();         // 'local', 'dev', 'prod'
 $host = $config->get('database.host'); // dot-notation access
 ```
 
-#### Legacy: XML Domain Mapping (Deprecated)
+#### Multi-Domain: Satu Instance, Banyak Domain
 
-Cara lama mendaftarkan domain di dalam XML:
+phpVB mendukung skenario **multi-domain** — satu instance framework melayani banyak domain sekaligus, masing-masing dengan konfigurasi sendiri. Ini berguna ketika satu server dipakai oleh beberapa daerah atau instansi.
+
+**Cara kerja:** Daftarkan setiap domain di bagian `<domain>` pada `config.{stage}.xml`:
 
 ```xml
-<!-- config.dev.xml -->
+<!-- config.prod.xml -->
 <domain>
-    <ayam.gov2.web.id>home</ayam.gov2.web.id>
+    <bandung.kota2.web.id dsn="bandung" level="kab" id="3273">home</bandung.kota2.web.id>
+    <bogor.kota2.web.id dsn="bogor" level="kab" id="3271">home</bogor.kota2.web.id>
+    <jabar.prov2.web.id dsn="jabar" level="prov" id="32">home</jabar.prov2.web.id>
 </domain>
 ```
 
-```php
-// core/config/index.php — masih didukung sebagai fallback (rule 4)
+| Attribute | Fungsi |
+|-----------|--------|
+| Element name | Nama domain (juga dipakai sebagai identifier) |
+| Element value | Default app (`home`, dll) |
+| `dsn` | Database connection name (cocokkan dengan `dsnSource.xml`) |
+| `level` | Level data (prov, kab, dll) |
+| `id` | ID wilayah/instansi |
+
+**Stage detection untuk multi-domain:** Jika domain yang masuk tidak cocok dengan konvensi (bukan `localhost`, bukan `dev.*`), phpVB mencari domain tersebut di semua `config.{stage}.xml`. Stage ditentukan dari file config mana yang memuat domain itu.
+
+```
+Contoh: request masuk dari bandung.kota2.web.id
+  1. APP_STAGE env var? → tidak diset → skip
+  2. localhost? → bukan → skip
+  3. dev.* prefix? → bukan → skip
+  4. Cari di XML → ditemukan di config.prod.xml → stage = "prod" ✓
+  5. Load domain attributes: dsn=bandung, level=kab, id=3273
 ```
 
-Cara ini masih berjalan untuk backward compatibility, tetapi **tidak direkomendasikan untuk instalasi baru**. Gunakan konvensi domain atau `APP_STAGE` env var.
+Dengan cara ini, satu instance phpVB bisa melayani puluhan domain — masing-masing dengan database, level, dan default app yang berbeda — tanpa perlu install phpVB terpisah per domain.
 
 #### Config XML Structure
 
