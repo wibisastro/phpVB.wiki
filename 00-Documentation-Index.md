@@ -98,7 +98,7 @@ Common issues and solutions.
 - Debug mode
 - Getting help
 
-### [14. Options (Pengaturan)](14-Options)
+### [12. Options (Pengaturan)](12-Options)
 Fitur penyimpanan konfigurasi per-aplikasi.
 - Konsep Options & Services
 - Hierarki cluster + option item
@@ -107,7 +107,7 @@ Fitur penyimpanan konfigurasi per-aplikasi.
 - Database schema & routing
 - Menambahkan Options ke app baru
 
-### [15. Pageroles](15-Pageroles)
+### [13. Pageroles](13-Pageroles)
 Sistem kontrol akses halaman berbasis role.
 - Cara kerja & alur autentikasi
 - Format pageroles.xml per app
@@ -116,7 +116,7 @@ Sistem kontrol akses halaman berbasis role.
 - Hubungan dengan UserRole Enum
 - API endpoint getPageroles
 
-### [16. Unit Kerja](16-UnitKerja)
+### [14. Unit Kerja](14-UnitKerja)
 Fitur pemilihan unit organisasi di side panel.
 - Side panel offcanvas multi-purpose
 - Tree drilldown + search + lock by role
@@ -124,7 +124,7 @@ Fitur pemilihan unit organisasi di side panel.
 - Database schema (tabel organisasi)
 - Error handling & topbar indicator
 
-### [17. Login, Profile & Logout](17-Login-Profile-Logout)
+### [15. Login, Profile & Logout](15-Login-Profile-Logout)
 Routing login/profile/logout yang ditumpangkan pada app aktif.
 - Konsep security by obscurity (hidden controllers)
 - Alur redirect login ↔ profile
@@ -132,7 +132,7 @@ Routing login/profile/logout yang ditumpangkan pada app aktif.
 - Template namespace (@gov2login/ prefix)
 - Checklist implementasi
 
-### [18. Layout Guide](18-Layout-Guide)
+### [16. Layout Guide](16-Layout-Guide)
 Dokumentasi lengkap layout Cube theme — semua area, Twig block, dan komponen.
 - Head (CSS, JS, fonts), Sidebar (menu, toggle, pin, treeview)
 - Header/topbar (visual layout desktop, mobile, guest + semua komponen)
@@ -141,7 +141,7 @@ Dokumentasi lengkap layout Cube theme — semua area, Twig block, dan komponen.
 - Twig block summary, CSS class reference, script loading order
 - Side panel triggers & file terkait
 
-### [19. Error Pages](19-Error-Pages)
+### [17. Error Pages](17-Error-Pages)
 Halaman error Cube theme — 404, route not found, dan error handling.
 - Jenis error dan template mapping
 - error404 (app tidak ada) vs errorRouteNotFound (route salah)
@@ -149,15 +149,9 @@ Halaman error Cube theme — 404, route not found, dan error handling.
 - README sebagai landing page per app
 - Cara membuat error page baru
 
-## Refactoring & Release
+## Release
 
-### [11. Codebase Review](11-Codebase-Review)
-Review arsitektur dan analisis teknis codebase.
-
-### [12. Refactoring Plan](12-Refactoring-Plan)
-Rencana refactoring 7 fase — modernisasi dalam arsitektur hybrid (Twig dipertahankan, Vue 3 upgrade, BS5, PWA ringan).
-
-### [13. Release Notes](13-Release-Notes)
+### [11. Release Notes](11-Release-Notes)
 Catatan perubahan per versi.
 
 ## Framework Reference
