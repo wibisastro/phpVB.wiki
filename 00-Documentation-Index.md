@@ -76,15 +76,6 @@ Reusable UI components.
 
 ## Setup & Operations
 
-### [10. Setup Guide](10-Setup-Guide)
-Panduan instalasi dan konfigurasi environment.
-- Windows (Laragon/XAMPP/WAMP)
-- Linux Ubuntu (Apache)
-- Environment configuration
-- Troubleshooting setup
-
-## Troubleshooting
-
 ### [09. Troubleshooting](09-Troubleshooting)
 Common issues and solutions.
 - Installation issues
@@ -97,6 +88,18 @@ Common issues and solutions.
 - Error logging
 - Debug mode
 - Getting help
+
+### [10. Setup Guide](10-Setup-Guide)
+Panduan instalasi dan konfigurasi environment.
+- Windows (Laragon/XAMPP/WAMP)
+- Linux Ubuntu (Apache)
+- Environment configuration
+- Troubleshooting setup
+
+### [11. Release Notes](11-Release-Notes)
+Catatan perubahan per versi.
+
+## Features
 
 ### [12. Options (Pengaturan)](12-Options)
 Fitur penyimpanan konfigurasi per-aplikasi.
@@ -148,11 +151,6 @@ Halaman error Cube theme — 404, route not found, dan error handling.
 - Flow error handling (exception → template selection)
 - README sebagai landing page per app
 - Cara membuat error page baru
-
-## Release
-
-### [11. Release Notes](11-Release-Notes)
-Catatan perubahan per versi.
 
 ## Framework Reference
 
