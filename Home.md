@@ -332,6 +332,7 @@ See [Quick Start Guide](02-Quick-Start) for detailed instructions.
 ### Features
 - **[Authentication](07-Authentication)** - Auth & RBAC
 - **[Components](08-Components)** - UI components
+- **[Menu System](20-Menu-System)** - Navigation menu & sidebar
 - **[Troubleshooting](09-Troubleshooting)** - Common issues
 
 ## Support
@@ -371,6 +372,7 @@ phpVB Framework is licensed under **Copyleft (eGov Lab UI)**.
 - [Create First App](02-Quick-Start#creating-your-first-app)
 - [CRUD Tutorial](04-MVC-Guide#example-2-crud-with-database)
 - [Component Guide](08-Components)
+- [Menu System Guide](20-Menu-System)
 - [API Reference](00-Documentation-Index#framework-reference)
 ---
 

@@ -144,6 +144,16 @@ Dokumentasi lengkap layout Cube theme — semua area, Twig block, dan komponen.
 - Twig block summary, CSS class reference, script loading order
 - Side panel triggers & file terkait
 
+### [20. Menu System](20-Menu-System)
+Panduan lengkap sistem menu — tiga mode rendering, XML format, sidebar behavior, dan pattern multi-app.
+- Overview: gov2nav component, server-side vs client-side rendering
+- Tiga mode menu: core default, app override, Vue custom async
+- Menu XML format, nested submenu/treeview
+- Sidebar toggle/pin dan breadcrumb
+- Sidebar array append behavior dan konsekuensi
+- Multi-app architecture: core menu, main app aggregates, pattern comparison
+- Implementation checklist, contoh lengkap, FAQ
+
 ### [17. Error Pages](17-Error-Pages)
 Halaman error Cube theme — 404, route not found, dan error handling.
 - Jenis error dan template mapping
