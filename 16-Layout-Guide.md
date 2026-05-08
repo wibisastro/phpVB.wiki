@@ -546,11 +546,91 @@ Library `league/commonmark` (GFM) untuk render file `.md` ke HTML.
 | `Gov2lib\markdown` | `core/lib/markdown.php` | Static: `render($string)`, `renderFile($path)` |
 | `Gov2lib\MarkdownExtension` | `core/lib/MarkdownExtension.php` | Twig filter `\|markdown` |
 
-### Penggunaan di Controller
+### Penggunaan Manual di Controller
 
 ```php
 $doc->body("readmeHtml", \Gov2lib\markdown::renderFile(__DIR__ . '/README.md'));
 ```
+
+### Shortcut: `body('readMD')` — Konvensi Folder `md/`
+
+Convenience shortcut untuk pola umum: simpan konten markdown di folder `md/` sebelahan controller, lalu render lewat satu baris. Resolusi file otomatis dengan graceful fallback chain.
+
+**Lokasi file:**
+
+```
+apps/gov2example/
+├── index.php
+├── model/index.php
+└── md/
+    ├── index.md         ← default untuk class index
+    └── tentang.md       ← named, dipanggil eksplisit
+```
+
+**Pemanggilan:**
+
+```php
+$doc->body('readMD');             // → md/{class-short-name}.md (auto)
+$doc->body('readMD', 'tentang');  // → md/tentang.md (eksplisit)
+```
+
+> `name` **tidak boleh mengandung titik** — titik di-reserve sebagai separator tenant prefix (lihat di bawah).
+
+**Fallback chain saat file tidak ditemukan:**
+
+1. `core/lib/md_missing.md` — template error (dengan `{path}` substitution)
+2. Hardcoded HTML notice — final fallback kalau template hilang
+
+### Multi-Tenant: Override Konten Per-Domain
+
+Untuk app yang dipakai banyak tenant (multi-domain), konten markdown bisa di-override per-tenant via naming convention `{tenant}.{name}.md`.
+
+**Resolusi tenant slug (urutan prioritas):**
+
+1. **Atribut XML eksplisit** `tenant="..."` di `config.{stage}.xml`
+2. **Auto-derive dari subdomain** — label pertama `SERVER_NAME` (lowercase)
+3. **Kosong** → tidak ada lookup tenant-specific, langsung pakai generic
+
+```xml
+<domain>
+    <!-- Eksplisit (override otomatis): -->
+    <portal.bkpm.go.id tenant="bkpm">home</portal.bkpm.go.id>
+
+    <!-- Auto-derive: tenant = "bkpm" -->
+    <bkpm.gov2.web.id>home</bkpm.gov2.web.id>
+
+    <!-- localhost / single-label hostname → tenant kosong -->
+    <localhost>home</localhost>
+</domain>
+```
+
+**Struktur folder `md/`:**
+
+```
+apps/home/md/
+├── index.md             ← Generic (fallback semua tenant)
+├── tentang.md
+├── bkpm/                ← Namespace tenant "bkpm"
+│   ├── index.md
+│   ├── tentang.md
+│   └── kontak.md
+└── kemenko/
+    ├── index.md
+    └── tentang.md
+```
+
+**Resolution chain dengan tenant aktif (first match wins):**
+
+1. `md/{tenant}/{name}.md` — tenant subfolder
+2. `md/{name}.md` — generic fallback
+3. `core/lib/md_missing.md` — error template
+
+**Aturan & catatan:**
+
+- Tenant slug di-sanitasi ke `^[a-z0-9_-]+$` — selain itu di-skip (hostname seperti `192.168.1.1` → tenant kosong)
+- Pemanggilan dari controller **tidak berubah**: `$doc->body('readMD', 'tentang')` — tenant resolution otomatis
+- Auto-derive subdomain cocok untuk skenario `{tenant}.domain-utama.tld`. Untuk struktur lain (misal `portal.bkpm.go.id` di mana `bkpm` ada di tengah) pakai atribut `tenant="..."` eksplisit
+- Implementasi: [`document::resolveMD()`](https://github.com/wibisastro/phpVB/blob/master/core/lib/document.php) + [`document::resolveTenant()`](https://github.com/wibisastro/phpVB/blob/master/core/lib/document.php)
 
 ### Penggunaan di Twig Template
 
