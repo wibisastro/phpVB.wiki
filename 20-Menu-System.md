@@ -685,17 +685,32 @@ Pattern URL `/{pageID}/{className}/{cmdID}` — `cmdID` di-parse dari segmen URL
 ### Breadcrumb Behavior
 
 Endpoint `/components/gov2nav/breadcrumb/{pageID}/{className}[/{xml}]?cmdID={cmdID}`:
-- Coba match URL level-3 dulu (`/pageID/className/cmdID`)
-- Fallback ke level-2 kalau level-3 tidak ketemu di menu XML
-- Walker bubble ancestor 1 level di atas leaf — untuk DAV (level-3) breadcrumb jadi: `Home > Penyambungan > DAV`
 
-`pathurl` Vue var di-set di `setDefaultNav()` saat menu yang di-load **berisi URL halaman aktif**. Guard via `_menuContainsActiveUrl()` recursive memastikan multi-call tidak last-call-wins:
+**Walker (depth-first, deepest-match-wins):**
+- Selalu recurse ke children — parent dengan URL sama dengan child (mis. SAKIP=`/aisakip/wajib` + Dokumen Wajib=`/aisakip/wajib`) tidak block leaf-level match. Hasil: `Home > SAKIP > Dokumen Wajib`, bukan cuma `Home > SAKIP`.
+- Path order root → leaf via `$_ancestors` parameter — semua ancestor ke-bubble (bukan cuma 1 level di atas leaf). Untuk `/ingest/sambung/webdav`: `Home > Dokumen > Penyambungan > DAV`.
+- Coba match URL level-3 dulu kalau cmdID di-set (`/pageID/className/cmdID`); fallback ke level-2 (`/pageID/className`) bila tidak ketemu.
+
+**Fallback untuk app index page:**
+
+Kalau walker return empty (mis. `/aisakip` atau `/ingest` — tidak ada URL exact-match di menu), endpoint pakai **first top-level menu item** sebagai breadcrumb. Hasil: `/aisakip` → `Home > SAKIP`, `/ingest` → `Home > Dokumen`.
+
+**Pathurl resolution di `setDefaultNav()`:**
+
+`pathurl` Vue var di-set saat menu yang di-load **"milik" app aktif**. Guard via `_menuContainsActiveUrl()` recursive cek pattern (urutan dari spesifik ke umum):
+
+1. `/pageID/className/cmdID` — level-3 leaf exact
+2. `/pageID/className` — level-2 exact
+3. `/pageID` — homepage saat className=index
+4. `/pageID/...` — prefix match (menu berisi entry untuk app ini, cukup untuk anggap "owner")
+
+Pattern ke-4 (prefix) penting untuk app index page yang tidak punya URL exact: `/aisakip` tidak ada di aisakip menu, tapi menu berisi `/aisakip/wajib`, `/aisakip/audit`, dll → guard pass → pathurl set ke aisakip menu → endpoint load aisakip menu → fallback top-level "SAKIP".
 
 ```php
 // Saat sambung/webdav controller call setDefaultNav 3x:
-//   call 1 (../../aisakip/xml/dashboard.xml) → guard reject (no /ingest/sambung match)
-//   call 2 (menu.xml = ingest's)             → guard PASS → pathurl di-set
-//   call 3 (../../aisakip/xml/menu.xml)      → guard reject → pathurl preserved
+//   call 1 (../../aisakip/xml/dashboard.xml) → guard reject (URL /aisakip/* tidak prefix /ingest/)
+//   call 2 (menu.xml = ingest's)             → guard PASS (URL /ingest/sambung match exact level-2)
+//   call 3 (../../aisakip/xml/menu.xml)      → guard reject (URL /aisakip/* tidak prefix /ingest/)
 ```
 
 Constructor `gov2nav` set default pathurl HANYA kalau belum ada (`!isset($GLOBALS['vueData']['pathurl'])`) — mencegah multi-take instantiation me-reset pathurl yang sudah benar dari setDefaultNav sebelumnya.
@@ -721,6 +736,12 @@ Constructor `gov2nav` set default pathurl HANYA kalau belum ada (`!isset($GLOBAL
   - Walker `breadcrumb()` terima param `$_cmdID` untuk match URL level-3.
 - `apps/components/gov2nav.php` endpoint `breadcrumb()` baca `$_GET['cmdID']`, coba level-3 dulu fallback level-2.
 - `cube/js/custom.js`: parent treeview dengan href asli tetap bisa diklik untuk navigate (preventDefault hanya untuk `#!`/`#`/kosong).
+
+**v2.4 (10 Mei 2026):** Breadcrumb walker rewrite + index page support.
+- **Walker depth-first deepest-match-wins** (`model/gov2nav.php`): selalu recurse ke children (bukan if-elseif), ancestors di-pass via parameter, replace `$this->breadcrumb` saat match. Hasil: parent+child URL sama → leaf wins (`/aisakip/wajib` jadi `SAKIP > Dokumen Wajib`); semua ancestor ke-bubble (`/ingest/sambung/webdav` jadi `Dokumen > Penyambungan > DAV`, bukan cuma `Penyambungan > DAV`).
+- **Endpoint fallback ke top-level menu item** (`apps/components/gov2nav.php`): walker empty → ambil first top-level item caption. Mengatasi app index URLs (`/aisakip`, `/ingest`) yang tidak punya URL exact di menu.
+- **Guard prefix `/pageID/`** (`_menuContainsActiveUrl`): tambah pattern URL prefix selain exact-match. Menu yang berisi entry untuk app aktif (mis. aisakip menu punya `/aisakip/wajib`) dianggap "owner" → guard pass untuk app index page yang tidak punya URL exact. Multi-call SAKIPAI tetap selektif: `/aisakip/*` URLs tidak prefix `/ingest/` → reject untuk pageID=ingest.
+- **Krsort dihilangkan di endpoint** — walker baru output ordered array root-to-leaf, no reverse needed.
 
 ---
 
