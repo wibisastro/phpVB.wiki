@@ -219,18 +219,50 @@ Struktur `menu.xml` (untuk Mode 2 & 3):
 
 ## Sidebar Rendering Behavior
 
-### Accumulation / Array Append
+### Dua Layer: Data vs Template
 
-Setiap call `sidebar()` method **append ke array**, bukan replace:
+`setDefaultNav()` melakukan **dua hal** terpisah:
+
+1. **Data accumulation** via `menubar()` — menu data dari XML diakumulasi ke `static $_menus`. Multi-call → multi-menu accumulated. Static method variable yang **persist antar instance** (basis class, bukan object).
+2. **Template registration** via `sidebar()` + `content()` — register Twig template ke `$doc->sidebar` & `$doc->content` array. Idempotent: cek dulu apakah template sudah ter-register sebelum append.
 
 ```php
-// document.php:198-215
-public function sidebar(string $sidebarFile): void {
-    global $doc;
-    $doc->counter();
-    $doc->sidebar[$doc->counter] = $sidebarFile;  // ← append
+// gov2nav.php:setDefaultNav()
+function setDefaultNav ($_menuFile="") {
+    global $pageID, $config, $self, $doc;
+    
+    // 1. Data: boleh akumulasi (menubar pakai static $_menus)
+    $this->menus = $this->menubar($pageID, $_menuFile);
+    
+    // 2. Template: hanya 1x — cek di $doc dengan substring match
+    if (!$this->_alreadyRegistered($doc->sidebar ?? [], 'gov2navMenu.html')) {
+        $this->sidebar('gov2navMenu.html');
+    }
+    if (!$this->_alreadyRegistered($doc->content ?? [], 'gov2navBreadcrumb.html')) {
+        $this->content('gov2navBreadcrumb.html');
+    }
+    // ...
+}
+
+private function _alreadyRegistered($haystack, $needle) {
+    foreach ((array)$haystack as $entry) {
+        if (is_string($entry) && str_contains($entry, $needle)) {
+            return true;
+        }
+    }
+    return false;
 }
 ```
+
+**Kenapa cek di `$doc` bukan instance flag?**
+[document.php:130](#) `take()` selalu bikin **new instance** setiap dipanggil:
+```php
+$this->{$class} = new $handler($dsn);
+```
+Jadi `$this->_sidebarRegistered` di instance pertama **hilang** saat instance kedua dibuat — instance flag tidak persist antar call. `$doc->sidebar` adalah array di document object yang **persist sepanjang request lifecycle** — sumber kebenaran sesungguhnya untuk template registration state.
+
+**Kenapa pakai substring match (`str_contains`), bukan equality?**
+Format penyimpanan di `$doc->sidebar` bisa bervariasi tergantung versi framework — kadang dengan prefix module (`@components/gov2navMenu.html`), kadang raw filename. Substring match lebih robust terhadap variasi ini.
 
 **Template rendering:**
 ```twig
@@ -242,35 +274,70 @@ public function sidebar(string $sidebarFile): void {
 {% endblock %}
 ```
 
-Semua item di-include satu per satu.
+Template `gov2navMenu.html` iterate `menus`:
+```twig
+{% for mainmenu in menus %}    {# outer: setiap app #}
+    {% for menu in mainmenu.menu %}    {# inner: items dalam app #}
+```
 
-### Konsekuensi
+### Konsekuensi: Multi-App Menu Composition Didukung
 
-**Jangan panggil menu method berkali-kali dalam satu flow:**
+**Memang bisa panggil `setDefaultNav()` berkali-kali** — itu legitimate untuk menggabungkan menu dari beberapa app sibling:
+
 ```php
-// ❌ JANGAN — menu akan render 2x
+// ✅ BENAR — multi-app menu composition
 function index() {
-    $self->gov2nav->setDefaultNav();
-    $self->gov2nav->setDefaultNav();  // redundant
+    // Menu app sendiri
+    $self->gov2nav->setDefaultNav('menu.xml');
+    
+    // Menu dari app sibling (gov2option)
+    $self->gov2nav->setDefaultNav('../gov2option/xml/menu.xml');
+    
+    $self->content();
 }
 ```
 
-**Solusi:** Call **sekali saja** di `__construct()` atau di method utama:
+**Hasilnya:**
+- Data `menus` accumulate kedua menu set
+- Template render 1x (sidebar + breadcrumb tidak duplikat)
+- User lihat dua section menu di sidebar (label per app)
+
+**Tetap valid juga (single app):**
 ```php
-// ✅ BENAR
+// ✅ BENAR — single app, panggil 1x di __construct
 function __construct() {
+    parent::__construct();
     $self->takeAll("components");
-    $self->gov2nav->setDefaultNav('menu.xml');  // cukup 1x
+    $self->gov2nav->setDefaultNav('menu.xml');
 }
 
 function index() {
     $self->content();
 }
-
-function detail() {
-    $self->content('detail.html');
-}
 ```
+
+### Bug History & Iterasi Fix
+
+Multi-call setDefaultNav() ternyata punya beberapa lapis bug yang baru ketahuan setelah testing:
+
+**Iterasi 1 — Bug awal (2x render = 4 elements)**
+`setDefaultNav()` panggil `sidebar()` + `content()` tanpa guard. 2x call → template register 2x → render 4x (2 menu + 2 breadcrumb).
+
+**Iterasi 2 — Salah fix: early-return guard**
+Sempat dicoba pakai `static $called` atau `$this->_navRegistered` flag. **Salah** — guard total memblokir call kedua, termasuk `menubar()` yang harus tetap akumulasi data. Akibatnya menu app kedua hilang sama sekali.
+
+**Iterasi 3 — Pisahkan data vs template, instance flag**
+Pakai `$this->_sidebarRegistered` & `$this->_breadcrumbRegistered` untuk dedup template only. **Tidak bekerja** karena `take()` di document.php bikin instance baru tiap call → flag instance pertama hilang saat instance kedua dibuat.
+
+**Iterasi 4 — Cek `$doc->sidebar` dengan exact match (`in_array`)**
+Cek di `$doc` (persist sepanjang request) bukan instance. **Bekerja sebagian** — tapi gagal kalau format penyimpanan di server beda dari ekspektasi (mis. tanpa prefix `@components/`).
+
+**Iterasi 5 — Substring match (final)**
+Pakai `str_contains` untuk match nama file regardless of prefix. Tahan terhadap variasi framework version. Final solution.
+
+**Pelajaran:**
+- Jangan lewatkan testing dengan deploy sebenarnya — bug instance-flag baru ketahuan saat live test
+- Selalu cek root cause: `take()` bikin instance baru adalah temuan kritis yang awalnya tidak terlihat dari permukaan
 
 ---
 
@@ -377,15 +444,70 @@ function index() {
 
 ---
 
-### Pattern 3: Sidebar Multiple Calls (Complex)
+### Pattern 3: Multi-Call Composition (Recommended)
 
-Jarang dipakai — hanya kalo ada "orchestrator controller" yang load resources dari multiple apps:
+**Pattern paling natural** — setiap app punya `menu.xml` sendiri, dan controller yang aktif memanggil `setDefaultNav()` **berkali-kali** untuk mengakumulasi menu dari beberapa app.
+
+Ini didukung secara native karena:
+- `menubar()` punya static `$_menus` yang akumulasi data per call
+- `setDefaultNav()` guard registrasi template (hanya 1x), jadi tidak duplikat render
 
 ```php
-// Ga praktis karena router hanya load 1 app per request
+// apps/gov2survey/index.php
+function __construct() {
+    parent::__construct();
+    $self->takeAll("components");
+}
+
+function index() {
+    global $self;
+    
+    // Menu app sendiri
+    $self->gov2nav->setDefaultNav('menu.xml');
+    
+    // Tambahkan menu dari app sibling
+    $self->gov2nav->setDefaultNav('../gov2option/xml/menu.xml');
+    
+    $self->content();
+}
 ```
 
-**Rekomendasi:** Pakai **Pattern 1** untuk program sederhana, **Pattern 2** kalo perlu dynamic.
+**Setiap app punya menu.xml sendiri:**
+```
+apps/
+├── gov2survey/xml/menu.xml      ← Survey, Kuesioner, etc.
+├── gov2option/xml/menu.xml      ← Settings, Configuration, etc.
+└── gov2pipe/xml/menu.xml        ← Pipe management
+```
+
+**Hasil di sidebar:**
+```
+[Survey App Section]
+  - Kuesioner
+  - Survey
+  - Survey Result
+
+[Option App Section]
+  - Settings
+  - Configuration
+```
+
+**Keuntungan:**
+- Setiap app tetap independent (punya menu.xml sendiri)
+- Controller aktif decide menu mana yang muncul
+- Tidak butuh "main aggregator app"
+- Native support oleh framework
+
+**Kekurangan:**
+- Path relatif ke file XML app sibling perlu hati-hati
+- Akses ke menu app lain perlu validasi (security: jangan expose menu yang seharusnya hidden)
+
+---
+
+**Rekomendasi:**
+- **Pattern 3 (multi-call)** — default choice, paling alami untuk multi-app
+- **Pattern 1 (core menu)** — kalo menu master sangat statis, sama untuk semua app
+- **Pattern 2 (aggregator)** — kalo perlu dynamic logic (filter by role, dari DB, etc.)
 
 ---
 
@@ -511,9 +633,174 @@ Untuk setup menu di app baru:
 
 ---
 
+## Sub-page (Level-3) Menu Support
+
+Untuk pola "tumpangkan ke controller induk" — satu controller (mis. `sambung`) handle beberapa method URL (`/sambung`, `/sambung/webdav`, `/sambung/sftp`, `/sambung/gdrive`) — sidebar dan breadcrumb support level-3 nesting.
+
+### Menu XML Pattern
+
+```xml
+<menu>
+  <caption>Penyambungan</caption>
+  <url>/ingest/sambung</url>
+  <menu>
+    <caption>DAV</caption>
+    <url>/ingest/sambung/webdav</url>
+  </menu>
+  <menu>
+    <caption>SFTP</caption>
+    <url>/ingest/sambung/sftp</url>
+  </menu>
+  <menu>
+    <caption>GDrive</caption>
+    <url>/ingest/sambung/gdrive</url>
+  </menu>
+</menu>
+```
+
+Pattern URL `/{pageID}/{className}/{cmdID}` — `cmdID` di-parse dari segmen URL ke-4 oleh `route.php` dan tersedia sebagai Twig var.
+
+### Sidebar Behavior
+
+- Item parent dengan `<menu>` children dirender sebagai `<li class="treeview">` dengan caret icon
+- Submenu collapse default; auto-expand kalau salah satu child URL match `/pageID/className/cmdID`
+- Click parent dengan `href` asli (bukan `#!`) — tetap navigate ke parent index sambil toggle submenu
+- Click sub-item — navigate ke URL level-3
+
+```html
+<!-- gov2navMenu.html render -->
+<li class="treeview active">
+  <a href="/ingest/sambung" class="active-sub">
+    Penyambungan
+    <i class="bi bi-caret-right-fill"></i>
+  </a>
+  <ul class="treeview-menu">
+    <li class="current-page"><a href="/ingest/sambung/webdav" class="active-sub">DAV</a></li>
+    <li><a href="/ingest/sambung/sftp">SFTP</a></li>
+    <li><a href="/ingest/sambung/gdrive">GDrive</a></li>
+  </ul>
+</li>
+```
+
+### Breadcrumb Behavior
+
+Endpoint `/components/gov2nav/breadcrumb/{pageID}/{className}[/{xml}]?cmdID={cmdID}`:
+- Coba match URL level-3 dulu (`/pageID/className/cmdID`)
+- Fallback ke level-2 kalau level-3 tidak ketemu di menu XML
+- Walker bubble ancestor 1 level di atas leaf — untuk DAV (level-3) breadcrumb jadi: `Home > Penyambungan > DAV`
+
+`pathurl` Vue var di-set di `setDefaultNav()` saat menu yang di-load **berisi URL halaman aktif**. Guard via `_menuContainsActiveUrl()` recursive memastikan multi-call tidak last-call-wins:
+
+```php
+// Saat sambung/webdav controller call setDefaultNav 3x:
+//   call 1 (../../aisakip/xml/dashboard.xml) → guard reject (no /ingest/sambung match)
+//   call 2 (menu.xml = ingest's)             → guard PASS → pathurl di-set
+//   call 3 (../../aisakip/xml/menu.xml)      → guard reject → pathurl preserved
+```
+
+Constructor `gov2nav` set default pathurl HANYA kalau belum ada (`!isset($GLOBALS['vueData']['pathurl'])`) — mencegah multi-take instantiation me-reset pathurl yang sudah benar dari setDefaultNav sebelumnya.
+
+### Cube custom.js: Parent Link Navigation
+
+`public/cube/js/custom.js` di-update agar `e.preventDefault()` hanya fire untuk href placeholder (`#!`, `#`, kosong). Link dengan href asli (mis. `/ingest/sambung`) tetap navigate sambil toggle submenu — sehingga parent menu tetap accessible sebagai destination, bukan cuma toggle.
+
+---
+
 ## Recent Changes
 
 **v2.1:** Renamed `setDefaultNavCustom()` → `setCustomNav()` untuk naming clarity (custom vs default, tidak mixed).
+
+**v2.2:** Multi-call menu composition support. `setDefaultNav()` sekarang idempotent untuk template registration tapi tetap akumulasi data via `menubar()` — boleh dipanggil berkali-kali untuk menggabungkan menu dari multiple sibling app. Fix pakai substring match di `$doc->sidebar`/`$doc->content` agar robust terhadap variasi format penyimpanan dan multi-instance dari `take()`.
+
+**v2.3 (10 Mei 2026):** Sub-page level-3 menu support + breadcrumb fix.
+- `gov2navMenu.html`: render submenu level-3 dengan treeview collapse pattern (auto-expand kalau anak aktif).
+- `cubeHeader.html`: `<gov2navbreadcrumb :path-url="pathurl">` (Vue dynamic binding) menggantikan hardcoded path-url tanpa xml segment — dulu breadcrumb miss di app multi-menu.
+- `model/gov2nav.php`:
+  - Constructor guard `!isset($GLOBALS['vueData']['pathurl'])` — multi-take tidak reset pathurl yang sudah benar.
+  - `setDefaultNav` guard `_menuContainsActiveUrl()` recursive — pathurl hanya di-set kalau menu file berisi URL halaman aktif (level-2 atau level-3).
+  - Walker `breadcrumb()` terima param `$_cmdID` untuk match URL level-3.
+- `apps/components/gov2nav.php` endpoint `breadcrumb()` baca `$_GET['cmdID']`, coba level-3 dulu fallback level-2.
+- `cube/js/custom.js`: parent treeview dengan href asli tetap bisa diklik untuk navigate (preventDefault hanya untuk `#!`/`#`/kosong).
+
+---
+
+## Troubleshooting
+
+### Menu duplikat / muncul berkali-kali
+
+**Gejala:** Sidebar render menu items duplikat atau menu file's content muncul beberapa kali.
+
+**Diagnosis:**
+1. View source halaman di browser, hitung berapa banyak `<ul class="sidebar-menu">`:
+   - 1 ul = template tidak duplikat (data accumulation dari multi-call wajar)
+   - 2+ ul = template duplikat = bug atau code lama belum di-deploy
+2. Hitung berapa banyak top-level `<li>` di dalam ul. Bandingkan dengan jumlah yang diharapkan dari menu.xml files.
+
+**Penyebab umum:**
+- **Code lama di server** — push ke git tapi server belum `git pull`. Cek `mtime` file `gov2nav.php` di sandbox vs commit terbaru.
+- **OPcache hold bytecode lama** — file di server sudah update tapi PHP serve dari cache. Solusi: `sudo systemctl reload php-fpm` atau `php -r "opcache_reset();"`.
+- **Stale menu.xml di server** — agent atau pengguna sebelumnya pernah merge menu ke satu file (mis. Dokumen sisip di antara Dashboard dan SAKIP), commit revert ada di local tapi belum sampai server.
+
+**Cara verifikasi server vs local:**
+```bash
+# Di server
+cat /var/dev/sandbox/apps/{app}/xml/menu.xml
+git -C /var/dev/sandbox/apps/{app} log --oneline -3
+
+# Bandingkan dengan local
+git log --oneline -3
+```
+
+Kalau commit terakhir di server beda dari local, server perlu `git pull` lalu reload opcache.
+
+### Menu app sibling tidak muncul
+
+**Gejala:** Memanggil `setDefaultNav('../sibling/xml/menu.xml')` tapi menu sibling tidak muncul.
+
+**Diagnosis:**
+1. Cek path resolution: `apps/components/model/../../{pageID}/xml/{menuFile}` — pastikan resolve ke file yang ada
+2. Cek file permissions
+3. Cek log error untuk exception `NoNavXMLFile`
+
+**Solusi:** Gunakan path relatif yang benar dari `$pageID`. Contoh dari /aisakip URL:
+```php
+$self->take('components','gov2nav','setDefaultNav','../../ingest/xml/menu.xml');
+```
+Path resolve: `apps/components/model/../../aisakip/xml/../../ingest/xml/menu.xml` → `apps/ingest/xml/menu.xml` ✓
+
+### Breadcrumb tidak muncul di app multi-menu
+
+**Gejala:** Halaman level-2/level-3 (mis. `/ingest/sambung/webdav`) — sidebar muncul tapi breadcrumb header kosong.
+
+**Diagnosis:**
+1. Curl breadcrumb endpoint dengan Accept JSON:
+   ```bash
+   curl -s -H "Accept: application/json" \
+     "https://{domain}/components/gov2nav/breadcrumb/{pageID}/{className}/{xml}?cmdID={cmdID}"
+   ```
+   Kalau return cuma `[{"caption":"Home",...}]` (1 entry), Vue v-if `pathData.length > 1` false → tidak render.
+2. View source halaman, cari `pathurl":"...` di vueData JSON. Kalau formatnya `/components/gov2nav/breadcrumb/{pageID}/{className}?cmdID={cmdID}` (TANPA xml segment), berarti pathurl stuck di constructor default — guard `setDefaultNav` reject SEMUA call atau constructor overwrite hasil setDefaultNav yang benar.
+
+**Penyebab umum:**
+- **Multi-take overwrite (pre-v2.3 bug):** Setiap `take('components','gov2nav','setDefaultNav', ...)` instantiate gov2nav baru → constructor jalan lagi & reset `$GLOBALS['vueData']['pathurl']` ke default. Sequence sambung/webdav: call 2 set pathurl benar, call 3 constructor reset, guard call 3 reject → pathurl stuck di default. **Fix v2.3:** constructor guard `!isset(...)`.
+- **Menu file tidak berisi URL halaman aktif** — guard `_menuContainsActiveUrl()` reject semua menu file yang di-load. Pastikan minimal satu `setDefaultNav('namafile.xml')` me-load menu yang punya entry `/pageID/className` atau `/pageID/className/cmdID`.
+
+**Cara verifikasi cepat:**
+```bash
+# Kalau pakai curl tanpa Accept, framework respond HTML page (auth-aware).
+# Wajib pakai header Accept: application/json untuk lihat raw breadcrumb data.
+curl -s -H "Accept: application/json" "$URL"
+```
+
+### Order menu tidak sesuai harapan
+
+**Gejala:** Menu order di sidebar tidak match urutan call `setDefaultNav`.
+
+**Penyebab umum:**
+- **Server di state lama dengan menu.xml merged** — kalau dulu pernah unified, server mungkin masih di commit revert. Pull latest.
+- **PHP-FPM static `$_menus` persist** — sangat jarang, biasanya reset per request. Restart php-fpm untuk pastikan.
+
+Catatan: Order rendering = order call `setDefaultNav`. Setiap call append ke `$_menus`, template iterate sequentially.
 
 ---
 
