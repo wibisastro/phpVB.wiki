@@ -42,6 +42,8 @@ class index extends \Gov2lib\document {
 - Component loading
 - Error handling
 
+Ini base class untuk **app tier statis** (v5.0.3): tanpa `dsnSource.{stage}.xml` dan tanpa `dbTables.xml`, app tetap jalan penuh — konten dari `body('readMD')`, data file via `Gov2lib\fileSource` (lihat [06-Database → fileSource](06-Database.md)), konfigurasi via `apps/{app}/xml/options.xml` (lihat [12-Options](12-Options.md)).
+
 #### 2. Gov2lib\dsnSource
 
 Extends `document`, menambahkan database connection:

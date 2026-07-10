@@ -387,33 +387,34 @@ Selama tabel `options` ada dan ada entri dengan `app='{pageID}'` dan `status='on
 
 Tujuan ke depan: **semua ketentuan awal per-aplikasi disimpan di tabel `options`** melalui mekanisme ini, tidak ada nilai yang di-hardcode di dalam kode PHP. Setiap app yang butuh konfigurasi cukup mendaftarkan cluster + item di setup page, dan membaca nilainya via `Gov2lib\gov2option`.
 
-### XML-based Setup (Tanpa Database)
+### XML-based Setup (Tanpa Database) — ✅ Terimplementasi v5.0.3
 
-Rencana berikutnya: mendukung **XML sebagai alternatif penyimpanan options**, sehingga phpVB bisa dijalankan tanpa database sama sekali untuk kebutuhan sederhana.
+Sejak **v5.0.3**, `gov2option` mendukung **XML sebagai fallback penyimpanan options**, sehingga phpVB bisa dijalankan tanpa database sama sekali (tier statis — lihat [release notes v5.0.3](release-notes/v5.0.3.md)).
 
-Format yang direncanakan:
+Format file:
 
 ```xml
 <!-- apps/{app}/xml/options.xml -->
 <options>
   <cluster name="Tahun dan Bulan" type="option" privilege="guest">
-    <item name="Tahun" type="text" value="2025"/>
-    <item name="Bulan" type="text" value="03"/>
+    <item name="Tahun" type="text" value="2026"/>
+    <item name="Bulan" type="text" value="07"/>
   </cluster>
 </options>
 ```
 
-**Prinsip arsitektur yang dipertimbangkan:**
+Mapping ke bentuk rows tabel `options`: cluster = row level 1 (`level_label` `cluster`), item = row level 2 dengan `parent_id` menunjuk cluster-nya; `id` sintetis berurutan sesuai dokumen; item mewarisi `privilege` cluster dan bisa override per-item. Default atribut: `type` cluster `option` / item `text`, `status` `on`.
 
-| Aspek | Keputusan yang perlu dibuat |
-|-------|---------------------------|
-| Priority | DB menang atas XML (user bisa override), atau XML menang (deploy = reset)? |
-| Peran XML | Seed/default saja, DB untuk nilai yang bisa diedit user |
-| `gov2option->get()` | Fallback ke XML jika DB tidak tersedia |
-| `getList` API | Scan `apps/*/xml/options.xml` jika DB tidak ada |
-| Setup page | Jika XML ada, setup page hanya untuk edit nilai (tidak perlu CRUD definisi) |
+**Keputusan arsitektur (yang diimplementasikan):**
 
-> **Status:** Belum diimplementasi. Dicatat sebagai arah pengembangan.
+| Aspek | Keputusan |
+|-------|-----------|
+| Priority | **DB menang** — XML hanya dibaca saat koneksi DB tidak tersedia |
+| Peran XML | Definisi statis read-only untuk app tanpa DB (bukan seed/override) |
+| `gov2option->get()` / `getAll()` | Fallback ke `apps/{app}/xml/options.xml` saat DB gagal; semantik filter meniru WHERE (and/or) |
+| App tanpa DSN **dan** tanpa options.xml | `get()` → `null`, `getAll()` → `[]` — **tanpa halaman error** (sebelumnya semua route error `NoDSNConfigFile`) |
+
+Masih arah pengembangan (belum diimplementasi): `getList` API scan `apps/*/xml/options.xml`, integrasi setup page (edit nilai XML), dan penulisan options ke XML.
 
 ## File Referensi
 

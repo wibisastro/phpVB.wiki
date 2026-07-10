@@ -6,6 +6,37 @@ Panduan lengkap bekerja dengan database di phpVB Framework.
 
 phpVB menggunakan **MeekroDB 2.5.1** sebagai database abstraction layer utama. Sejak v5.0.2, tersedia **DatabaseInterface** contract yang memungkinkan penggantian implementasi database (MeekroDB, PDO, Supabase, dll).
 
+### Tiga Tier Datasource
+
+Sejak v5.0.3, phpVB diarahkan ke **3 tier penggunaan** yang dipilih per-app (roadmap: Redmine gov2 #6085):
+
+| Tier | Sumber data | Status |
+|------|-------------|--------|
+| **1 — Statis** | File teks lokal via `Gov2lib\fileSource` (json/xml/md/txt/csv/kml/sql) + `options.xml` | ✅ v5.0.3 (MVP) |
+| **2 — MySQL** | CRUD via MeekroDB (halaman ini) | ✅ Produksi |
+| **3 — Supabase** | CRUD via REST API PostgREST | ⬜ Direncanakan |
+
+Tier saat ini implisit: app **tanpa** `dsnSource.{stage}.xml` = tier statis (options dibaca dari XML atau kosong, tanpa error); app dengan DSN = MySQL.
+
+### fileSource — Datasource File (Tier Statis, v5.0.3)
+
+Pembacaan file data lokal per-app yang path-safe dan sadar multi-tenant:
+
+```php
+$files = \Gov2lib\fileSource::forApp($pageID);   // root: apps/{pageID}
+
+$info = $files->resolve('csv', 'sample');
+// ['path','name','format','content'] — null jika gagal (lihat $files->lastError)
+
+$info = $files->read('json', 'crud');
+// + ['data'] — json→array assoc, csv→['headers','rows'], xml/kml→SimpleXMLElement
+```
+
+- File dicari di `apps/{app}/{format}/{nama}.{format}`, dengan chain multi-tenant `{format}/{tenant}/{nama}.{format}` dicoba lebih dulu (resolusi tenant sama dengan `body('readMD')`, dipusatkan di `fileSource::tenant()`)
+- Allowlist format + nama `^[a-zA-Z0-9_-]+$` + containment check `realpath`
+- Size cap per format: `$config->fileSource->maxFileSize->{format|default}` (fallback key lama `$config->viewer->maxFileSize`, default 1 MiB)
+- Contoh pemakaian lengkap: `apps/home/model/viewer.php` (route `/home/viewer/{format}/{file}`)
+
 ### Why MeekroDB?
 
 - ✅ Simple dan lightweight
@@ -120,6 +151,8 @@ Apps dapat share DSN config dari app lain:
 ```
 
 ### Table Mapping
+
+> **Sejak v5.0.3, `dbTables.xml` opsional.** App yang tidak menyentuh database (tier statis) tidak perlu membuat file ini. Bila file absen, error `TableConfigFileNotExist` baru muncul saat `$this->tbl->{nama}` benar-benar diakses — app ber-DB yang lupa file config tetap mendapat pesan yang sama.
 
 Define table names di `apps/{app}/xml/dbTables.xml`:
 
