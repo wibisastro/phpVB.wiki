@@ -387,9 +387,9 @@ Selama tabel `options` ada dan ada entri dengan `app='{pageID}'` dan `status='on
 
 Tujuan ke depan: **semua ketentuan awal per-aplikasi disimpan di tabel `options`** melalui mekanisme ini, tidak ada nilai yang di-hardcode di dalam kode PHP. Setiap app yang butuh konfigurasi cukup mendaftarkan cluster + item di setup page, dan membaca nilainya via `Gov2lib\gov2option`.
 
-### XML-based Setup (Tanpa Database) — ✅ Terimplementasi v5.0.3
+### XML-based Setup (Tanpa Database) — ✅ Terimplementasi v2.0.3
 
-Sejak **v5.0.3**, `gov2option` mendukung **XML sebagai fallback penyimpanan options**, sehingga phpVB bisa dijalankan tanpa database sama sekali (tier statis — lihat [release notes v5.0.3](release-notes/v5.0.3)).
+Sejak **v2.0.3**, `gov2option` mendukung **XML sebagai fallback penyimpanan options**, sehingga phpVB bisa dijalankan tanpa database sama sekali (tier statis — lihat [release notes v2.0.3](release-notes/v2.0.3)).
 
 Format file:
 
@@ -413,7 +413,7 @@ Mapping ke bentuk rows tabel `options`: cluster = row level 1 (`level_label` `cl
 | Peran XML | Definisi statis read-only untuk app tanpa DB (bukan seed/override) |
 | `gov2option->get()` / `getAll()` | Fallback ke `apps/{app}/xml/options.xml` saat DB gagal; semantik filter meniru WHERE (and/or) |
 | App tanpa DSN **dan** tanpa options.xml | `get()` → `null`, `getAll()` → `[]` — **tanpa halaman error** (sebelumnya semua route error `NoDSNConfigFile`) |
-| App driver `supabase` (tier 3, v5.0.6) | Options **XML-only**: jalur SQL/DBConnector tidak disentuh sama sekali — sediakan `options.xml` (boleh kosong `<options/>`); tanpa file → null/`[]` silent. Lihat [21-Data-Tiers](21-Data-Tiers) |
+| App driver `supabase` (tier 3, v2.0.6) | Options **XML-only**: jalur SQL/DBConnector tidak disentuh sama sekali — sediakan `options.xml` (boleh kosong `<options/>`); tanpa file → null/`[]` silent. Lihat [21-Data-Tiers](21-Data-Tiers) |
 
 Masih arah pengembangan (belum diimplementasi): `getList` API scan `apps/*/xml/options.xml`, integrasi setup page (edit nilai XML), dan penulisan options ke XML.
 

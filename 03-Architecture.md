@@ -83,7 +83,7 @@ phpVB menggunakan pola MVC (Model-View-Controller) dengan beberapa enhancement u
 └────────────────────┬────────────────────────────────────┘
                      │
 ┌────────────────────▼────────────────────────────────────┐
-│        Application::create() → boot() [v5.0.2]         │
+│        Application::create() → boot() [v2.0.2]         │
 │  • DI Container: register all core services             │
 │  • AppConfig: load .env + XML config                    │
 │  • ExceptionHandler: register global handler            │
@@ -93,7 +93,7 @@ phpVB menggunakan pola MVC (Model-View-Controller) dengan beberapa enhancement u
 └────────────────────┬────────────────────────────────────┘
                      │
 ┌────────────────────▼────────────────────────────────────┐
-│          Application::run() [v5.0.2]                    │
+│          Application::run() [v2.0.2]                    │
 │  • Request::createFromGlobals()                         │
 │  • Router::loadRoutesFromXml()                          │
 │  • Router::dispatch() → RouteResult                     │
@@ -149,12 +149,12 @@ phpVB/
 │   │   ├── route.php        # Route dispatcher
 │   │   └── template.php     # Twig setup
 │   ├── lib/                 # Core library (Gov2lib namespace)
-│   │   ├── Application.php  # Bootstrap class (v5.0.2)
-│   │   ├── helpers.php      # Global helper functions (v5.0.1)
-│   │   ├── Container/       # DI Container (v5.0.2)
+│   │   ├── Application.php  # Bootstrap class (v2.0.2)
+│   │   ├── helpers.php      # Global helper functions (v2.0.1)
+│   │   ├── Container/       # DI Container (v2.0.2)
 │   │   │   ├── Container.php
 │   │   │   └── ServiceProvider.php
-│   │   ├── Contracts/       # Interfaces (v5.0.2)
+│   │   ├── Contracts/       # Interfaces (v2.0.2)
 │   │   │   ├── ConfigInterface.php
 │   │   │   ├── DatabaseInterface.php
 │   │   │   ├── SessionInterface.php
@@ -162,20 +162,20 @@ phpVB/
 │   │   │   ├── RendererInterface.php
 │   │   │   ├── RouteResult.php
 │   │   │   └── RouteStatus.php
-│   │   ├── Http/            # HTTP layer (v5.0.2)
+│   │   ├── Http/            # HTTP layer (v2.0.2)
 │   │   │   ├── Request.php
 │   │   │   ├── Response.php
 │   │   │   ├── Router.php
 │   │   │   └── ExceptionHandler.php
-│   │   ├── Config/          # Config system (v5.0.2)
+│   │   ├── Config/          # Config system (v2.0.2)
 │   │   │   ├── AppConfig.php
 │   │   │   └── DatabaseConfig.php
-│   │   ├── Enums/           # PHP 8.1 Enums (v5.0.1)
+│   │   ├── Enums/           # PHP 8.1 Enums (v2.0.1)
 │   │   │   ├── UserRole.php
 │   │   │   ├── UserStatus.php
 │   │   │   ├── HttpMethod.php
 │   │   │   └── NotificationType.php
-│   │   ├── Exceptions/      # Typed exceptions (v5.0.1)
+│   │   ├── Exceptions/      # Typed exceptions (v2.0.1)
 │   │   │   ├── HttpException.php
 │   │   │   ├── AuthenticationException.php
 │   │   │   ├── AuthorizationException.php
@@ -296,7 +296,7 @@ Misal domain produksi: `bandung.kota2.web.id`
 
 Setiap stage punya file konfigurasi sendiri (`config.local.xml`, `config.dev.xml`, `config.prod.xml`) untuk menyimpan setting seperti platform URL, API key, dan lain-lain.
 
-**Modern (v5.0.2) — AppConfig:**
+**Modern (v2.0.2) — AppConfig:**
 
 ```php
 $config = new \Gov2lib\Config\AppConfig($configDir, $_SERVER['SERVER_NAME']);
@@ -869,7 +869,7 @@ var app = new Vue({
 
 Single entry point (`public/index.php`) menangani semua request.
 
-### 2. Dependency Injection (v5.0.2)
+### 2. Dependency Injection (v2.0.2)
 
 Framework menyediakan DI Container untuk mengelola service lifecycle:
 
@@ -938,7 +938,7 @@ XML configuration untuk:
 - Table mappings (`dbTables.xml`)
 - Menus (`menu.xml`)
 
-### 7. Application Bootstrap (v5.0.2)
+### 7. Application Bootstrap (v2.0.2)
 
 Central entry point yang mengelola seluruh lifecycle:
 
@@ -953,7 +953,7 @@ $config = $app->make(\Gov2lib\Contracts\ConfigInterface::class);
 $stage = $config->getStage(); // 'local', 'dev', 'prod'
 ```
 
-### 8. HTTP Layer (v5.0.2)
+### 8. HTTP Layer (v2.0.2)
 
 Clean HTTP abstraction:
 
@@ -978,7 +978,7 @@ $result = $router->dispatch('GET', '/myapp/items');
 // $result->handler, $result->controller, $result->vars
 ```
 
-### 9. Interface Contracts (v5.0.2)
+### 9. Interface Contracts (v2.0.2)
 
 Setiap layer inti memiliki interface contract, memungkinkan penggantian implementasi:
 
@@ -987,8 +987,8 @@ Setiap layer inti memiliki interface contract, memungkinkan penggantian implemen
 $config->get('database.host');
 $config->getStage();
 
-// DatabaseInterface — implementasi nyata: MeekroAdapter (MySQL, v5.0.4)
-// dan SupabaseAdapter (PostgREST, v5.0.5); dipilih per-app via tag
+// DatabaseInterface — implementasi nyata: MeekroAdapter (MySQL, v2.0.4)
+// dan SupabaseAdapter (PostgREST, v2.0.5); dipilih per-app via tag
 // <driver> di DSN XML — lihat 21-Data-Tiers
 $db->query("SELECT * FROM users WHERE id = ?", [$id]);
 $db->insert('users', ['nama' => 'John']);
@@ -1001,7 +1001,7 @@ $session->getUserRole(); // returns UserRole enum
 $router->dispatch($request);
 ```
 
-### 10. Typed Exceptions (v5.0.1)
+### 10. Typed Exceptions (v2.0.1)
 
 Exception hierarchy yang terstruktur:
 

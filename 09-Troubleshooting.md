@@ -593,7 +593,7 @@ tail -f /path/to/phpVB/logs/error.log
 #### Custom Error Logging
 
 ```php
-// Modern (v5.0.2+): ExceptionHandler otomatis menangani semua exception
+// Modern (v2.0.2+): ExceptionHandler otomatis menangani semua exception
 // Terdaftar di Application::boot() via Gov2lib\Http\ExceptionHandler
 // - HttpException (dan turunannya) → JSON response dengan HTTP status code
 // - ValidationException → 422 dengan field errors
@@ -603,7 +603,7 @@ tail -f /path/to/phpVB/logs/error.log
 try {
     $result = DB::query($query);
 } catch (\Gov2lib\Exceptions\DatabaseException $e) {
-    // Typed exception (v5.0.1+)
+    // Typed exception (v2.0.1+)
     error_log("DB Error: " . $e->getMessage());
     throw $e; // ExceptionHandler akan render response
 } catch (\Exception $e) {

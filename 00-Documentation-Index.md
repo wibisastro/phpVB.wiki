@@ -145,7 +145,7 @@ Dokumentasi lengkap layout Cube theme — semua area, Twig block, dan komponen.
 - Side panel triggers & file terkait
 
 ### [21. Data Tiers](21-Data-Tiers)
-Deklarasi datasource per app — statis / MySQL / Supabase (Redmine gov2 #6085, v5.0.3–v5.0.6).
+Deklarasi datasource per app — statis / MySQL / Supabase (Redmine gov2 #6085, v2.0.3–v2.0.6).
 - Deklarasi tier via `dsnSource.{stage}.xml` (`<driver>meekro|supabase</driver>`)
 - Format DSN supabase (`<url>/<key>/<schema>`, nama entri = SERVER_NAME)
 - Driver-branch crudModel: ganti tier tanpa override model (contoh `apps/gov2gajah`)

@@ -14,9 +14,9 @@ phpVB adalah framework MVC (Model-View-Controller) dengan arsitektur **Hybrid Re
 - **Bootstrap 5** — UI framework untuk tampilan responsif
 - **MeekroDB** — Database abstraction layer (MySQL/MariaDB)
 - **FastRoute** — URL routing
-- **DI Container** — Dependency injection & service management (v5.0.2+)
-- **Interface Contracts** — Clean architecture boundaries (v5.0.2+)
-- **Tier Statis** — App konten penuh tanpa database: `fileSource` (json/xml/md/txt/csv/kml/sql) + `options.xml` (v5.0.3+)
+- **DI Container** — Dependency injection & service management (v2.0.2+)
+- **Interface Contracts** — Clean architecture boundaries (v2.0.2+)
+- **Tier Statis** — App konten penuh tanpa database: `fileSource` (json/xml/md/txt/csv/kml/sql) + `options.xml` (v2.0.3+)
 
 ## Filosofi: Hybrid Rendering
 

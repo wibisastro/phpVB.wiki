@@ -1,6 +1,6 @@
 # Data Tiers — Deklarasi Datasource per App
 
-phpVB mendukung **3 tier datasource** yang dipilih **per-app** murni lewat konfigurasi — sejak v5.0.6 (fase T4, Redmine gov2 #6085) ganti tier **tidak butuh perubahan kode model sama sekali**.
+phpVB mendukung **3 tier datasource** yang dipilih **per-app** murni lewat konfigurasi — sejak v2.0.6 (fase T4, Redmine gov2 #6085) ganti tier **tidak butuh perubahan kode model sama sekali**.
 
 ## Ringkasan Tier
 
@@ -82,7 +82,7 @@ Deploy dev/prod: isi service key di DSN server (file gitignored). Catatan gatewa
 - **MeekroDB lazy** — `db.class.php` hanya di-require dari jalur meekro (`credentialDB`, `MeekroAdapter`, `DBConnector`, sesi login). Tier 1 & 3 tidak menyeret MeekroDB → bisa jalan di PHP **tanpa ekstensi mysqli**.
 - **Options** — app tier 3 (dan tier 1) membaca options **hanya** dari `apps/{app}/xml/options.xml` (boleh kosong `<options/>`); tanpa file itu `get()` → `null` / `getAll()` → `[]` silent. Lihat [12-Options](12-Options).
 - **Session** — `gov2session` (login, member, privilege) **selalu MySQL master**; session store tidak ikut tier per-app. App tier 3 murni-publik tidak menyentuhnya.
-- **dbTables.xml** — tetap dipakai semua tier ber-DB untuk nama tabel; opsional untuk tier 1 (v5.0.3).
+- **dbTables.xml** — tetap dipakai semua tier ber-DB untuk nama tabel; opsional untuk tier 1 (v2.0.3).
 
 ## Referensi Kode
 

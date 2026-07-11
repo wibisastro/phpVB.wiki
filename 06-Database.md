@@ -4,7 +4,7 @@ Panduan lengkap bekerja dengan database di phpVB Framework.
 
 ## Database Layer
 
-phpVB menggunakan **MeekroDB 2.5.1** sebagai database abstraction layer utama. Sejak v5.0.2, tersedia **DatabaseInterface** contract yang memungkinkan penggantian implementasi database (MeekroDB, PDO, Supabase, dll).
+phpVB menggunakan **MeekroDB 2.5.1** sebagai database abstraction layer utama. Sejak v2.0.2, tersedia **DatabaseInterface** contract yang memungkinkan penggantian implementasi database (MeekroDB, PDO, Supabase, dll).
 
 ### Tiga Tier Datasource
 
@@ -12,13 +12,13 @@ phpVB mendukung **3 tier penggunaan** yang dipilih per-app (Redmine gov2 #6085) 
 
 | Tier | Sumber data | Status |
 |------|-------------|--------|
-| **1 — Statis** | File teks lokal via `Gov2lib\fileSource` (json/xml/md/txt/csv/kml/sql) + `options.xml` | ✅ v5.0.3 |
-| **2 — MySQL** | CRUD via MeekroDB — `MeekroAdapter` (halaman ini) | ✅ Produksi (adapter v5.0.4) |
-| **3 — Supabase** | CRUD via REST API PostgREST — `SupabaseAdapter` | ✅ v5.0.5 (seleksi via config v5.0.6) |
+| **1 — Statis** | File teks lokal via `Gov2lib\fileSource` (json/xml/md/txt/csv/kml/sql) + `options.xml` | ✅ v2.0.3 |
+| **2 — MySQL** | CRUD via MeekroDB — `MeekroAdapter` (halaman ini) | ✅ Produksi (adapter v2.0.4) |
+| **3 — Supabase** | CRUD via REST API PostgREST — `SupabaseAdapter` | ✅ v2.0.5 (seleksi via config v2.0.6) |
 
-Deklarasi tier per-app: **tanpa** `dsnSource.{stage}.xml` = tier 1; entri DSN tanpa `<driver>` (atau `meekro`) = tier 2; `<driver>supabase</driver>` = tier 3. Sejak v5.0.6, ganti tier **tidak butuh perubahan kode model** — method CRUD `crudModel` driver-branch otomatis.
+Deklarasi tier per-app: **tanpa** `dsnSource.{stage}.xml` = tier 1; entri DSN tanpa `<driver>` (atau `meekro`) = tier 2; `<driver>supabase</driver>` = tier 3. Sejak v2.0.6, ganti tier **tidak butuh perubahan kode model** — method CRUD `crudModel` driver-branch otomatis.
 
-### fileSource — Datasource File (Tier Statis, v5.0.3)
+### fileSource — Datasource File (Tier Statis, v2.0.3)
 
 Pembacaan file data lokal per-app yang path-safe dan sadar multi-tenant:
 
@@ -46,7 +46,7 @@ $info = $files->read('json', 'crud');
 - ✅ Transaction support
 - ✅ Error handling
 
-### DatabaseInterface (v5.0.2)
+### DatabaseInterface (v2.0.2)
 
 Contract untuk abstraksi database, memungkinkan swapping backend:
 
@@ -59,7 +59,7 @@ use Gov2lib\Contracts\DatabaseInterface;
 // startTransaction(), commit(), rollback()
 ```
 
-### Adapter & Repository (v5.0.4–v5.0.6)
+### Adapter & Repository (v2.0.4–v2.0.6)
 
 Implementasi `DatabaseInterface` + kontrak row-level lintas-tier:
 
@@ -72,9 +72,9 @@ Implementasi `DatabaseInterface` + kontrak row-level lintas-tier:
 
 Akses dari model (subclass `dsnSource`): **`$this->db()`** (adapter sesuai `<driver>` DSN) dan **`$this->repo()`** (repository row-level — dianjurkan untuk kode baru). Method CRUD `crudModel` sudah driver-branch otomatis; `\DB::` legacy di kode lama tetap jalan apa adanya (migrasi organik). Detail dan format DSN: [21-Data-Tiers](21-Data-Tiers).
 
-Sejak v5.0.6, `db.class.php` (MeekroDB) di-require **lazy** hanya dari jalur meekro — tier 1 & 3 bisa jalan di PHP tanpa ekstensi mysqli.
+Sejak v2.0.6, `db.class.php` (MeekroDB) di-require **lazy** hanya dari jalur meekro — tier 1 & 3 bisa jalan di PHP tanpa ekstensi mysqli.
 
-### DatabaseConfig (v5.0.2)
+### DatabaseConfig (v2.0.2)
 
 Value object immutable untuk konfigurasi database:
 
@@ -108,9 +108,9 @@ $dbConfig->applyToMeekroDB();
 
 ### DSN Configuration
 
-Database credentials bisa disimpan di `.env` (v5.0.2) atau XML (legacy):
+Database credentials bisa disimpan di `.env` (v2.0.2) atau XML (legacy):
 
-**Modern (.env) — v5.0.2:**
+**Modern (.env) — v2.0.2:**
 
 ```env
 DB_HOST=localhost
@@ -167,7 +167,7 @@ Apps dapat share DSN config dari app lain:
 
 ### Table Mapping
 
-> **Sejak v5.0.3, `dbTables.xml` opsional.** App yang tidak menyentuh database (tier statis) tidak perlu membuat file ini. Bila file absen, error `TableConfigFileNotExist` baru muncul saat `$this->tbl->{nama}` benar-benar diakses — app ber-DB yang lupa file config tetap mendapat pesan yang sama.
+> **Sejak v2.0.3, `dbTables.xml` opsional.** App yang tidak menyentuh database (tier statis) tidak perlu membuat file ini. Bila file absen, error `TableConfigFileNotExist` baru muncul saat `$this->tbl->{nama}` benar-benar diakses — app ber-DB yang lupa file config tetap mendapat pesan yang sama.
 
 Define table names di `apps/{app}/xml/dbTables.xml`:
 

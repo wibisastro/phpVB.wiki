@@ -56,7 +56,7 @@ Edit `config.local.xml`:
 
 ### 4. Setup Environment Variables (Opsional)
 
-Buat file `.env` di root project untuk konfigurasi modern (v5.0.2+):
+Buat file `.env` di root project untuk konfigurasi modern (v2.0.2+):
 
 ```bash
 cp .env.example .env

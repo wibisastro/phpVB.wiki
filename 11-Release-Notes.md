@@ -2,14 +2,16 @@
 
 Catatan perubahan per versi phpVB.
 
+> **Catatan penomoran (11 Jul 2026):** Era phpVB modern memakai garis **v2.0.x** (semula dirilis singkat sebagai v5.0.x, di-renumber per keputusan 11 Jul 2026). Jangan tertukar dengan [v2.x](v2.x) historis — itu era **phpFramewerk 2007–2011**, generasi yang berbeda.
+
 ## Rilis 1 — Deploy Klasik
 
-- v5.0.6 — Seleksi Tier via Config (T4 #6085: driver-branch crudModel, rename contoh app `gov2gajah`, MeekroDB lazy) — segera
-- [v5.0.5 — SupabaseAdapter / Tier 3](v5.0.5)
-- [v5.0.4 — Security Fixes + MeekroAdapter (T2)](v5.0.4)
-- [v5.0.3 — Tier Statis](v5.0.3)
-- [v5.0.2 — Perbaikan Arsitektur](v5.0.2)
-- [v5.0.1 — PHP 8.4 Foundation](v5.0.1)
+- v2.0.6 — Seleksi Tier via Config (T4 #6085: driver-branch crudModel, rename contoh app `gov2gajah`, MeekroDB lazy) — segera
+- [v2.0.5 — SupabaseAdapter / Tier 3](v2.0.5)
+- [v2.0.4 — Security Fixes + MeekroAdapter (T2)](v2.0.4)
+- [v2.0.3 — Tier Statis](v2.0.3)
+- [v2.0.2 — Perbaikan Arsitektur](v2.0.2)
+- [v2.0.1 — PHP 8.4 Foundation](v2.0.1)
 
 ## Versi Sebelumnya
 

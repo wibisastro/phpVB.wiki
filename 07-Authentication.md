@@ -4,7 +4,7 @@ Panduan lengkap sistem autentikasi dan otorisasi di phpVB Framework.
 
 ## Authentication System
 
-phpVB menggunakan JWT-based session dengan `SessionInterface` contract (v5.0.2+) dan support untuk:
+phpVB menggunakan JWT-based session dengan `SessionInterface` contract (v2.0.2+) dan support untuk:
 - ✅ Local authentication
 - ✅ SSO (Single Sign-On)
 - ✅ OAuth2/Keycloak
@@ -90,9 +90,9 @@ public (0)
                           └── owner (5)
 ```
 
-#### UserRole Enum (v5.0.1+)
+#### UserRole Enum (v2.0.1+)
 
-Sejak v5.0.1, role hierarchy didefinisikan sebagai PHP Enum:
+Sejak v2.0.1, role hierarchy didefinisikan sebagai PHP Enum:
 
 ```php
 use Gov2lib\Enums\UserRole;
@@ -134,7 +134,7 @@ function myController () {
 'member'    // Member role or higher
 'admin'     // Admin role or higher
 'webmaster' // Webmaster only
-'owner'     // Owner only (v5.0.1+)
+'owner'     // Owner only (v2.0.1+)
 ```
 
 ### Authentication Flow
@@ -183,7 +183,7 @@ class myController {
 
 ### Error Handling
 
-#### Modern (v5.0.1+ Typed Exceptions)
+#### Modern (v2.0.1+ Typed Exceptions)
 
 ```php
 use Gov2lib\Exceptions\AuthenticationException;
