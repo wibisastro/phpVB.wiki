@@ -332,6 +332,7 @@ See [Quick Start Guide](02-Quick-Start) for detailed instructions.
 - **[Templates](05-Templates)** - Working with Twig
 - **[Database](06-Database)** - MeekroDB operations
 - **[Data Tiers](21-Data-Tiers)** - Datasource per app: FILE / SQL / REST (driver: meekro, supabase)
+- **[Modern Layer](22-Modern-Layer)** - HTTP kernel `Gov2lib\Http` (Request, Router, ExceptionHandler) di jalur produksi
 
 ### Features
 - **[Authentication](07-Authentication)** - Auth & RBAC

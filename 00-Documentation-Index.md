@@ -152,6 +152,14 @@ Deklarasi datasource per app — tier FILE / SQL / REST, driver meekro/supabase 
 - RLS anon vs service_role; operasi join-heavy yang meekro-only
 - MeekroDB lazy require (tier 1 & 3 tanpa mysqli), options XML-only, session selalu MySQL master
 
+### [22. Modern Layer](22-Modern-Layer)
+HTTP kernel `Gov2lib\Http` ter-wire ke request produksi sejak Fase 2.5 / v2.5.0 (Redmine gov2 #6105).
+- Lifecycle request: Request dari superglobals, dispatch via Router (bungkus FastRoute), handler tetap legacy
+- ExceptionHandler safety-net (JSON/HTML sesuai Accept); jalur `$doc->exceptionHandler()` legacy tetap jalan
+- Response helper untuk kode baru (jalur output legacy belum diganti — alasan parity byte)
+- Golden parity harness `tests/golden/golden.sh` (record/verify, 21 kasus)
+- Application + Container tersedia, DI menyusul organik
+
 ### [20. Menu System](20-Menu-System)
 Panduan lengkap sistem menu — tiga mode rendering, XML format, sidebar behavior, dan pattern multi-app.
 - Overview: gov2nav component, server-side vs client-side rendering
