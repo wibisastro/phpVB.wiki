@@ -882,4 +882,4 @@ view/
 - 🗄️ [Database Guide](06-Database) - Working with data
 - 🔐 [Authentication](07-Authentication) - User auth
 - 🧩 [Components](08-Components) - UI components
-- 🎯 [Vue.js Integration](09-Vue-Integration) - Frontend framework
+- 🎯 [Vue.js Integration](08-Components) - Frontend framework

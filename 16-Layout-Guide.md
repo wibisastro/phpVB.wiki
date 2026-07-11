@@ -395,7 +395,7 @@ window.openSidePanel = function(view) {
 };
 ```
 
-Mekanisme: **pure DOM toggle** (`display:none`), bukan Vue reactivity. Ini sengaja karena `{% block js %}` override issue — lihat [Side Panel & Instansi](16-UnitKerja).
+Mekanisme: **pure DOM toggle** (`display:none`), bukan Vue reactivity. Ini sengaja karena `{% block js %}` override issue — lihat [Side Panel & Instansi](14-UnitKerja).
 
 ### Panel Views
 
@@ -646,6 +646,6 @@ Extension diregister otomatis di `core/init/template.php`.
 
 ## Lihat Juga
 
-- [Options & Services](14-Options) — Offcanvas pengaturan
-- [Pageroles](15-Pageroles) — Access control
-- [Instansi / Unit Kerja](16-UnitKerja) — Side panel instansi detail
+- [Options & Services](12-Options) — Offcanvas pengaturan
+- [Pageroles](13-Pageroles) — Access control
+- [Instansi / Unit Kerja](14-UnitKerja) — Side panel instansi detail

@@ -117,6 +117,6 @@ Digunakan oleh offcanvas Pengaturan (`cube-menu-settings.vue`) untuk menampilkan
 ## Lihat Juga
 
 - [07-Authentication.md](07-Authentication) — Alur autentikasi lengkap
-- [14-Options.md](14-Options) — Sistem options & services
+- [14-Options.md](12-Options) — Sistem options & services
 - `core/lib/Enums/UserRole.php` — Enum role dan level
 - `core/lib/gov2session.php` — Implementasi `handleAuthorization()`

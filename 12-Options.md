@@ -389,7 +389,7 @@ Tujuan ke depan: **semua ketentuan awal per-aplikasi disimpan di tabel `options`
 
 ### XML-based Setup (Tanpa Database) — ✅ Terimplementasi v5.0.3
 
-Sejak **v5.0.3**, `gov2option` mendukung **XML sebagai fallback penyimpanan options**, sehingga phpVB bisa dijalankan tanpa database sama sekali (tier statis — lihat [release notes v5.0.3](release-notes/v5.0.3.md)).
+Sejak **v5.0.3**, `gov2option` mendukung **XML sebagai fallback penyimpanan options**, sehingga phpVB bisa dijalankan tanpa database sama sekali (tier statis — lihat [release notes v5.0.3](release-notes/v5.0.3)).
 
 Format file:
 

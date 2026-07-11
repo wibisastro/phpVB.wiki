@@ -668,13 +668,13 @@ DB::$error_handler = function($params) {
 
 ### Check Documentation
 
-1. [Quick Start](02-Quick-Start.md)
-2. [Architecture](03-Architecture.md)
-3. [MVC Guide](04-MVC-Guide.md)
-4. [Templates](05-Templates.md)
-5. [Database](06-Database.md)
-6. [Authentication](07-Authentication.md)
-7. [Components](08-Components.md)
+1. [Quick Start](02-Quick-Start)
+2. [Architecture](03-Architecture)
+3. [MVC Guide](04-MVC-Guide)
+4. [Templates](05-Templates)
+5. [Database](06-Database)
+6. [Authentication](07-Authentication)
+7. [Components](08-Components)
 
 ### Debug Checklist
 
@@ -745,6 +745,6 @@ sudo systemctl restart mysql
 ## Next Steps
 
 - 📚 [Complete Documentation Index](00-Documentation-Index)
-- 🔧 [Configuration Guide](06-Config-Complete)
-- 📡 [API Development](09-API-Development)
-- 🎯 [Advanced Patterns](10-Advanced-Patterns)
+- 🔧 [Configuration Guide](10-Setup-Guide)
+- 📡 [API Development](18-API-Reference)
+- 🎯 [Advanced Patterns](03-Architecture)

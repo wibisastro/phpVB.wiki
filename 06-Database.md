@@ -931,5 +931,5 @@ try {
 
 - 🔐 [Authentication Guide](07-Authentication) - User auth & RBAC
 - 🧩 [Components](08-Components) - Reusable UI components
-- 📡 [API Development](09-API-Development) - Building APIs
-- 🎯 [Advanced Patterns](10-Advanced-Patterns) - Complex queries
+- 📡 [API Development](18-API-Reference) - Building APIs
+- 🎯 [Advanced Patterns](03-Architecture) - Complex queries

@@ -952,6 +952,6 @@ Arahkan ke SSO server, bukan iframe (menghindari masalah third-party cookie):
 ## Next Steps
 
 - 🧩 [Components](08-Components) - UI components
-- 📡 [API Development](09-API-Development) - Building APIs
-- 🎯 [Advanced Patterns](10-Advanced-Patterns) - Complex auth patterns
-- 🔧 [Troubleshooting](11-Troubleshooting) - Common issues
+- 📡 [API Development](18-API-Reference) - Building APIs
+- 🎯 [Advanced Patterns](03-Architecture) - Complex auth patterns
+- 🔧 [Troubleshooting](09-Troubleshooting) - Common issues

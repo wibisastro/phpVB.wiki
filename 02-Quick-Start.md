@@ -434,5 +434,5 @@ Cek `public/.htaccess` ada dan Apache `AllowOverride All` enabled.
 
 - [GitHub Repository](https://github.com/your-org/phpVB)
 - [Complete Documentation](00-Documentation-Index)
-- [API Reference](10-API-Reference)
-- [Troubleshooting](12-Troubleshooting)
+- [API Reference](18-API-Reference)
+- [Troubleshooting](09-Troubleshooting)
