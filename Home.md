@@ -76,8 +76,10 @@ Pendekatan ini berbeda dari SPA (Single Page Application) di mana seluruh render
 | 2014 | 3.0 | phpFramewerk | KPU publication version |
 | 2017 | 4.0 | gov2framework | PSR-4, FastRoute, Twig |
 | 2021 | 4.1-4.2 | phpVB | Keycloak, components |
-| 2026 | 5.0.1 | phpVB | PHP 8.4, Enums, typed exceptions, testing |
-| 2026 | 5.0.2 | phpVB | DI Container, Contracts, HTTP layer, Config system |
+| 2026 | 2.0.1 | phpVB | PHP 8.4, Enums, typed exceptions, testing |
+| 2026 | 2.0.2 | phpVB | DI Container, Contracts, HTTP layer, Config system |
+
+> Era phpVB modern (2026) memakai garis **v2.0.x** — penomoran ulang dari v5.0.x (keputusan 11 Jul 2026; roadmap: v3=frontend, v4=backend). Jangan tertukar dengan `2.x` phpFramewerk 2007–2011 di atas — generasi berbeda meski angka mayornya sama, lihat [Release Notes](11-Release-Notes).
 
 **Original Author:** Wibisono Sastrodiwiryo (wibi@alumni.ui.ac.id)  
 **Organization:** eGov Lab UI / Cyber Gov Labs  

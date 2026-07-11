@@ -192,7 +192,7 @@ Cheat sheet pola-pola umum — template, database, auth, response, dan perintah 
 
 ## Version Information
 
-- **Framework:** phpVB 5.0.2
+- **Framework:** phpVB 2.0.2 (renumber dari 5.0.2)
 - **PHP Required:** 8.4+
 - **Database:** MySQL 5.7+ / MariaDB 10.3+
 - **Web Server:** Apache 2.4+ with mod_rewrite
@@ -237,5 +237,5 @@ phpVB Framework is licensed under Copyleft (eGov Lab UI).
 ---
 
 **Last Updated:** Februari 2026
-**Framework Version:** 5.0.2
+**Framework Version:** 2.0.2
 **Documentation Version:** 2.0
