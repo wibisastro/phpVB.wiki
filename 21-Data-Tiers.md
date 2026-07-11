@@ -4,11 +4,15 @@ phpVB mendukung **3 tier datasource** yang dipilih **per-app** murni lewat konfi
 
 ## Ringkasan Tier
 
-| Tier | Sumber data | Deklarasi | Contoh app di repo |
-|------|-------------|-----------|--------------------|
-| **1 — Statis** | File lokal (json/xml/md/txt/csv/kml/sql) via `Gov2lib\fileSource` + `options.xml` | **Tanpa** file `dsnSource.{stage}.xml` | `apps/home` (viewer: `/home/viewer/{format}/{file}`) |
-| **2 — MySQL** | CRUD via MeekroDB (`MeekroAdapter`) | Entri DSN **tanpa** tag `<driver>` atau `<driver>meekro</driver>` | `apps/home` (`crud.php`) dan seluruh 633 portal produksi |
-| **3 — Supabase** | CRUD via REST PostgREST (`SupabaseAdapter`), tanpa koneksi DB langsung | Entri DSN `<driver>supabase</driver>` | `apps/gov2gajah` (dulu `gov2pilot`) |
+Tier dinamai menurut **cara akses data** (generik); implementasi konkret disebut lewat nama **driver** (spesifik produk):
+
+| Tier | Cara akses | Sumber data | Deklarasi | Driver | Contoh app di repo |
+|------|-----------|-------------|-----------|--------|--------------------|
+| **1 — FILE** (statis) | Baca file lokal | json/xml/md/txt/csv/kml/sql via `Gov2lib\fileSource` + `options.xml` | **Tanpa** file `dsnSource.{stage}.xml` | — | `apps/home` (viewer: `/home/viewer/{format}/{file}`) |
+| **2 — SQL** | Koneksi database langsung | CRUD via MeekroDB (`MeekroAdapter`) | Entri DSN **tanpa** tag `<driver>` atau `<driver>meekro</driver>` | `meekro` | `apps/home` (`crud.php`) dan seluruh 633 portal produksi |
+| **3 — REST** | HTTP API, tanpa koneksi DB langsung | CRUD via PostgREST (`SupabaseAdapter`) | Entri DSN `<driver>supabase</driver>` | `supabase` | `apps/gov2gajah` (dulu `gov2pilot`) |
+
+> **Konvensi penamaan:** taksonomi tier generik (FILE/SQL/REST) supaya tahan menerima driver baru — driver pgsql/PDO kelak masuk tier SQL, backend REST lain masuk tier REST — sedangkan nilai `<driver>` sengaja spesifik produk (`meekro`, `supabase`) karena menunjuk implementasi konkret, mengikuti konvensi umum penamaan driver (mysql/pgsql/redis/s3 di framework lain). Tier 1 juga dikenal sebagai "tier statis" (istilah rilis v2.0.3).
 
 Backward compatible: semua DSN existing tanpa tag `<driver>` tetap meekro; app tanpa DSN tetap render normal (options dari XML atau kosong silent).
 
@@ -17,7 +21,7 @@ Backward compatible: semua DSN existing tanpa tag `<driver>` tetap meekro; app t
 Tier ditentukan oleh `apps/{app}/xml/dsnSource.{stage}.xml`:
 
 ```xml
-<!-- Tier 2 — MySQL (default, tag driver boleh dihilangkan) -->
+<!-- Tier 2 — SQL: driver meekro (default, tag boleh dihilangkan) -->
 <list>
   <dsn>
     <name>master</name>
@@ -29,7 +33,7 @@ Tier ditentukan oleh `apps/{app}/xml/dsnSource.{stage}.xml`:
 ```
 
 ```xml
-<!-- Tier 3 — Supabase/PostgREST -->
+<!-- Tier 3 — REST: driver supabase (PostgREST) -->
 <list>
   <dsn>
     <name>master</name>
@@ -83,6 +87,23 @@ Deploy dev/prod: isi service key di DSN server (file gitignored). Catatan gatewa
 - **Options** — app tier 3 (dan tier 1) membaca options **hanya** dari `apps/{app}/xml/options.xml` (boleh kosong `<options/>`); tanpa file itu `get()` → `null` / `getAll()` → `[]` silent. Lihat [12-Options](12-Options).
 - **Session** — `gov2session` (login, member, privilege) **selalu MySQL master**; session store tidak ikut tier per-app. App tier 3 murni-publik tidak menyentuhnya.
 - **dbTables.xml** — tetap dipakai semua tier ber-DB untuk nama tabel; opsional untuk tier 1 (v2.0.3).
+
+## Kombinasi Tier dalam Satu App (Simultan)
+
+Deklarasi tier adalah **aktivasi per-entri DSN, bukan pilihan eksklusif per-app** — satu app boleh memakai ketiganya sekaligus:
+
+- **Tier FILE selalu tersedia** di app mana pun, tanpa deklarasi: `fileSource` dan `body('readMD')` jalan berdampingan dengan DSN apa pun (contoh: `apps/home` punya viewer statis DAN CRUD MySQL).
+- **SQL dan REST berdampingan**: satu file `dsnSource.{stage}.xml` boleh berisi beberapa entri `<dsn>` dengan driver berbeda (mis. entri `master` meekro + entri `gajah` supabase). Model memilih entri via `connectDB('nama')` / `credentialDB()` — ganti DSN mem-flush cache adapter, jadi instance model yang sama bisa berpindah tier saat runtime, atau dua instance model memakai tier berbeda dalam satu request.
+- **Bukti di produksi kode**: satu request `apps/gov2gajah` sudah memakai tiga cara akses sekaligus — session via MySQL master (`gov2session`), data app via supabase, options via XML.
+
+Batasan yang perlu disadari:
+
+| Batasan | Penjelasan |
+|---------|------------|
+| Satu instance = satu DSN aktif | Perpindahan tier per-instance bersifat sekuensial (`connectDB` lalu query); untuk paralel pakai dua instance model |
+| Tidak ada JOIN lintas-tier | Tabel MySQL tidak bisa di-JOIN dengan tabel supabase dalam satu query — gabungkan hasilnya di PHP |
+| Dua DSN **MySQL** berbeda simultan | Facade statis `\DB::` hanya memegang satu koneksi; untuk DSN MySQL kedua dalam request yang sama pakai `DBConnector` (instance-based, pola existing `gov2survey`) — driver supabase tidak kena batasan ini (adapter per-instance) |
+| Options mengikuti driver entri aktif | `gov2option` memilih jalur per driver app: meekro → DB (fallback XML), supabase/tanpa DSN → XML-only |
 
 ## Referensi Kode
 

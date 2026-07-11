@@ -10,11 +10,13 @@ phpVB menggunakan **MeekroDB 2.5.1** sebagai database abstraction layer utama. S
 
 phpVB mendukung **3 tier penggunaan** yang dipilih per-app (Redmine gov2 #6085) — panduan lengkap di **[21-Data-Tiers](21-Data-Tiers)**:
 
-| Tier | Sumber data | Status |
-|------|-------------|--------|
-| **1 — Statis** | File teks lokal via `Gov2lib\fileSource` (json/xml/md/txt/csv/kml/sql) + `options.xml` | ✅ v2.0.3 |
-| **2 — MySQL** | CRUD via MeekroDB — `MeekroAdapter` (halaman ini) | ✅ Produksi (adapter v2.0.4) |
-| **3 — Supabase** | CRUD via REST API PostgREST — `SupabaseAdapter` | ✅ v2.0.5 (seleksi via config v2.0.6) |
+| Tier | Cara akses | Sumber data | Driver | Status |
+|------|-----------|-------------|--------|--------|
+| **1 — FILE** (statis) | Baca file lokal | `Gov2lib\fileSource` (json/xml/md/txt/csv/kml/sql) + `options.xml` | — | ✅ v2.0.3 |
+| **2 — SQL** | Koneksi database langsung | CRUD via MeekroDB — `MeekroAdapter` (halaman ini) | `meekro` | ✅ Produksi (adapter v2.0.4) |
+| **3 — REST** | HTTP API | CRUD via PostgREST — `SupabaseAdapter` | `supabase` | ✅ v2.0.5 (seleksi via config v2.0.6) |
+
+> Taksonomi tier generik (cara akses); nilai `<driver>` spesifik produk — konvensi penamaan lengkap di [21-Data-Tiers](21-Data-Tiers).
 
 Deklarasi tier per-app: **tanpa** `dsnSource.{stage}.xml` = tier 1; entri DSN tanpa `<driver>` (atau `meekro`) = tier 2; `<driver>supabase</driver>` = tier 3. Sejak v2.0.6, ganti tier **tidak butuh perubahan kode model** — method CRUD `crudModel` driver-branch otomatis.
 
