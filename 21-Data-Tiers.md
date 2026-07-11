@@ -68,7 +68,7 @@ Bila dibutuhkan di tier 3, sediakan **RPC atau view** di Supabase lalu petakan â
 
 ## RLS: anon vs service_role
 
-Key di DSN menentukan hak tulis (dicontohkan tabel pilot `public.phpvb_pilot_todo` dan `public.phpvb_pilot_wilayah`, policy `anon_read_only`):
+Key di DSN menentukan hak tulis (dicontohkan tabel pilot `public.phpvb_gajah_todo` dan `public.phpvb_gajah_wilayah`, policy `anon_read_only`):
 
 | Key | Baca | Tulis |
 |-----|------|-------|
