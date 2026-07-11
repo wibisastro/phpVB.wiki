@@ -413,6 +413,7 @@ Mapping ke bentuk rows tabel `options`: cluster = row level 1 (`level_label` `cl
 | Peran XML | Definisi statis read-only untuk app tanpa DB (bukan seed/override) |
 | `gov2option->get()` / `getAll()` | Fallback ke `apps/{app}/xml/options.xml` saat DB gagal; semantik filter meniru WHERE (and/or) |
 | App tanpa DSN **dan** tanpa options.xml | `get()` → `null`, `getAll()` → `[]` — **tanpa halaman error** (sebelumnya semua route error `NoDSNConfigFile`) |
+| App driver `supabase` (tier 3, v5.0.6) | Options **XML-only**: jalur SQL/DBConnector tidak disentuh sama sekali — sediakan `options.xml` (boleh kosong `<options/>`); tanpa file → null/`[]` silent. Lihat [21-Data-Tiers](21-Data-Tiers) |
 
 Masih arah pengembangan (belum diimplementasi): `getList` API scan `apps/*/xml/options.xml`, integrasi setup page (edit nilai XML), dan penulisan options ke XML.
 

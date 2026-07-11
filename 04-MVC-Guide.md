@@ -113,6 +113,18 @@ class crud extends \Gov2lib\crudModel {
 - Hierarchical data support (parent/child)
 - Breadcrumb generation
 
+#### Jalur Model per Tier Datasource
+
+Base class yang sama melayani ketiga tier ([21-Data-Tiers](21-Data-Tiers)):
+
+| Tier | Base class | Jalur data |
+|------|-----------|------------|
+| 1 — Statis | `document` (+ `Gov2lib\fileSource`) | File lokal, tanpa DSN |
+| 2 — MySQL | `crudModel` / `crudHandler` | SQL via `MeekroAdapter` (byte-identik dengan sebelum refactor) |
+| 3 — Supabase | `crudModel` / `crudHandler` **yang sama** | REST via `repo()` — method CRUD driver-branch otomatis (v5.0.6) |
+
+Ganti tier 2 ↔ 3 cukup ubah `<driver>` di `dsnSource.{stage}.xml`; model tidak di-override (contoh: `apps/gov2gajah`). Operasi join-heavy (`doTagging`, `doBrowseTags`, `resolveWilayahHierarchy`) meekro-only — di supabase melempar `UnsupportedDriverOperationException`.
+
 ### Model Structure
 
 #### Required Properties

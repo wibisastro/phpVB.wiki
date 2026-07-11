@@ -424,6 +424,8 @@ SUPABASE_SERVICE_ROLE_KEY=eyJ...
 ```
 
 > **Note:** `.env` bersifat opsional. Konfigurasi XML DSN tetap didukung dan diprioritaskan jika keduanya ada.
+>
+> Untuk memakai Supabase sebagai datasource CRUD per-app (tier 3), yang dipakai adalah entri DSN XML `<driver>supabase</driver>` — bukan env di atas. Lihat [21-Data-Tiers](21-Data-Tiers).
 
 ### XML Config per-Environment
 

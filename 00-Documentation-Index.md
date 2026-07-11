@@ -144,6 +144,14 @@ Dokumentasi lengkap layout Cube theme — semua area, Twig block, dan komponen.
 - Twig block summary, CSS class reference, script loading order
 - Side panel triggers & file terkait
 
+### [21. Data Tiers](21-Data-Tiers)
+Deklarasi datasource per app — statis / MySQL / Supabase (Redmine gov2 #6085, v5.0.3–v5.0.6).
+- Deklarasi tier via `dsnSource.{stage}.xml` (`<driver>meekro|supabase</driver>`)
+- Format DSN supabase (`<url>/<key>/<schema>`, nama entri = SERVER_NAME)
+- Driver-branch crudModel: ganti tier tanpa override model (contoh `apps/gov2gajah`)
+- RLS anon vs service_role; operasi join-heavy yang meekro-only
+- MeekroDB lazy require (tier 1 & 3 tanpa mysqli), options XML-only, session selalu MySQL master
+
 ### [20. Menu System](20-Menu-System)
 Panduan lengkap sistem menu — tiga mode rendering, XML format, sidebar behavior, dan pattern multi-app.
 - Overview: gov2nav component, server-side vs client-side rendering

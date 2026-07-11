@@ -987,7 +987,9 @@ Setiap layer inti memiliki interface contract, memungkinkan penggantian implemen
 $config->get('database.host');
 $config->getStage();
 
-// DatabaseInterface — bisa MeekroDB, PDO, atau Supabase
+// DatabaseInterface — implementasi nyata: MeekroAdapter (MySQL, v5.0.4)
+// dan SupabaseAdapter (PostgREST, v5.0.5); dipilih per-app via tag
+// <driver> di DSN XML — lihat 21-Data-Tiers
 $db->query("SELECT * FROM users WHERE id = ?", [$id]);
 $db->insert('users', ['nama' => 'John']);
 

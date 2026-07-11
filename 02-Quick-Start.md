@@ -76,6 +76,8 @@ DB_PORT=3306
 ```
 
 > **Catatan:** `.env` bersifat opsional. Konfigurasi XML DSN tetap didukung untuk backward compatibility.
+>
+> App juga bisa jalan **tanpa database** (tier statis) atau di atas **Supabase/PostgREST** — datasource dipilih per-app lewat DSN XML, lihat [21-Data-Tiers](21-Data-Tiers).
 
 ### 5. Setup Database
 

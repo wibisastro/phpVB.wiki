@@ -329,6 +329,7 @@ See [Quick Start Guide](02-Quick-Start) for detailed instructions.
 - **[MVC Guide](04-MVC-Guide)** - Models, Views, Controllers
 - **[Templates](05-Templates)** - Working with Twig
 - **[Database](06-Database)** - MeekroDB operations
+- **[Data Tiers](21-Data-Tiers)** - Datasource per app: statis / MySQL / Supabase
 
 ### Features
 - **[Authentication](07-Authentication)** - Auth & RBAC

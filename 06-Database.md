@@ -8,15 +8,15 @@ phpVB menggunakan **MeekroDB 2.5.1** sebagai database abstraction layer utama. S
 
 ### Tiga Tier Datasource
 
-Sejak v5.0.3, phpVB diarahkan ke **3 tier penggunaan** yang dipilih per-app (roadmap: Redmine gov2 #6085):
+phpVB mendukung **3 tier penggunaan** yang dipilih per-app (Redmine gov2 #6085) — panduan lengkap di **[21-Data-Tiers](21-Data-Tiers)**:
 
 | Tier | Sumber data | Status |
 |------|-------------|--------|
-| **1 — Statis** | File teks lokal via `Gov2lib\fileSource` (json/xml/md/txt/csv/kml/sql) + `options.xml` | ✅ v5.0.3 (MVP) |
-| **2 — MySQL** | CRUD via MeekroDB (halaman ini) | ✅ Produksi |
-| **3 — Supabase** | CRUD via REST API PostgREST | ⬜ Direncanakan |
+| **1 — Statis** | File teks lokal via `Gov2lib\fileSource` (json/xml/md/txt/csv/kml/sql) + `options.xml` | ✅ v5.0.3 |
+| **2 — MySQL** | CRUD via MeekroDB — `MeekroAdapter` (halaman ini) | ✅ Produksi (adapter v5.0.4) |
+| **3 — Supabase** | CRUD via REST API PostgREST — `SupabaseAdapter` | ✅ v5.0.5 (seleksi via config v5.0.6) |
 
-Tier saat ini implisit: app **tanpa** `dsnSource.{stage}.xml` = tier statis (options dibaca dari XML atau kosong, tanpa error); app dengan DSN = MySQL.
+Deklarasi tier per-app: **tanpa** `dsnSource.{stage}.xml` = tier 1; entri DSN tanpa `<driver>` (atau `meekro`) = tier 2; `<driver>supabase</driver>` = tier 3. Sejak v5.0.6, ganti tier **tidak butuh perubahan kode model** — method CRUD `crudModel` driver-branch otomatis.
 
 ### fileSource — Datasource File (Tier Statis, v5.0.3)
 
@@ -55,9 +55,24 @@ use Gov2lib\Contracts\DatabaseInterface;
 
 // Interface mendefinisikan semua operasi database:
 // query(), queryFirstRow(), queryFirstField(), queryFirstColumn()
-// insert(), update(), delete(), count()
+// insert(), update(), delete(), count(), columnList()
 // startTransaction(), commit(), rollback()
 ```
+
+### Adapter & Repository (v5.0.4–v5.0.6)
+
+Implementasi `DatabaseInterface` + kontrak row-level lintas-tier:
+
+| Class | Peran |
+|-------|-------|
+| `Gov2lib\Database\MeekroAdapter` | Bungkus facade `\DB::` — SQL penuh (tier 2) |
+| `Gov2lib\Database\SupabaseAdapter` | PostgREST via Guzzle — CRUD REST; raw query/transaksi melempar `UnsupportedDriverOperationException` (tier 3) |
+| `Gov2lib\Contracts\CrudRepositoryInterface` | Kontrak **wajib semua driver**: add/read/update/delete/browse/count/columns |
+| `Gov2lib\Database\MeekroCrudRepository` / `SupabaseCrudRepository` | Implementasi repository per driver |
+
+Akses dari model (subclass `dsnSource`): **`$this->db()`** (adapter sesuai `<driver>` DSN) dan **`$this->repo()`** (repository row-level — dianjurkan untuk kode baru). Method CRUD `crudModel` sudah driver-branch otomatis; `\DB::` legacy di kode lama tetap jalan apa adanya (migrasi organik). Detail dan format DSN: [21-Data-Tiers](21-Data-Tiers).
+
+Sejak v5.0.6, `db.class.php` (MeekroDB) di-require **lazy** hanya dari jalur meekro — tier 1 & 3 bisa jalan di PHP tanpa ekstensi mysqli.
 
 ### DatabaseConfig (v5.0.2)
 
