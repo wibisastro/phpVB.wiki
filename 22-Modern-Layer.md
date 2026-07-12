@@ -1,8 +1,8 @@
 # Modern Layer — HTTP Kernel `Gov2lib\Http`
 
-Sejak **Fase 2.5 (v2.5.0**, Redmine gov2 #6105**)** layer modern `Gov2lib\Http` **ter-wire ke lifecycle request produksi** — bukan lagi arsitektur paralel yang hanya lolos unit test. Wiring memakai pendekatan **minimalis parity-first**: class modern *membungkus* dispatcher lama, handler/controller app tetap mengeksekusi jalur legacy (`$doc`/`$self`/superglobals tidak dihapus).
+Sejak **Fase 2.5 (v5.0.7**, Redmine gov2 #6105**)** layer modern `Gov2lib\Http` **ter-wire ke lifecycle request produksi** — bukan lagi arsitektur paralel yang hanya lolos unit test. Wiring memakai pendekatan **minimalis parity-first**: class modern *membungkus* dispatcher lama, handler/controller app tetap mengeksekusi jalur legacy (`$doc`/`$self`/superglobals tidak dihapus).
 
-## Lifecycle Request (sejak v2.5.0)
+## Lifecycle Request (sejak v5.0.7)
 
 ```
 public/index.php
@@ -40,7 +40,7 @@ Kode baru dianjurkan menerima `Request` (atau membaca `$GLOBALS['httpRequest']`)
 Membungkus FastRoute. Route dideklarasikan tetap di XML (`core/config/route.xml` + `apps/{app}/xml/route.xml`) — didaftarkan **tanpa prefix webroot**; Router yang men-strip webroot dari URI masuk (ekuivalen dengan pola lama yang me-register `webroot+uri`).
 
 - `dispatch(method, uri)` → `RouteResult` (`status: RouteStatus`, `handler`, `controller`, `vars`, `pageId`, `scriptId`, `commandId`).
-- **Normalisasi URI** (v2.5.0): query string dibuang, slash ganda/trailing dirapikan sebelum matching — `///api/users//` match `/api/users`.
+- **Normalisasi URI** (v5.0.7): query string dibuang, slash ganda/trailing dirapikan sebelum matching — `///api/users//` match `/api/users`.
 - `addRoute()` menerima **satu method atau array method** (paritas route.xml lapangan yang punya beberapa `<method>` per route); entri XML tak lengkap dilewati (dead route di pola lama, tidak mematikan app).
 - Handler `Gov2lib\*` di-map ke controller pasangannya (`loginHandler → Gov2lib\login`, dst) — mapping sama dengan switch legacy.
 
@@ -99,11 +99,11 @@ Butuh `apps/home/xml/dsnSource.local.xml` (MySQL lokal, tabel `daftar_aset`) dan
 
 ## Frontend Modern (Fase 3)
 
-Layer modern sisi **frontend** (Vue 3 + Vite, v3.0.1) didokumentasikan terpisah di [Frontend Build](23-Frontend-Build) — golden harness yang sama dipakai untuk menjaga parity respons saat swap asset frontend (#6118).
+Layer modern sisi **frontend** (Vue 3 + Vite, v5.1.1) didokumentasikan terpisah di [Frontend Build](23-Frontend-Build) — golden harness yang sama dipakai untuk menjaga parity respons saat swap asset frontend (#6118).
 
 ## Referensi
 
 - [Architecture](03-Architecture) — gambaran framework
-- [Data Tiers](21-Data-Tiers) — datasource FILE/SQL/REST (final v2.0.6, tidak disentuh Fase 2.5)
+- [Data Tiers](21-Data-Tiers) — datasource FILE/SQL/REST (final v5.0.6, tidak disentuh Fase 2.5)
 - [Error Pages](17-Error-Pages) — mapping error legacy → HTTP status
 - Redmine gov2 #6105 — journal lengkap gate Fase 2.5 (golden, commit, keputusan parity)

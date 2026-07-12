@@ -1,8 +1,8 @@
 # Frontend Build — Vue 3 + Vite (Dua Jalur)
 
-Sejak **v3.0.1** (Fase 3b, Redmine gov2 #6118) frontend phpVB memakai **Vue 3** dengan dua jalur yang saling melengkapi. Halaman ini menjelaskan arsitektur, cara build, dan kontrak kompatibilitasnya.
+Sejak **v5.1.1** (Fase 3b, Redmine gov2 #6118) frontend phpVB memakai **Vue 3** dengan dua jalur yang saling melengkapi. Halaman ini menjelaskan arsitektur, cara build, dan kontrak kompatibilitasnya.
 
-> Garis v3.x TIDAK untuk fleet portal produksi (fleet tetap v2.x). Konsumen: portal dev, app/instansi baru.
+> Garis v5.1.x TIDAK untuk fleet portal produksi (fleet tetap garis v5.0.x, eks v2.x). Konsumen: portal dev, app/instansi baru.
 
 ## Prinsip: Build Step Tanpa Membebani Developer Daerah
 
@@ -35,8 +35,8 @@ Output: `public/dist/main.js` (IIFE, ±2 MB / 577 KB gzip — termasuk Vue full 
 Dimuat di `cubeHead.html` / `cubePrintLayout.html`:
 
 ```html
-<link rel="stylesheet" href="{{ webroot }}/dist/style.css?v=3.0.1" />
-<script src="{{ webroot }}/dist/main.js?v=3.0.1"></script>
+<link rel="stylesheet" href="{{ webroot }}/dist/style.css?v=5.1.1" />
+<script src="{{ webroot }}/dist/main.js?v=5.1.1"></script>
 ```
 
 Komponen inti teregistrasi **global** di setiap page app — tidak perlu registrasi per-layout.
@@ -96,5 +96,5 @@ Wrapper `b-*` yang tersedia dari bundle (BS5 native, bukan bootstrap-vue-next): 
 - [16. Layout Guide](16-Layout-Guide) — urutan asset head + struktur mount
 - [08. Components](08-Components) — komponen inti & event kontrak
 - [05. Templates](05-Templates) — data bridge Twig ↔ Vue
-- [Release notes v3.0.1](v3.0.1)
+- [Release notes v5.1.1](v5.1.1)
 - Redmine gov2 #6118 (Fase 3), keputusan desain di deskripsi tiket

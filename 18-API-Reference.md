@@ -2,7 +2,7 @@
 
 Referensi lengkap class library, built-in applications, konfigurasi, dan dependencies phpVB Framework.
 
-## Core Library Classes (v2.0.2)
+## Core Library Classes (v5.0.2)
 
 ### Architecture
 
@@ -23,9 +23,9 @@ Referensi lengkap class library, built-in applications, konfigurasi, dan depende
 | `Gov2lib\Contracts\RendererInterface` | Template rendering abstraction |
 | `Gov2lib\Contracts\RouteResult` | Immutable route dispatch result |
 | `Gov2lib\Contracts\RouteStatus` | Enum: FOUND, NOT_FOUND, METHOD_NOT_ALLOWED |
-| `Gov2lib\Contracts\CrudRepositoryInterface` | CRUD row-level lintas-tier (v2.0.4) — add/read/update/delete/browse/count/columns |
+| `Gov2lib\Contracts\CrudRepositoryInterface` | CRUD row-level lintas-tier (v5.0.4) — add/read/update/delete/browse/count/columns |
 
-### Database Adapters (v2.0.4–v2.0.6)
+### Database Adapters (v5.0.4–v5.0.6)
 
 | Class | Deskripsi |
 |-------|-----------|
@@ -33,7 +33,7 @@ Referensi lengkap class library, built-in applications, konfigurasi, dan depende
 | `Gov2lib\Database\SupabaseAdapter` | `DatabaseInterface` di atas PostgREST/Guzzle (tier 3) |
 | `Gov2lib\Database\MeekroCrudRepository` | Repository row-level MySQL |
 | `Gov2lib\Database\SupabaseCrudRepository` | Repository row-level Supabase |
-| `Gov2lib\fileSource` | Datasource file lokal path-safe (tier 1, v2.0.3) |
+| `Gov2lib\fileSource` | Datasource file lokal path-safe (tier 1, v5.0.3) |
 
 Akses via `dsnSource::db()` / `dsnSource::repo()`; driver per-app dari tag `<driver>` DSN XML — lihat [21-Data-Tiers](21-Data-Tiers).
 
@@ -73,8 +73,8 @@ Akses via `dsnSource::db()` / `dsnSource::repo()`; driver per-app dari tag `<dri
 | `Gov2lib\Exceptions\ValidationException` | 422 (with field errors) |
 | `Gov2lib\Exceptions\ConfigException` | 500 |
 | `Gov2lib\Exceptions\DatabaseException` | 500 |
-| `Gov2lib\Exceptions\SupabaseException` | 500 — simpan `httpStatus` + `pgCode` PostgREST (v2.0.5) |
-| `Gov2lib\Exceptions\UnsupportedDriverOperationException` | 500 — operasi tak tersedia di driver aktif (v2.0.5) |
+| `Gov2lib\Exceptions\SupabaseException` | 500 — simpan `httpStatus` + `pgCode` PostgREST (v5.0.5) |
+| `Gov2lib\Exceptions\UnsupportedDriverOperationException` | 500 — operasi tak tersedia di driver aktif (v5.0.5) |
 
 ### Helper Functions
 

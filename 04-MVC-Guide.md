@@ -42,7 +42,7 @@ class index extends \Gov2lib\document {
 - Component loading
 - Error handling
 
-Ini base class untuk **app tier statis** (v2.0.3): tanpa `dsnSource.{stage}.xml` dan tanpa `dbTables.xml`, app tetap jalan penuh — konten dari `body('readMD')`, data file via `Gov2lib\fileSource` (lihat [06-Database → fileSource](06-Database)), konfigurasi via `apps/{app}/xml/options.xml` (lihat [12-Options](12-Options)).
+Ini base class untuk **app tier statis** (v5.0.3): tanpa `dsnSource.{stage}.xml` dan tanpa `dbTables.xml`, app tetap jalan penuh — konten dari `body('readMD')`, data file via `Gov2lib\fileSource` (lihat [06-Database → fileSource](06-Database)), konfigurasi via `apps/{app}/xml/options.xml` (lihat [12-Options](12-Options)).
 
 #### 2. Gov2lib\dsnSource
 
@@ -121,7 +121,7 @@ Base class yang sama melayani ketiga tier ([21-Data-Tiers](21-Data-Tiers)):
 |------|-----------|------------|
 | 1 — FILE (statis) | `document` (+ `Gov2lib\fileSource`) | File lokal, tanpa DSN |
 | 2 — SQL (driver `meekro`) | `crudModel` / `crudHandler` | SQL via `MeekroAdapter` (byte-identik dengan sebelum refactor) |
-| 3 — REST (driver `supabase`) | `crudModel` / `crudHandler` **yang sama** | REST via `repo()` — method CRUD driver-branch otomatis (v2.0.6) |
+| 3 — REST (driver `supabase`) | `crudModel` / `crudHandler` **yang sama** | REST via `repo()` — method CRUD driver-branch otomatis (v5.0.6) |
 
 Ganti tier 2 ↔ 3 cukup ubah `<driver>` di `dsnSource.{stage}.xml`; model tidak di-override (contoh: `apps/gov2gajah`). Operasi join-heavy (`doTagging`, `doBrowseTags`, `resolveWilayahHierarchy`) meekro-only — di supabase melempar `UnsupportedDriverOperationException`.
 
@@ -369,7 +369,7 @@ class crud {
         // Validate (modern: throw ValidationException)
         $errors = $self->validateData($data);
         if (!empty($errors)) {
-            // v2.0.1+: throw new \Gov2lib\Exceptions\ValidationException($errors);
+            // v5.0.1+: throw new \Gov2lib\Exceptions\ValidationException($errors);
             // Legacy:
             $doc->error = $errors;
             $response = $doc->response("is-danger", "showErrors");
@@ -389,7 +389,7 @@ class crud {
         // Validate (modern: throw ValidationException)
         $errors = $self->validateData($data);
         if (!empty($errors)) {
-            // v2.0.1+: throw new \Gov2lib\Exceptions\ValidationException($errors);
+            // v5.0.1+: throw new \Gov2lib\Exceptions\ValidationException($errors);
             // Legacy:
             $doc->error = $errors;
             $response = $doc->response("is-danger", "showErrors");
@@ -521,9 +521,9 @@ $response = $doc->responseGet($data);
 return $doc->responseAuth(['error' => 'Unauthorized']);
 ```
 
-#### Modern Response (v2.0.2+ Http\Response)
+#### Modern Response (v5.0.2+ Http\Response)
 
-Sejak v2.0.2, tersedia static helper class `Gov2lib\Http\Response`:
+Sejak v5.0.2, tersedia static helper class `Gov2lib\Http\Response`:
 
 ```php
 use Gov2lib\Http\Response;
@@ -827,14 +827,14 @@ class items {
 2. **Business Logic**: Put business logic in models, not controllers
 3. **Validation**: Validate data in model methods
 4. **Reusability**: Create helper methods for common operations
-5. **Error Handling**: Use typed exceptions (v2.0.1+) atau try-catch dengan `exceptionHandler()`
+5. **Error Handling**: Use typed exceptions (v5.0.1+) atau try-catch dengan `exceptionHandler()`
 
 ### Controllers
 
 1. **Thin Controllers**: Keep controllers thin, delegate to models
 2. **Authentication**: Always authenticate at start of method
-3. **Consistent Responses**: Use `$doc->response()` helpers atau `Response::` static methods (v2.0.2+)
-4. **HTTP Status**: Set proper HTTP status codes -- gunakan typed exceptions (v2.0.1+) yang otomatis set status code
+3. **Consistent Responses**: Use `$doc->response()` helpers atau `Response::` static methods (v5.0.2+)
+4. **HTTP Status**: Set proper HTTP status codes -- gunakan typed exceptions (v5.0.1+) yang otomatis set status code
 5. **No Business Logic**: Controllers coordinate, not implement
 
 ### Views

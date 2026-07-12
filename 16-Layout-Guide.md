@@ -53,7 +53,7 @@ Dinamis berdasarkan `pageID`:
 | 1 | `cube/fonts/bootstrap-icons.min.css` | Icon set utama |
 | 2 | `cube/css/main.min.css` | Cube theme (sudah include Bootstrap 5) |
 | 3 | `cube/js/overlay-scroll/OverlayScrollbars.min.css` | Custom scrollbar sidebar |
-| 4 | `dist/style.css?v=3.0.1` | phpVB core bundle CSS (Vue 3, v3.0.1) |
+| 4 | `dist/style.css?v=5.1.1` | phpVB core bundle CSS (Vue 3, v5.1.1) |
 | 5 | Handsontable CSS (CDN) | Spreadsheet |
 | 6 | Google Fonts: Poppins, Source Serif 4 | Body + page-title |
 | 7 | Font Awesome 4.7 + Material Design Icons | Legacy support |
@@ -70,7 +70,7 @@ body { font-family: 'Poppins', sans-serif; }
 
 | # | Script | Keterangan |
 |---|--------|------------|
-| 1 | `dist/main.js?v=3.0.1` | phpVB core bundle: Vue 3 + mitt eventBus + vue3-sfc-loader + komponen inti (lihat [Frontend Build](23-Frontend-Build)) |
+| 1 | `dist/main.js?v=5.1.1` | phpVB core bundle: Vue 3 + mitt eventBus + vue3-sfc-loader + komponen inti (lihat [Frontend Build](23-Frontend-Build)) |
 | 2 | `axios.min.js` + baseURL config | HTTP client |
 | 3 | `gov2form.js` | Form utilities |
 | 4 | `iframeResizer.min.js` | Auto-resize iframe |
@@ -81,7 +81,7 @@ body { font-family: 'Poppins', sans-serif; }
 | 9 | `bootstrap.bundle.min.js` | BS5 JS |
 | 10 | OverlayScrollbars | Custom scrollbar |
 
-> **v3.0.1 (#6118 3b):** Vue 2 CDN, `bootstrap-vue.min.js`, `httpVueLoader.js`, `vue-scrollto.js`, dan Sortable/Vue.Draggable CDN diganti satu bundle `dist/main.js`. Shim `window.httpVueLoader` tetap tersedia untuk registrasi `.vue` runtime.
+> **v5.1.1 (#6118 3b):** Vue 2 CDN, `bootstrap-vue.min.js`, `httpVueLoader.js`, `vue-scrollto.js`, dan Sortable/Vue.Draggable CDN diganti satu bundle `dist/main.js`. Shim `window.httpVueLoader` tetap tersedia untuk registrasi `.vue` runtime.
 
 ### Axios Config
 
@@ -97,7 +97,7 @@ axios.defaults.baseURL = "{protocol}://{SERVER_NAME}";
 window.eventBus // .$on / .$emit / .$off / .$once
 ```
 
-Sejak v3.0.1 eventBus = [mitt](https://github.com/developit/mitt) dengan alias `$on/$emit/$off/$once`, jadi kode lama `eventBus.$on(...)` tetap bekerja. Untuk komunikasi antar-komponen yang tidak parent-child.
+Sejak v5.1.1 eventBus = [mitt](https://github.com/developit/mitt) dengan alias `$on/$emit/$off/$once`, jadi kode lama `eventBus.$on(...)` tetap bekerja. Untuk komunikasi antar-komponen yang tidak parent-child.
 
 ---
 
@@ -421,7 +421,7 @@ window.__vueApp = phpvb.createPageApp({
 });
 ```
 
-Komponen **inti** (gov2table, gov2pagination, gov2notification, gov2search, gov2formfield, gov2button, dkk.) tidak diregistrasi di sini lagi — sejak v3.0.1 teregistrasi **global** dari bundle `dist/main.js` (lihat [Frontend Build](23-Frontend-Build)). `httpVueLoader(url)` = shim ke vue3-sfc-loader (async component).
+Komponen **inti** (gov2table, gov2pagination, gov2notification, gov2search, gov2formfield, gov2button, dkk.) tidak diregistrasi di sini lagi — sejak v5.1.1 teregistrasi **global** dari bundle `dist/main.js` (lihat [Frontend Build](23-Frontend-Build)). `httpVueLoader(url)` = shim ke vue3-sfc-loader (async component).
 
 ### Default Components (selalu ada)
 
@@ -443,7 +443,7 @@ Twig loop `{% for component in components %}` render tag → httpVueLoader pairs
 
 ### Custom Loader — `{% block customVueLoader %}`
 
-**v3.0.1:** block ini sekarang **kosong** di layout — fallback path per-portal (coba `/<app-halaman>/vue/<file>` dulu, baru URL asli) sudah perilaku default adaptor vue3-sfc-loader di bundle. Block dipertahankan untuk kompat template turunan yang meng-override.
+**v5.1.1:** block ini sekarang **kosong** di layout — fallback path per-portal (coba `/<app-halaman>/vue/<file>` dulu, baru URL asli) sudah perilaku default adaptor vue3-sfc-loader di bundle. Block dipertahankan untuk kompat template turunan yang meng-override.
 
 Perilaku lama (override `httpVueLoader.httpRequest`) dipakai untuk:
 1. Coba load dari path app lokal (`/{appID}/vue/{component}.vue`)
@@ -461,7 +461,7 @@ Urutan script di bagian bawah `cubeLayout.html` (setelah `</div>` page-wrapper):
 | # | Script | Keterangan |
 |---|--------|------------|
 | 1 | Sidebar localStorage restore | Restore state toggle sidebar |
-| 2 | `{% block customVueLoader %}` | custom loader (kosong sejak v3.0.1) |
+| 2 | `{% block customVueLoader %}` | custom loader (kosong sejak v5.1.1) |
 | 3 | `phpvb.createPageApp({...})` | Mount aplikasi halaman (Vue 3) |
 | 4 | `{% block externalJS %}` | Slot untuk JS tambahan per-app |
 | 5 | `openSidePanel()` | Global function side panel |

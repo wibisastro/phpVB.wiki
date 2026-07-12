@@ -14,9 +14,9 @@ phpVB adalah framework MVC (Model-View-Controller) dengan arsitektur **Hybrid Re
 - **Bootstrap 5** — UI framework untuk tampilan responsif
 - **MeekroDB** — Database abstraction layer (MySQL/MariaDB)
 - **FastRoute** — URL routing
-- **DI Container** — Dependency injection & service management (v2.0.2+)
-- **Interface Contracts** — Clean architecture boundaries (v2.0.2+)
-- **Tier Statis** — App konten penuh tanpa database: `fileSource` (json/xml/md/txt/csv/kml/sql) + `options.xml` (v2.0.3+)
+- **DI Container** — Dependency injection & service management (v5.0.2+)
+- **Interface Contracts** — Clean architecture boundaries (v5.0.2+)
+- **Tier Statis** — App konten penuh tanpa database: `fileSource` (json/xml/md/txt/csv/kml/sql) + `options.xml` (v5.0.3+)
 
 ## Filosofi: Hybrid Rendering
 
@@ -76,13 +76,13 @@ Pendekatan ini berbeda dari SPA (Single Page Application) di mana seluruh render
 | 2014 | 3.0 | phpFramewerk | KPU publication version |
 | 2017 | 4.0 | gov2framework | PSR-4, FastRoute, Twig |
 | 2021 | 4.1-4.2 | phpVB | Keycloak, components |
-| 2026 | 2.0.1 | phpVB | PHP 8.4, Enums, typed exceptions, testing |
-| 2026 | 2.0.2 | phpVB | DI Container, Contracts, HTTP layer, Config system |
-| 2026 | 2.5.0 | phpVB | HTTP kernel modern ter-wire ke request produksi |
-| 2026 | 3.0.0 | phpVB | BS5 final — template cube satu-satunya default (garis v3.x, non-fleet) |
-| 2026 | 3.0.1 | phpVB | Vue 3 + Vite — komponen inti di bundle, vue3-sfc-loader utk .vue runtime |
+| 2026 | 5.0.1 | phpVB | PHP 8.4, Enums, typed exceptions, testing |
+| 2026 | 5.0.2 | phpVB | DI Container, Contracts, HTTP layer, Config system |
+| 2026 | 5.0.7 | phpVB | HTTP kernel modern ter-wire ke request produksi (eks v2.5.0) |
+| 2026 | 5.1.0 | phpVB | BS5 final — template cube satu-satunya default (frontend, non-fleet) |
+| 2026 | 5.1.1 | phpVB | Vue 3 + Vite — komponen inti di bundle, vue3-sfc-loader utk .vue runtime |
 
-> Era phpVB modern (2026) memakai garis **v2.0.x** — penomoran ulang dari v5.0.x (keputusan 11 Jul 2026; roadmap: v3=frontend, v4=backend). Jangan tertukar dengan `2.x` phpFramewerk 2007–2011 di atas — generasi berbeda meski angka mayornya sama, lihat [Release Notes](11-Release-Notes).
+> Era phpVB modern (2026) memakai garis **v5.x** — lanjutan natural lineage 4.x di atas. Sub-garis: **v5.0.x** = Deploy Klasik (core refactor + wiring, v5.0.7 = eks v2.5.0), **v5.1.x** = Frontend Modernisasi, **v5.2.x** = Backend & Finalisasi (rencana). Catatan sejarah: 11 Jul 2026 garis ini sempat di-renumber ke v2.0.x/v2.5.0/v3.0.x, lalu **dibatalkan 12 Jul 2026** — kembali ke v5 (tag di-retag di commit yang sama, lihat [Release Notes](11-Release-Notes)).
 
 **Original Author:** Wibisono Sastrodiwiryo (wibi@alumni.ui.ac.id)  
 **Organization:** eGov Lab UI / Cyber Gov Labs  

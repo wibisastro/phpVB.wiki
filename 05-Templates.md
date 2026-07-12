@@ -60,7 +60,7 @@ Twig mencari templates dalam urutan:
 
 > **Catatan:** Template dinamai sesuai nama template (misalnya "cube"), bukan nama CSS framework. Semua template berbasis Bootstrap 5. Ke depannya akan ada template lain dengan nama berbeda, tapi semuanya tetap berbasis Bootstrap.
 
-> **Riwayat (v3.0.0, Jul 2026):** Template lama `core/template/bootstrap/` (BS4, incl. varian bs4Skeleton) **dihapus** di rilis v3.0.0 (Redmine gov2 #6118, increment 3a). Halaman yang dulu memakai `b4body.html` (gov2login member/privilege, gov2option controlpanel/option/instansi) kini jatuh ke default cube. Repo garis v2.x (fleet produksi) masih memilikinya.
+> **Riwayat (v5.1.0, Jul 2026):** Template lama `core/template/bootstrap/` (BS4, incl. varian bs4Skeleton) **dihapus** di rilis v5.1.0 (Redmine gov2 #6118, increment 3a). Halaman yang dulu memakai `b4body.html` (gov2login member/privilege, gov2option controlpanel/option/instansi) kini jatuh ke default cube. Repo garis v5.0.x / eks v2.x (fleet produksi) masih memilikinya.
 
 ```twig
 {# These are equivalent #}
@@ -487,7 +487,7 @@ $self->take("components", "gov2nav", "setDefaultNav");
 
 ## Vue.js Integration
 
-> **v3.0.1 (#6118 3b):** Vue 3 dimuat dari bundle `dist/main.js`; mount memakai `phpvb.createPageApp()` — pengganti drop-in `new Vue({el:'#app'})`. Data bridge `vueData/vueMethods/vueCreated` TIDAK berubah. Lihat [Frontend Build](23-Frontend-Build).
+> **v5.1.1 (#6118 3b):** Vue 3 dimuat dari bundle `dist/main.js`; mount memakai `phpvb.createPageApp()` — pengganti drop-in `new Vue({el:'#app'})`. Data bridge `vueData/vueMethods/vueCreated` TIDAK berubah. Lihat [Frontend Build](23-Frontend-Build).
 
 ### Delimiter Configuration
 

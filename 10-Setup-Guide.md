@@ -400,9 +400,9 @@ done
 
 ## Environment Configuration
 
-### File `.env` (v2.0.2+ Modern)
+### File `.env` (v5.0.2+ Modern)
 
-Sejak v2.0.2, phpVB mendukung konfigurasi via `.env` file menggunakan `vlucas/phpdotenv`. Buat file `.env` di root project:
+Sejak v5.0.2, phpVB mendukung konfigurasi via `.env` file menggunakan `vlucas/phpdotenv`. Buat file `.env` di root project:
 
 ```bash
 # Database (opsional, alternatif dari XML DSN)
