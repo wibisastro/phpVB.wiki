@@ -97,6 +97,10 @@ tests/golden/golden.sh verify
 
 Butuh `apps/home/xml/dsnSource.local.xml` (MySQL lokal, tabel `daftar_aset`) dan `apps/gov2gajah/xml/dsnSource.local.xml` (driver supabase); tanpa DSN gajah, dua kasus `gajah_*` bisa dilewati via `GOLDEN_SKIP`.
 
+## Frontend Modern (Fase 3)
+
+Layer modern sisi **frontend** (Vue 3 + Vite, v3.0.1) didokumentasikan terpisah di [Frontend Build](23-Frontend-Build) — golden harness yang sama dipakai untuk menjaga parity respons saat swap asset frontend (#6118).
+
 ## Referensi
 
 - [Architecture](03-Architecture) — gambaran framework

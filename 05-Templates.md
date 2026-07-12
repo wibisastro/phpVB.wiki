@@ -487,12 +487,14 @@ $self->take("components", "gov2nav", "setDefaultNav");
 
 ## Vue.js Integration
 
+> **v3.0.1 (#6118 3b):** Vue 3 dimuat dari bundle `dist/main.js`; mount memakai `phpvb.createPageApp()` — pengganti drop-in `new Vue({el:'#app'})`. Data bridge `vueData/vueMethods/vueCreated` TIDAK berubah. Lihat [Frontend Build](23-Frontend-Build).
+
 ### Delimiter Configuration
 
 Twig uses `{{ }}`, Vue.js juga. Untuk menghindari konflik:
 
 ```javascript
-var app = new Vue({
+var app = phpvb.createPageApp({
     el: '#app',
     delimiters: ['${', '}']  // Change Vue delimiters
 });
@@ -541,10 +543,10 @@ $GLOBALS['vueMethods'] .= '
 </div>
 
 <script>
-var app = new Vue({
+var app = phpvb.createPageApp({
     el: '#app',
     delimiters: ['${', '}'],
-    data: {{ vueData|raw }},
+    data: function() { return {{ vueData|raw }} },
     created: function() {
         {{ vueCreated|raw }}
     },

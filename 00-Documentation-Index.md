@@ -160,6 +160,13 @@ HTTP kernel `Gov2lib\Http` ter-wire ke request produksi sejak Fase 2.5 / v2.5.0 
 - Golden parity harness `tests/golden/golden.sh` (record/verify, 21 kasus)
 - Application + Container tersedia, DI menyusul organik
 
+### [23. Frontend Build](23-Frontend-Build)
+Vue 3 + Vite dua jalur — bundle inti `dist/` committed vs `.vue` app runtime via vue3-sfc-loader (Redmine gov2 #6118, v3.0.1).
+- Jalur CORE: komponen inti dibundel Vite → `public/dist/` (deploy tetap git pull tanpa Node)
+- Jalur APP: `apps/<app>/vue/*.vue` runtime-load, auto-scan PHP tidak berubah
+- `phpvb.createPageApp()`, `window.eventBus` (mitt), shim `httpVueLoader`
+- Tabel idiom Vue 2 → pengganti Vue 3; wrapper `b-*` BS5 native
+
 ### [20. Menu System](20-Menu-System)
 Panduan lengkap sistem menu — tiga mode rendering, XML format, sidebar behavior, dan pattern multi-app.
 - Overview: gov2nav component, server-side vs client-side rendering
@@ -245,5 +252,5 @@ phpVB Framework is licensed under Copyleft (eGov Lab UI).
 ---
 
 **Last Updated:** Juli 2026
-**Framework Version:** 3.0.0 (garis modern, non-fleet) / 2.x (fleet produksi)
+**Framework Version:** 3.0.1 (garis modern, non-fleet) / 2.x (fleet produksi)
 **Documentation Version:** 3.0

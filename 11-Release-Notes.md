@@ -8,6 +8,7 @@ Catatan perubahan per versi phpVB.
 
 > Garis v3.x TIDAK untuk fleet portal produksi (fleet tetap v2.x). Konsumen: portal dev, app/instansi baru. Redmine gov2 #6118.
 
+- [v3.0.1 — Fase 3b: Vue 3 + Vite, Komponen Inti di Bundle](v3.0.1) — lihat juga [Frontend Build](23-Frontend-Build)
 - [v3.0.0 — Fase 3a: BS5 Final, Template Cube Satu-satunya Default](v3.0.0)
 
 ## Rilis 1 — Deploy Klasik

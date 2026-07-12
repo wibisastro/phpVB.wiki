@@ -53,7 +53,7 @@ Dinamis berdasarkan `pageID`:
 | 1 | `cube/fonts/bootstrap-icons.min.css` | Icon set utama |
 | 2 | `cube/css/main.min.css` | Cube theme (sudah include Bootstrap 5) |
 | 3 | `cube/js/overlay-scroll/OverlayScrollbars.min.css` | Custom scrollbar sidebar |
-| 4 | `css/bootstrap-vue.min.css` | BootstrapVue compat |
+| 4 | `dist/style.css?v=3.0.1` | phpVB core bundle CSS (Vue 3, v3.0.1) |
 | 5 | Handsontable CSS (CDN) | Spreadsheet |
 | 6 | Google Fonts: Poppins, Source Serif 4 | Body + page-title |
 | 7 | Font Awesome 4.7 + Material Design Icons | Legacy support |
@@ -70,20 +70,18 @@ body { font-family: 'Poppins', sans-serif; }
 
 | # | Script | Keterangan |
 |---|--------|------------|
-| 1 | Vue 2.6.11 | Framework utama |
-| 2 | `bootstrap-vue.min.js` | Vue + BS5 binding |
-| 3 | `httpVueLoader.js` | Load `.vue` SFC via HTTP |
-| 4 | `axios.min.js` + baseURL config | HTTP client |
-| 5 | `vue-scrollto.js` | Scroll animation |
-| 6 | `gov2form.js` | Form utilities |
-| 7 | `iframeResizer.min.js` | Auto-resize iframe |
-| 8 | Handsontable (CDN) | Spreadsheet |
-| 9 | Chart.js 2.9.3 (CDN) | Charts |
-| 10 | Lodash 4.17 (CDN) | Utility |
-| 11 | Sortable + Vue.Draggable (CDN) | Drag-and-drop |
-| 12 | jQuery (lokal) | Untuk Cube sidebar JS |
-| 13 | `bootstrap.bundle.min.js` | BS5 JS |
-| 14 | OverlayScrollbars | Custom scrollbar |
+| 1 | `dist/main.js?v=3.0.1` | phpVB core bundle: Vue 3 + mitt eventBus + vue3-sfc-loader + komponen inti (lihat [Frontend Build](23-Frontend-Build)) |
+| 2 | `axios.min.js` + baseURL config | HTTP client |
+| 3 | `gov2form.js` | Form utilities |
+| 4 | `iframeResizer.min.js` | Auto-resize iframe |
+| 5 | Handsontable (CDN) | Spreadsheet |
+| 6 | Chart.js 2.9.3 (CDN) | Charts |
+| 7 | Lodash 4.17 (CDN) | Utility |
+| 8 | jQuery (lokal) | Untuk Cube sidebar JS |
+| 9 | `bootstrap.bundle.min.js` | BS5 JS |
+| 10 | OverlayScrollbars | Custom scrollbar |
+
+> **v3.0.1 (#6118 3b):** Vue 2 CDN, `bootstrap-vue.min.js`, `httpVueLoader.js`, `vue-scrollto.js`, dan Sortable/Vue.Draggable CDN diganti satu bundle `dist/main.js`. Shim `window.httpVueLoader` tetap tersedia untuk registrasi `.vue` runtime.
 
 ### Axios Config
 
@@ -95,10 +93,11 @@ axios.defaults.baseURL = "{protocol}://{SERVER_NAME}";
 ### EventBus
 
 ```js
-const eventBus = new Vue();
+// disediakan bundle (dist/main.js) — mitt + alias API Vue 2
+window.eventBus // .$on / .$emit / .$off / .$once
 ```
 
-Global Vue instance untuk komunikasi antar-komponen yang tidak parent-child.
+Sejak v3.0.1 eventBus = [mitt](https://github.com/developit/mitt) dengan alias `$on/$emit/$off/$once`, jadi kode lama `eventBus.$on(...)` tetap bekerja. Untuk komunikasi antar-komponen yang tidak parent-child.
 
 ---
 
@@ -411,7 +410,7 @@ Mekanisme: **pure DOM toggle** (`display:none`), bukan Vue reactivity. Ini senga
 **Lokasi:** Bagian bawah `cubeLayout.html`
 
 ```js
-window.__vueApp = new Vue({
+window.__vueApp = phpvb.createPageApp({
   el: '#app',
   components: {
     'cube-menu-settings': httpVueLoader('.../cube-menu-settings.vue'),
@@ -421,6 +420,8 @@ window.__vueApp = new Vue({
   },
 });
 ```
+
+Komponen **inti** (gov2table, gov2pagination, gov2notification, gov2search, gov2formfield, gov2button, dkk.) tidak diregistrasi di sini lagi — sejak v3.0.1 teregistrasi **global** dari bundle `dist/main.js` (lihat [Frontend Build](23-Frontend-Build)). `httpVueLoader(url)` = shim ke vue3-sfc-loader (async component).
 
 ### Default Components (selalu ada)
 
@@ -440,9 +441,11 @@ $doc->component('gov2option');  // register semua Vue file dari gov2option
 
 Twig loop `{% for component in components %}` render tag → httpVueLoader pairs.
 
-### Custom httpVueLoader Handler — `{% block customVueLoader %}`
+### Custom Loader — `{% block customVueLoader %}`
 
-Override handler `httpVueLoader.httpRequest` untuk:
+**v3.0.1:** block ini sekarang **kosong** di layout — fallback path per-portal (coba `/<app-halaman>/vue/<file>` dulu, baru URL asli) sudah perilaku default adaptor vue3-sfc-loader di bundle. Block dipertahankan untuk kompat template turunan yang meng-override.
+
+Perilaku lama (override `httpVueLoader.httpRequest`) dipakai untuk:
 1. Coba load dari path app lokal (`/{appID}/vue/{component}.vue`)
 2. Cek apakah response adalah Vue SFC (`startsWith('<template')` dll)
 3. Jika bukan SFC (misal HTML error page), fallback ke URL original
@@ -458,8 +461,8 @@ Urutan script di bagian bawah `cubeLayout.html` (setelah `</div>` page-wrapper):
 | # | Script | Keterangan |
 |---|--------|------------|
 | 1 | Sidebar localStorage restore | Restore state toggle sidebar |
-| 2 | `{% block customVueLoader %}` | httpVueLoader custom handler |
-| 3 | `new Vue({...})` | Inisialisasi Vue instance |
+| 2 | `{% block customVueLoader %}` | custom loader (kosong sejak v3.0.1) |
+| 3 | `phpvb.createPageApp({...})` | Mount aplikasi halaman (Vue 3) |
 | 4 | `{% block externalJS %}` | Slot untuk JS tambahan per-app |
 | 5 | `openSidePanel()` | Global function side panel |
 | 6 | `cube/js/custom.js` | Sidebar toggle/pin + tooltip/popover init |
@@ -467,7 +470,7 @@ Urutan script di bagian bawah `cubeLayout.html` (setelah `</div>` page-wrapper):
 
 ### `{% block js %}`
 
-**Di dalam** `new Vue({...})`. App bisa override untuk tambah `data`, `methods`, `mounted`, dll — tapi **harus include** `el: '#app'` dan semua default components.
+**Di dalam** `phpvb.createPageApp({...})`. App bisa override untuk tambah `data`, `methods`, `mounted`, dll — tapi **harus include** `el: '#app'` dan semua default components.
 
 ### `{% block externalJS %}`
 
@@ -486,7 +489,7 @@ Slot kosong setelah Vue init. Untuk load script tambahan yang perlu jalan setela
 | `pagetitle` | *(kosong)* | Ya | Judul halaman (hidden di index) |
 | `content` | *(kosong)* | **Ya — wajib** | Konten utama app |
 | `footer` | `cubeFooter.html` | Jarang | Copyright |
-| `customVueLoader` | httpVueLoader handler | Bisa | Custom component loader |
+| `customVueLoader` | custom loader (kosong default) | Bisa | Custom component loader |
 | `js` | Vue init + components | Hati-hati | Override = harus include semua default |
 | `externalJS` | *(kosong)* | Ya | Script tambahan post-Vue |
 
