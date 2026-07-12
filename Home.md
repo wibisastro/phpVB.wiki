@@ -78,6 +78,8 @@ Pendekatan ini berbeda dari SPA (Single Page Application) di mana seluruh render
 | 2021 | 4.1-4.2 | phpVB | Keycloak, components |
 | 2026 | 2.0.1 | phpVB | PHP 8.4, Enums, typed exceptions, testing |
 | 2026 | 2.0.2 | phpVB | DI Container, Contracts, HTTP layer, Config system |
+| 2026 | 2.5.0 | phpVB | HTTP kernel modern ter-wire ke request produksi |
+| 2026 | 3.0.0 | phpVB | BS5 final — template cube satu-satunya default (garis v3.x, non-fleet) |
 
 > Era phpVB modern (2026) memakai garis **v2.0.x** — penomoran ulang dari v5.0.x (keputusan 11 Jul 2026; roadmap: v3=frontend, v4=backend). Jangan tertukar dengan `2.x` phpFramewerk 2007–2011 di atas — generasi berbeda meski angka mayornya sama, lihat [Release Notes](11-Release-Notes).
 

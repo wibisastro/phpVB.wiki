@@ -244,6 +244,6 @@ phpVB Framework is licensed under Copyleft (eGov Lab UI).
 
 ---
 
-**Last Updated:** Februari 2026
-**Framework Version:** 2.0.2
-**Documentation Version:** 2.0
+**Last Updated:** Juli 2026
+**Framework Version:** 3.0.0 (garis modern, non-fleet) / 2.x (fleet produksi)
+**Documentation Version:** 3.0

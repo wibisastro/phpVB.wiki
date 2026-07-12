@@ -60,6 +60,8 @@ Twig mencari templates dalam urutan:
 
 > **Catatan:** Template dinamai sesuai nama template (misalnya "cube"), bukan nama CSS framework. Semua template berbasis Bootstrap 5. Ke depannya akan ada template lain dengan nama berbeda, tapi semuanya tetap berbasis Bootstrap.
 
+> **Riwayat (v3.0.0, Jul 2026):** Template lama `core/template/bootstrap/` (BS4, incl. varian bs4Skeleton) **dihapus** di rilis v3.0.0 (Redmine gov2 #6118, increment 3a). Halaman yang dulu memakai `b4body.html` (gov2login member/privilege, gov2option controlpanel/option/instansi) kini jatuh ke default cube. Repo garis v2.x (fleet produksi) masih memilikinya.
+
 ```twig
 {# These are equivalent #}
 {% include('cubeHeader.html') %}
