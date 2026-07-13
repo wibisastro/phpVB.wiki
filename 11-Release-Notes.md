@@ -8,6 +8,7 @@ Catatan perubahan per versi phpVB.
 
 > Garis v5.1.x TIDAK untuk fleet portal produksi (fleet tetap garis v5.0.x, eks v2.x). Konsumen: portal dev, app/instansi baru. Redmine gov2 #6118.
 
+- [v5.1.2 — Fase 3c: Cleanup Legacy JS, jQuery Dihapus Total](v5.1.2) — Fase 3 SELESAI
 - [v5.1.1 — Fase 3b: Vue 3 + Vite, Komponen Inti di Bundle](v5.1.1) — lihat juga [Frontend Build](23-Frontend-Build)
 - [v5.1.0 — Fase 3a: BS5 Final, Template Cube Satu-satunya Default](v5.1.0)
 

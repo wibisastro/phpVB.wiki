@@ -81,6 +81,7 @@ Pendekatan ini berbeda dari SPA (Single Page Application) di mana seluruh render
 | 2026 | 5.0.7 | phpVB | HTTP kernel modern ter-wire ke request produksi (eks v2.5.0) |
 | 2026 | 5.1.0 | phpVB | BS5 final — template cube satu-satunya default (frontend, non-fleet) |
 | 2026 | 5.1.1 | phpVB | Vue 3 + Vite — komponen inti di bundle, vue3-sfc-loader utk .vue runtime |
+| 2026 | 5.1.2 | phpVB | Cleanup legacy JS — jQuery dihapus total, OverlayScrollbars vanilla (Fase 3 selesai) |
 
 > Era phpVB modern (2026) memakai garis **v5.x** — lanjutan natural lineage 4.x di atas. Sub-garis: **v5.0.x** = Deploy Klasik (core refactor + wiring, v5.0.7 = eks v2.5.0), **v5.1.x** = Frontend Modernisasi, **v5.2.x** = Backend & Finalisasi (rencana). Catatan sejarah: 11 Jul 2026 garis ini sempat di-renumber ke v2.0.x/v2.5.0/v3.0.x, lalu **dibatalkan 12 Jul 2026** — kembali ke v5 (tag di-retag di commit yang sama, lihat [Release Notes](11-Release-Notes)).
 

@@ -35,8 +35,8 @@ Output: `public/dist/main.js` (IIFE, ±2 MB / 577 KB gzip — termasuk Vue full 
 Dimuat di `cubeHead.html` / `cubePrintLayout.html`:
 
 ```html
-<link rel="stylesheet" href="{{ webroot }}/dist/style.css?v=5.1.1" />
-<script src="{{ webroot }}/dist/main.js?v=5.1.1"></script>
+<link rel="stylesheet" href="{{ webroot }}/dist/style.css?v=5.1.2" />
+<script src="{{ webroot }}/dist/main.js?v=5.1.2"></script>
 ```
 
 Komponen inti teregistrasi **global** di setiap page app — tidak perlu registrasi per-layout.
@@ -91,10 +91,26 @@ Setelah build, **naikkan query `?v=`** di `cubeHead.html`/`cubePrintLayout.html`
 
 Wrapper `b-*` yang tersedia dari bundle (BS5 native, bukan bootstrap-vue-next): `b-button`, `b-spinner`, `b-badge`, `b-row`, `b-col`, `b-card`, `b-card-header`, `b-collapse`, `b-dropdown(-item/-divider)`, `b-form-checkbox`, `b-form-select`, `b-form-textarea`, `b-modal`, `b-overlay`, `b-tooltip`.
 
+## v5.1.2 (Fase 3c) — Bebas jQuery & Cleanup Legacy
+
+- **jQuery dihapus total** dari framework: `cube/js/custom.js` (sidebar Cube) dan
+  `overlay-scroll/custom-scrollbar.js` ditulis ulang vanilla JS (perilaku 1:1);
+  OverlayScrollbars memakai build **vanilla v1.13.0** (vendored, versi sama
+  dengan CSS existing).
+- File legacy dihapus (0 referensi): `httpVueLoader.js`,
+  `bootstrap-vue.min.js` + `.old`, `buefy.js`, `vue.js` (runtime Vue 2),
+  `vue-scrollto.js`, `select2.js`, `bootstrap.js` (BS4), seluruh keluarga
+  `jquery*`, dan `cubeJQueryJS.html`.
+- **Fix loader**: compiler template Vue 3 men-transform asset URL relatif di
+  `.vue` (mis. `<img src="../../images/working.gif">`) menjadi import — loader
+  kini mengembalikan import asset sebagai URL string (`type: '.asset'` di
+  `getFile`/`handleModule`). Tanpa fix ini komponen ber-asset relatif gagal
+  dimuat via vue3-sfc-loader.
+
 ## Referensi
 
 - [16. Layout Guide](16-Layout-Guide) — urutan asset head + struktur mount
 - [08. Components](08-Components) — komponen inti & event kontrak
 - [05. Templates](05-Templates) — data bridge Twig ↔ Vue
-- [Release notes v5.1.1](v5.1.1)
+- [Release notes v5.1.2](v5.1.2) + [v5.1.1](v5.1.1)
 - Redmine gov2 #6118 (Fase 3), keputusan desain di deskripsi tiket

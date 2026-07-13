@@ -53,7 +53,7 @@ Dinamis berdasarkan `pageID`:
 | 1 | `cube/fonts/bootstrap-icons.min.css` | Icon set utama |
 | 2 | `cube/css/main.min.css` | Cube theme (sudah include Bootstrap 5) |
 | 3 | `cube/js/overlay-scroll/OverlayScrollbars.min.css` | Custom scrollbar sidebar |
-| 4 | `dist/style.css?v=5.1.1` | phpVB core bundle CSS (Vue 3, v5.1.1) |
+| 4 | `dist/style.css?v=5.1.2` | phpVB core bundle CSS (Vue 3, v5.1.2) |
 | 5 | Handsontable CSS (CDN) | Spreadsheet |
 | 6 | Google Fonts: Poppins, Source Serif 4 | Body + page-title |
 | 7 | Font Awesome 4.7 + Material Design Icons | Legacy support |
@@ -70,18 +70,19 @@ body { font-family: 'Poppins', sans-serif; }
 
 | # | Script | Keterangan |
 |---|--------|------------|
-| 1 | `dist/main.js?v=5.1.1` | phpVB core bundle: Vue 3 + mitt eventBus + vue3-sfc-loader + komponen inti (lihat [Frontend Build](23-Frontend-Build)) |
+| 1 | `dist/main.js?v=5.1.2` | phpVB core bundle: Vue 3 + mitt eventBus + vue3-sfc-loader + komponen inti (lihat [Frontend Build](23-Frontend-Build)) |
 | 2 | `axios.min.js` + baseURL config | HTTP client |
 | 3 | `gov2form.js` | Form utilities |
 | 4 | `iframeResizer.min.js` | Auto-resize iframe |
 | 5 | Handsontable (CDN) | Spreadsheet |
 | 6 | Chart.js 2.9.3 (CDN) | Charts |
 | 7 | Lodash 4.17 (CDN) | Utility |
-| 8 | jQuery (lokal) | Untuk Cube sidebar JS |
-| 9 | `bootstrap.bundle.min.js` | BS5 JS |
-| 10 | OverlayScrollbars | Custom scrollbar |
+| 8 | `bootstrap.bundle.min.js` | BS5 JS |
+| 9 | OverlayScrollbars (vanilla) | Custom scrollbar — build vanilla v1.13.0, tanpa jQuery |
 
 > **v5.1.1 (#6118 3b):** Vue 2 CDN, `bootstrap-vue.min.js`, `httpVueLoader.js`, `vue-scrollto.js`, dan Sortable/Vue.Draggable CDN diganti satu bundle `dist/main.js`. Shim `window.httpVueLoader` tetap tersedia untuk registrasi `.vue` runtime.
+
+> **v5.1.2 (#6118 3c):** jQuery dihapus total — `cube/js/custom.js` (sidebar) & `custom-scrollbar.js` ditulis ulang vanilla, OverlayScrollbars pindah ke build vanilla. Lihat [Release notes v5.1.2](v5.1.2).
 
 ### Axios Config
 

@@ -161,7 +161,7 @@ HTTP kernel `Gov2lib\Http` ter-wire ke request produksi sejak Fase 2.5 / v5.0.7 
 - Application + Container tersedia, DI menyusul organik
 
 ### [23. Frontend Build](23-Frontend-Build)
-Vue 3 + Vite dua jalur — bundle inti `dist/` committed vs `.vue` app runtime via vue3-sfc-loader (Redmine gov2 #6118, v5.1.1).
+Vue 3 + Vite dua jalur — bundle inti `dist/` committed vs `.vue` app runtime via vue3-sfc-loader (Redmine gov2 #6118, v5.1.1–v5.1.2).
 - Jalur CORE: komponen inti dibundel Vite → `public/dist/` (deploy tetap git pull tanpa Node)
 - Jalur APP: `apps/<app>/vue/*.vue` runtime-load, auto-scan PHP tidak berubah
 - `phpvb.createPageApp()`, `window.eventBus` (mitt), shim `httpVueLoader`
@@ -207,7 +207,7 @@ Cheat sheet pola-pola umum — template, database, auth, response, dan perintah 
 
 ## Version Information
 
-- **Framework:** phpVB 5.1.1 (garis modern v5.x)
+- **Framework:** phpVB 5.1.2 (garis modern v5.x)
 - **PHP Required:** 8.4+
 - **Database:** MySQL 5.7+ / MariaDB 10.3+
 - **Web Server:** Apache 2.4+ with mod_rewrite
@@ -252,5 +252,5 @@ phpVB Framework is licensed under Copyleft (eGov Lab UI).
 ---
 
 **Last Updated:** Juli 2026
-**Framework Version:** 5.1.1 (garis modern, non-fleet) / v5.0.x (fleet produksi, eks v2.x)
+**Framework Version:** 5.1.2 (garis modern, non-fleet) / v5.0.x (fleet produksi, eks v2.x)
 **Documentation Version:** 5.1
