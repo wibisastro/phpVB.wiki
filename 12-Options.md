@@ -58,6 +58,48 @@ Field `type` pada form setup dibatasi per level:
 | `radio` | Pilih satu dari banyak opsi dalam cluster |
 | `checkbox` | Pilih banyak dari banyak opsi dalam cluster |
 
+## Rantai Resolusi Nilai — 4 Sumber
+
+Sejak redesign gov2options (#6134), `get()`/`getAll()`/`val()` menyelesaikan nilai melalui rantai preseden:
+
+```
+pinned JSON (per-portal)  >  DB (tabel options)  >  REST gajah*  >  factory XML
+```
+
+> \* Slot REST diisi pada slice D — saat ini app driver `supabase` melompat dari pinned langsung ke factory XML.
+
+| Sumber | Bentuk | Penulis | Lokasi |
+|--------|--------|---------|--------|
+| Pinned JSON | Envelope `{gov2options: "1.0", meta, rows}` | Mesin (hasil save-to-lower-tier) | Cache lokal `{GOV2_VAR_DIR \| tmp/gov2var}/options/{dsn}/{app}.json` — system of record: kambing |
+| DB | Tabel `options` (rename ke `gov2_options` menyusul) | Admin via UI Pengaturan | Database portal |
+| REST gajah | PostgREST | — | `gajah.*` (slice D) |
+| Factory XML | `<options><cluster><item/></cluster></options>` | Developer app (human-authored) | `apps/{app}/xml/options.xml` |
+
+Aturan main:
+
+- **Short-circuit per-sumber per-MVC** — bila pinned file sebuah app tersedia dan valid, ia menjadi satu-satunya sumber untuk app itu; entry miss **tidak** jatuh ke tier bawah.
+- **Pengecualian: `get()` tanpa key `app`** (pencarian lintas-app legacy, dulunya `SELECT` tanpa filter app) — resolusi berjenjang: scope current → pinned `home` → tier bawah (DB/XML). Menjaga BC pemakai lama seperti `krisna_*`.
+- **Format = sinyal**: `.xml` ditulis manusia dan read-only bagi runtime; `.json` ditulis mesin dan tidak pernah diedit tangan.
+- Pinned invalid (JSON korup, versi ≠ `1.0`, `meta.app` tidak cocok, row tidak membawa semua kolom options) → warning ke error_log + fall-through, bukan fatal.
+- Cache pinned lokal **disposable** — boleh dihapus kapan pun, diregenerasi dari kambing (slice C); gagal baca diperlakukan sama dengan tidak ada.
+- **Autoregistrasi MVC** hanya menulis saat tier efektif = SQL (`sqlTierEffective()`: driver `meekro` dan tanpa pinned aktif) — mencegah INSERT berulang ke DB yang tidak sedang terbaca.
+- Portal tanpa pinned berperilaku persis seperti sebelumnya (DB > XML) — **BC aman di hari upgrade**.
+
+### API Baca: `val()` (disarankan) dan `get()`
+
+```php
+// Scope MVC saat ini ($GLOBALS['pageID']); entry tak ada → fallback otomatis ke home
+$tahun = $self->opt->val('Tahun');
+
+// Cross-calling: baca entry milik MVC lain
+$label = $self->opt->val('label', 'home');
+
+// get() lama tetap (BC) — filter bebas bergaya WHERE
+$row = $self->opt->get(['app' => $pageID, 'nama' => 'Tahun']);
+```
+
+`val(string $entry, ?string $app = null): ?string` mengembalikan `value` item **level 2** by `nama`. Urutan resolusi scope: `$app` eksplisit > `$pageID` > fallback `home`. **Shadowing lokal-menang**: entry yang *ada* di scope lokal menang — termasuk saat nilainya `null` (keberadaan entry yang menentukan, bukan isinya).
+
 ## URL Pattern
 
 ### Portal (Host App)
@@ -124,11 +166,14 @@ Form ditampilkan dalam accordion per cluster. Admin mengisi nilai dan klik **Sav
 
 ### 3. Baca Nilai dari Aplikasi
 
-Aplikasi lain membaca nilai options melalui `Gov2lib\gov2option`:
+Aplikasi lain membaca nilai options melalui `Gov2lib\gov2option` (lihat bagian **API Baca** di atas):
 
 ```php
-// Di controller aplikasi
-$value = $self->gov2option->get('nama_option');
+// Di controller aplikasi — scope MVC saat ini, fallback otomatis ke home
+$value = $self->opt->val('nama_option');
+
+// Cross-calling ke MVC lain
+$value = $self->opt->val('nama_option', 'app_lain');
 ```
 
 ## Panel Pengaturan di Sidebar (Cube Theme)
@@ -405,15 +450,15 @@ Format file:
 
 Mapping ke bentuk rows tabel `options`: cluster = row level 1 (`level_label` `cluster`), item = row level 2 dengan `parent_id` menunjuk cluster-nya; `id` sintetis berurutan sesuai dokumen; item mewarisi `privilege` cluster dan bisa override per-item. Default atribut: `type` cluster `option` / item `text`, `status` `on`.
 
-**Keputusan arsitektur (yang diimplementasikan):**
+**Keputusan arsitektur v2.0.3 (di-superseded rantai 4 sumber #6134 — lihat bagian [Rantai Resolusi Nilai](#rantai-resolusi-nilai--4-sumber)):**
 
 | Aspek | Keputusan |
 |-------|-----------|
-| Priority | **DB menang** — XML hanya dibaca saat koneksi DB tidak tersedia |
-| Peran XML | Definisi statis read-only untuk app tanpa DB (bukan seed/override) |
-| `gov2option->get()` / `getAll()` | Fallback ke `apps/{app}/xml/options.xml` saat DB gagal; semantik filter meniru WHERE (and/or) |
+| Priority | ~~**DB menang** — XML hanya dibaca saat koneksi DB tidak tersedia~~ **Superseded**: kini `pinned JSON > DB > REST > XML` — XML jadi preseden *terakhir* (jaminan boot ter-konfigurasi); tanpa pinned, perilaku tetap DB > XML |
+| Peran XML | Definisi statis read-only bawaan app (factory default) — bukan seed/override; tetap ditulis manusia, tidak pernah ditulis runtime |
+| `gov2option->get()` / `getAll()` | Fallback ke `apps/{app}/xml/options.xml` saat DB gagal; semantik filter meniru WHERE (and/or, **case-insensitive** seperti collation `*_ci` MySQL) |
 | App tanpa DSN **dan** tanpa options.xml | `get()` → `null`, `getAll()` → `[]` — **tanpa halaman error** (sebelumnya semua route error `NoDSNConfigFile`) |
-| App driver `supabase` (tier 3, v2.0.6) | Options **XML-only**: jalur SQL/DBConnector tidak disentuh sama sekali — sediakan `options.xml` (boleh kosong `<options/>`); tanpa file → null/`[]` silent. Lihat [21-Data-Tiers](21-Data-Tiers) |
+| App driver `supabase` (tier 3, v2.0.6) | Options dari **pinned JSON > XML** (slot REST diisi slice D): jalur SQL/DBConnector tidak disentuh sama sekali — sediakan `options.xml` (boleh kosong `<options/>`); tanpa file → null/`[]` silent. Lihat [21-Data-Tiers](21-Data-Tiers) |
 
 Masih arah pengembangan (belum diimplementasi): `getList` API scan `apps/*/xml/options.xml`, integrasi setup page (edit nilai XML), dan penulisan options ke XML.
 
