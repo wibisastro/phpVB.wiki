@@ -431,9 +431,9 @@ Selama tabel `options` ada dan ada entri dengan `app='{pageID}'` dan `status='on
 
 Tujuan ke depan: **semua ketentuan awal per-aplikasi disimpan di tabel `options`** melalui mekanisme ini, tidak ada nilai yang di-hardcode di dalam kode PHP. Setiap app yang butuh konfigurasi cukup mendaftarkan cluster + item di setup page, dan membaca nilainya via `Gov2lib\gov2option`.
 
-### XML-based Setup (Tanpa Database) — ✅ Terimplementasi v2.0.3
+### XML-based Setup (Tanpa Database) — ✅ Terimplementasi v5.0.3
 
-Sejak **v2.0.3**, `gov2option` mendukung **XML sebagai fallback penyimpanan options**, sehingga phpVB bisa dijalankan tanpa database sama sekali (tier statis — lihat [release notes v2.0.3](release-notes/v2.0.3)).
+Sejak **v5.0.3**, `gov2option` mendukung **XML sebagai fallback penyimpanan options**, sehingga phpVB bisa dijalankan tanpa database sama sekali (tier statis — lihat [release notes v5.0.3](release-notes/v5.0.3)).
 
 Format file:
 
@@ -449,7 +449,7 @@ Format file:
 
 Mapping ke bentuk rows tabel `options`: cluster = row level 1 (`level_label` `cluster`), item = row level 2 dengan `parent_id` menunjuk cluster-nya; `id` sintetis berurutan sesuai dokumen; item mewarisi `privilege` cluster dan bisa override per-item. Default atribut: `type` cluster `option` / item `text`, `status` `on`.
 
-**Keputusan arsitektur v2.0.3 (di-superseded rantai 4 sumber #6134 — lihat bagian [Rantai Resolusi Nilai](#rantai-resolusi-nilai--4-sumber)):**
+**Keputusan arsitektur v5.0.3 (di-superseded rantai 4 sumber #6134 — lihat bagian [Rantai Resolusi Nilai](#rantai-resolusi-nilai--4-sumber)):**
 
 | Aspek | Keputusan |
 |-------|-----------|
@@ -457,7 +457,7 @@ Mapping ke bentuk rows tabel `options`: cluster = row level 1 (`level_label` `cl
 | Peran XML | Definisi statis read-only bawaan app (factory default) — bukan seed/override; tetap ditulis manusia, tidak pernah ditulis runtime |
 | `gov2option->get()` / `getAll()` | Fallback ke `apps/{app}/xml/options.xml` saat DB gagal; semantik filter meniru WHERE (and/or, **case-insensitive** seperti collation `*_ci` MySQL) |
 | App tanpa DSN **dan** tanpa options.xml | `get()` → `null`, `getAll()` → `[]` — **tanpa halaman error** (sebelumnya semua route error `NoDSNConfigFile`) |
-| App driver `supabase` (tier 3, v2.0.6) | Options dari **pinned JSON > REST gajah > XML**: jalur SQL/DBConnector tidak disentuh sama sekali — sediakan `options.xml` (boleh kosong `<options/>`); REST gagal/kosong dan tanpa file → null/`[]` silent. Lihat [21-Data-Tiers](21-Data-Tiers) |
+| App driver `supabase` (tier 3, v5.0.6) | Options dari **pinned JSON > REST gajah > XML**: jalur SQL/DBConnector tidak disentuh sama sekali — sediakan `options.xml` (boleh kosong `<options/>`); REST gagal/kosong dan tanpa file → null/`[]` silent. Lihat [21-Data-Tiers](21-Data-Tiers) |
 
 Masih arah pengembangan (belum diimplementasi): `getList` API scan `apps/*/xml/options.xml`, integrasi setup page (edit nilai XML), dan penulisan options ke XML.
 

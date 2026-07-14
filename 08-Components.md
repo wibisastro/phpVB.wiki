@@ -43,6 +43,8 @@ phpVB menyediakan 7 reusable components di `apps/components/`:
 | gov2search | Search interface | model/, view/, vue/ |
 | gov2table | Data table with AJAX | model/, view/, vue/ |
 
+> **v5.1.1 (#6118 3b):** sumber `.vue` komponen inti pindah ke `frontend/src/components/` (Vue 3, dibundel Vite ke `dist/main.js`, teregistrasi global) — folder `apps/components/vue/` kini hanya berisi komponen jalur runtime (cube-chat-rag, gov2navbreadcrumb, menu-*, dll). Sisi PHP (`model/`, `view/`) TIDAK berubah. Lihat [Frontend Build](23-Frontend-Build).
+
 ## Loading Components
 
 ### Load All Components
@@ -752,8 +754,8 @@ $self->mywidget->content();
 ### Event Bus
 
 ```javascript
-// Global event bus
-var eventBus = new Vue();
+// Global event bus — disediakan bundle dist/main.js (mitt + alias API Vue 2)
+// TIDAK perlu membuat sendiri; window.eventBus selalu tersedia.
 
 // Emit event
 eventBus.$emit('eventName', data);
@@ -763,6 +765,8 @@ eventBus.$on('eventName', function(data) {
     // Handle event
 });
 ```
+
+> Sejak v5.1.1 eventBus = mitt (bukan `new Vue()`), dengan alias `$on/$emit/$off/$once` — kode lama tetap bekerja tanpa perubahan.
 
 ### Common Events
 

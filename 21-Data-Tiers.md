@@ -1,6 +1,6 @@
 # Data Tiers — Deklarasi Datasource per App
 
-phpVB mendukung **3 tier datasource** yang dipilih **per-app** murni lewat konfigurasi — sejak v2.0.6 (fase T4, Redmine gov2 #6085) ganti tier **tidak butuh perubahan kode model sama sekali**.
+phpVB mendukung **3 tier datasource** yang dipilih **per-app** murni lewat konfigurasi — sejak v5.0.6 (fase T4, Redmine gov2 #6085) ganti tier **tidak butuh perubahan kode model sama sekali**.
 
 ## Ringkasan Tier
 
@@ -12,7 +12,7 @@ Tier dinamai menurut **cara akses data** (generik); implementasi konkret disebut
 | **2 — SQL** | Koneksi database langsung | CRUD via MeekroDB (`MeekroAdapter`) | Entri DSN **tanpa** tag `<driver>` atau `<driver>meekro</driver>` | `meekro` | `apps/home` (`crud.php`) dan seluruh 633 portal produksi |
 | **3 — REST** | HTTP API, tanpa koneksi DB langsung | CRUD via PostgREST (`SupabaseAdapter`) | Entri DSN `<driver>supabase</driver>` | `supabase` | `apps/gov2gajah` (dulu `gov2pilot`) |
 
-> **Konvensi penamaan:** taksonomi tier generik (FILE/SQL/REST) supaya tahan menerima driver baru — driver pgsql/PDO kelak masuk tier SQL, backend REST lain masuk tier REST — sedangkan nilai `<driver>` sengaja spesifik produk (`meekro`, `supabase`) karena menunjuk implementasi konkret, mengikuti konvensi umum penamaan driver (mysql/pgsql/redis/s3 di framework lain). Tier 1 juga dikenal sebagai "tier statis" (istilah rilis v2.0.3).
+> **Konvensi penamaan:** taksonomi tier generik (FILE/SQL/REST) supaya tahan menerima driver baru — driver pgsql/PDO kelak masuk tier SQL, backend REST lain masuk tier REST — sedangkan nilai `<driver>` sengaja spesifik produk (`meekro`, `supabase`) karena menunjuk implementasi konkret, mengikuti konvensi umum penamaan driver (mysql/pgsql/redis/s3 di framework lain). Tier 1 juga dikenal sebagai "tier statis" (istilah rilis v5.0.3).
 
 Backward compatible: semua DSN existing tanpa tag `<driver>` tetap meekro; app tanpa DSN tetap render normal (options dari XML atau kosong silent).
 
@@ -86,7 +86,7 @@ Deploy dev/prod: isi service key di DSN server (file gitignored). Catatan gatewa
 - **MeekroDB lazy** — `db.class.php` hanya di-require dari jalur meekro (`credentialDB`, `MeekroAdapter`, `DBConnector`, sesi login). Tier 1 & 3 tidak menyeret MeekroDB → bisa jalan di PHP **tanpa ekstensi mysqli**.
 - **Options** — app tier 3 (dan tier 1) membaca options **hanya** dari `apps/{app}/xml/options.xml` (boleh kosong `<options/>`); tanpa file itu `get()` → `null` / `getAll()` → `[]` silent. Lihat [12-Options](12-Options).
 - **Session** — `gov2session` (login, member, privilege) **selalu MySQL master**; session store tidak ikut tier per-app. App tier 3 murni-publik tidak menyentuhnya.
-- **dbTables.xml** — tetap dipakai semua tier ber-DB untuk nama tabel; opsional untuk tier 1 (v2.0.3).
+- **dbTables.xml** — tetap dipakai semua tier ber-DB untuk nama tabel; opsional untuk tier 1 (v5.0.3).
 
 ## Kombinasi Tier dalam Satu App (Simultan)
 

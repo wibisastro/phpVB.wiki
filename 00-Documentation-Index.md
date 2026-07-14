@@ -145,7 +145,7 @@ Dokumentasi lengkap layout Cube theme — semua area, Twig block, dan komponen.
 - Side panel triggers & file terkait
 
 ### [21. Data Tiers](21-Data-Tiers)
-Deklarasi datasource per app — tier FILE / SQL / REST, driver meekro/supabase (Redmine gov2 #6085, v2.0.3–v2.0.6).
+Deklarasi datasource per app — tier FILE / SQL / REST, driver meekro/supabase (Redmine gov2 #6085, v5.0.3–v5.0.6).
 - Deklarasi tier via `dsnSource.{stage}.xml` (`<driver>meekro|supabase</driver>`)
 - Format DSN supabase (`<url>/<key>/<schema>`, nama entri = SERVER_NAME)
 - Driver-branch crudModel: ganti tier tanpa override model (contoh `apps/gov2gajah`)
@@ -153,12 +153,19 @@ Deklarasi datasource per app — tier FILE / SQL / REST, driver meekro/supabase 
 - MeekroDB lazy require (tier 1 & 3 tanpa mysqli), options XML-only, session selalu MySQL master
 
 ### [22. Modern Layer](22-Modern-Layer)
-HTTP kernel `Gov2lib\Http` ter-wire ke request produksi sejak Fase 2.5 / v2.5.0 (Redmine gov2 #6105).
+HTTP kernel `Gov2lib\Http` ter-wire ke request produksi sejak Fase 2.5 / v5.0.7 (Redmine gov2 #6105).
 - Lifecycle request: Request dari superglobals, dispatch via Router (bungkus FastRoute), handler tetap legacy
 - ExceptionHandler safety-net (JSON/HTML sesuai Accept); jalur `$doc->exceptionHandler()` legacy tetap jalan
 - Response helper untuk kode baru (jalur output legacy belum diganti — alasan parity byte)
 - Golden parity harness `tests/golden/golden.sh` (record/verify, 21 kasus)
 - Application + Container tersedia, DI menyusul organik
+
+### [23. Frontend Build](23-Frontend-Build)
+Vue 3 + Vite dua jalur — bundle inti `dist/` committed vs `.vue` app runtime via vue3-sfc-loader (Redmine gov2 #6118, v5.1.1–v5.1.2).
+- Jalur CORE: komponen inti dibundel Vite → `public/dist/` (deploy tetap git pull tanpa Node)
+- Jalur APP: `apps/<app>/vue/*.vue` runtime-load, auto-scan PHP tidak berubah
+- `phpvb.createPageApp()`, `window.eventBus` (mitt), shim `httpVueLoader`
+- Tabel idiom Vue 2 → pengganti Vue 3; wrapper `b-*` BS5 native
 
 ### [20. Menu System](20-Menu-System)
 Panduan lengkap sistem menu — tiga mode rendering, XML format, sidebar behavior, dan pattern multi-app.
@@ -200,7 +207,7 @@ Cheat sheet pola-pola umum — template, database, auth, response, dan perintah 
 
 ## Version Information
 
-- **Framework:** phpVB 2.0.2 (renumber dari 5.0.2)
+- **Framework:** phpVB 5.1.2 (garis modern v5.x)
 - **PHP Required:** 8.4+
 - **Database:** MySQL 5.7+ / MariaDB 10.3+
 - **Web Server:** Apache 2.4+ with mod_rewrite
@@ -244,6 +251,6 @@ phpVB Framework is licensed under Copyleft (eGov Lab UI).
 
 ---
 
-**Last Updated:** Februari 2026
-**Framework Version:** 2.0.2
-**Documentation Version:** 2.0
+**Last Updated:** Juli 2026
+**Framework Version:** 5.1.2 (garis modern, non-fleet) / v5.0.x (fleet produksi, eks v2.x)
+**Documentation Version:** 5.1
